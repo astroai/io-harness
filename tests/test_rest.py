@@ -4,7 +4,7 @@ import sys
 import numpy as np
 import pytest
 
-from io_harness import names, report, stats
+from io_harness import names, reader, report, stats
 from io_harness.question import cached, drop
 
 
@@ -81,3 +81,17 @@ def test_known_failures(pytester):
     run.stdout.fnmatch_lines(["PASSES test_known_failures.py::test_b", "NEW FAILURE test_known_failures.py::test_c"])
     run = pytester.runpytest("-p", "io_harness.known", "--known", known, "-k", "not test_c")
     assert run.ret == 0
+
+
+def test_the_report_tells_builds_apart(tmp_path, monkeypatch):
+    class Reader(reader.Reader):
+        libraries, builds = ("a_package_of_mine",), ("a_package_of_mine", "nothing_like_this")
+
+    monkeypatch.syspath_prepend(tmp_path)
+    (tmp_path / "a_package_of_mine").mkdir()
+    code = tmp_path / "a_package_of_mine" / "__init__.py"
+    found = []
+    for text in ("a = 1", "a = 2", "a = 1"):
+        code.write_text(text)
+        found.append(Reader().versions()["a_package_of_mine"])
+    assert found[0] == found[2] != found[1] and found[0].startswith("unknown (build ")

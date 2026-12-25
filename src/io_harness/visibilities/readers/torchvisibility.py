@@ -9,6 +9,7 @@ ALL = ("vis", "flags", "weights", "uvw")
 
 class Reader(contract.Reader):
     libraries = ("torchvisibility", "torch")
+    builds = ("torchvisibility",)
 
     def __init__(self):
         self._threads = 1

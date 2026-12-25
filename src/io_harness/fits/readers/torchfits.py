@@ -11,6 +11,7 @@ NO_VALUE = ("COMMENT", "HISTORY", "CONTINUE", "")  # cards that a header has bes
 
 class Reader(contract.Reader):
     libraries = ("torchfits", "torch", "pyarrow")
+    builds = ("torchfits", "bolide")
 
     def threads(self, n):
         torch.set_num_threads(n)

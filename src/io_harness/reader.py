@@ -5,6 +5,7 @@ reader implements those that its library can do in one or a few calls, in the wa
 recommends for speed. It must not repair wrong answers.
 """
 
+import hashlib
 import importlib.metadata
 import importlib.util
 import sys
@@ -13,8 +14,21 @@ from pathlib import Path
 from io_harness import family as families
 
 
+def _build(name):
+    """The first letters of a hash of the code of a package, or None if there is no such package."""
+    if not (spec := importlib.util.find_spec(name)) or not spec.submodule_search_locations:
+        return None
+    code = hashlib.sha256()
+    folder = Path(spec.submodule_search_locations[0])
+    for file in sorted(folder.rglob("*")):
+        if file.suffix in (".py", ".so", ".pyd", ".dylib"):
+            code.update(str(file.relative_to(folder)).encode() + hashlib.sha256(file.read_bytes()).digest())
+    return code.hexdigest()[:8]
+
+
 class Reader:
     libraries: tuple = ()  # the packages whose versions belong into the report
+    builds: tuple = ()  # packages of which many builds have the same version, so the report names a hash of their code
     silent: tuple = ()  # questions that it does the work for without an answer. Only the machine alone may do that
 
     def versions(self):
@@ -24,6 +38,9 @@ class Reader:
                 found[name] = importlib.metadata.version(name)
             except importlib.metadata.PackageNotFoundError:
                 found[name] = "unknown"
+        for name in self.builds:
+            if build := _build(name):
+                found[name] = f"{found.get(name, '')} (build {build})".strip()
         return found
 
     def threads(self, n):

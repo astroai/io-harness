@@ -9,6 +9,7 @@ CACHE = 1 << 28  # bytes of chunks that stay decoded, as for h5py
 
 class Reader(contract.Reader):
     libraries = ("torchhdf5", "torch")
+    builds = ("torchhdf5",)
 
     def __init__(self):
         self._threads = 1
