@@ -17,7 +17,7 @@ TOPTAG = ("index", "values_block_1")  # and values_block_0, which is 99 % of the
 
 
 def questions():
-    return [*files(), *arrays(), *parts(), *tables(), *writes(), *large()]
+    return [*files(), *arrays(), *parts(), *tables(), *writes(), *replaced(), *large()]
 
 
 def files():
@@ -187,6 +187,21 @@ def writes():
             },
             files=(f"{name}-array",),
             look=lambda truth, path: truth.array(path, "data"),
+        )
+
+
+def replaced():
+    """Files that another program puts into the place of others, one right after the other."""
+    names = ("Corners-old", "Corners-new", "PBMC-1k", "GWTC")
+    for ask, more in (("about", {}), ("attributes", {}), ("tree", {"group": ""})):
+        yield Question(
+            f"one of {len(names)} files at the same path: {ask}",
+            "replaced",
+            ask,
+            lambda draw, more=more: {"path": draw.one_of(*names), **more},
+            files=names,
+            draws=8,
+            timed=False,
         )
 
 

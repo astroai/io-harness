@@ -42,7 +42,7 @@ ROWS = 397_500
 
 
 def questions():
-    return [*images(), *cutouts(), *headers(), *tables(), *writes(), *changes(), *large()]
+    return [*images(), *cutouts(), *headers(), *tables(), *writes(), *changes(), *replaced(), *large()]
 
 
 def images():
@@ -258,6 +258,29 @@ def writes():
         files=("DESI-columns",),
         look=lambda reader, path: reader.table(path, 1),
     )
+
+
+def replaced():
+    """Files that another program puts into the place of others, one right after the other."""
+    images, tables = ("NICMOS", "EUVE"), ("SDSS-spectrum", "LS10-catalogue")
+    for ask, names, more in (
+        ("count", images, {}),
+        ("shape", images, {"hdu": 1}),
+        ("header", images, {"hdu": 1}),
+        ("all_headers", images, {}),
+        ("image", images, {"hdu": 1}),
+        ("cutouts", images, {"hdu": 1, "corners": [(0, 0), (99, 150)], "size": SIDE}),
+        ("table", tables, {"hdu": 1}),
+    ):
+        yield Question(
+            f"{' or '.join(names)} at the same path: {ask}",
+            "replaced",
+            ask,
+            lambda draw, names=names, more=more: {"path": draw.one_of(*names), **more},
+            files=names,
+            draws=8,
+            timed=False,
+        )
 
 
 def large():

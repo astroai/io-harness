@@ -11,7 +11,7 @@ IN_ONE_FILE = ("VLA-uvfits", "MWA-uvfits", "HERA-uvh5", "MWA-uvh5")
 
 
 def questions():
-    return [*whole(), *some(), *files(), *large()]
+    return [*whole(), *some(), *files(), *replaced(), *large()]
 
 
 def whole():
@@ -82,6 +82,21 @@ def files():
             lambda draw, n=name: {"path": draw.file(n), "part": 0, "quantities": ALL},
             files=(name,),
             timed=name in ("VLA-uvfits", "MWA-uvfits", "HERA-uvh5"),
+        )
+
+
+def replaced():
+    """Observations that another program puts into the place of others, one right after the other."""
+    names = ("LOFAR", "MeerKAT", "SKA-Mid")
+    for ask, more in (("about", {}), ("read", {"part": 0, "quantities": ALL})):
+        yield Question(
+            f"{' or '.join(names)} at the same path: {ask}",
+            "replaced",
+            ask,
+            lambda draw, more=more: {"path": draw.one_of(*names), **more},
+            files=names,
+            draws=8,
+            timed=False,
         )
 
 

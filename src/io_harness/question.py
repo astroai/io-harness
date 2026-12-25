@@ -110,6 +110,12 @@ class Draw:
     def copy(self, name):
         return self.copies(name)[0]
 
+    def one_of(self, *names):
+        """The path of a copy of one of these files, which is the same path in every draw. So a library that remembers
+        what was there gives an old answer.
+        """
+        return self.copy(self.random.choice(names))
+
     def new(self, name):
         """A path to write to, where nothing is."""
         path = self.folder / name
