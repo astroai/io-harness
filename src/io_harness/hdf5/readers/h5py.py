@@ -24,6 +24,8 @@ class Reader(contract.Reader):
         found = {}
 
         def visit(name, thing):
+            if isinstance(thing, h5py.Datatype):
+                return
             found[name] = {key: _value(thing.attrs[key]) for key in thing.attrs if not _points(thing.attrs, key)}
 
         with h5py.File(path) as file:
@@ -108,6 +110,8 @@ def _named(dtype):
         return {name: _named(dtype[name]) for name in dtype.names}
     if h5py.check_ref_dtype(dtype):
         return "reference"
+    if h5py.check_vlen_dtype(dtype):
+        return "list"
     if dtype.subdtype:  # a field with several numbers in each compound
         return _named(dtype.base)
     return dtype.newbyteorder("=").name

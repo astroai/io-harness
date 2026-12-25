@@ -141,3 +141,15 @@ path = "pres.npy"
 make = "ncep"
 of = ["NCEP"]
 tests = "what the questions about writing compress"
+
+[[file]]
+name = "Corners-old"
+path = "corners-old.h5"
+make = "corners_old"
+tests = "all that a reader easily gets wrong, stored as the first HDF5 did: byte orders, filters, indexes, links, types, text"
+
+[[file]]
+name = "Corners-new"
+path = "corners-new.h5"
+make = "corners_new"
+tests = "all that a reader easily gets wrong, stored as today's does: byte orders, filters, indexes, links, types, text"

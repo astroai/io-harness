@@ -34,7 +34,8 @@ class Reader(contract.Reader):
         below = f"{group}/" if group else ""
         found = [(below + name, thing) for name, thing in (file[group] if group else file).walk() if _is_dataset(thing)]
         numbers = [(name, data) for name, data in sorted(found) if str(data.dtype).startswith("torch.")]
-        return {name: data.read(threads=self._threads) for name, data in numbers}
+        read = ((name, data.read(threads=self._threads)) for name, data in numbers)
+        return {name: values for name, values in read if values is not None}
 
     def texts(self, path, name):
         return h5.File(path)[name][...]

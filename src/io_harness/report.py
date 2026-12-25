@@ -38,6 +38,12 @@ def render(result):
     return "\n".join([title, f"{about}.\n", *versions, "", *body, ""])
 
 
+def _line(text, longest=300):
+    """A message of an error as a cell of a table."""
+    text = " ".join(text.split()).replace("|", "\\|")
+    return text if len(text) <= longest else f"{text[:longest]} ..."
+
+
 def table(heads, rows):
     return ["| " + " | ".join(row) + " |" for row in (heads, ["---"] * len(heads), *rows)]
 
@@ -53,7 +59,7 @@ def answers(result):
     if wrong:
         yield ""
         seen = {(entry["question"], entry["reader"]): entry for entry in reversed(wrong)}  # the first of each
-        rows = [[e["question"], e["reader"], e["verdict"], e["detail"].replace("|", "\\|")] for e in seen.values()]
+        rows = [[e["question"], e["reader"], e["verdict"], _line(e["detail"])] for e in seen.values()]
         yield from table(["question", "reader", "verdict", "why"], rows[::-1])
 
 

@@ -52,6 +52,26 @@ def files():
             timed=is_timed,
         )
 
+    for name in ("Corners-old", "Corners-new"):
+        for ask, what, more in (
+            ("about", "list everything", {}),
+            ("attributes", "all attributes", {}),
+            ("tree", "all numbers in the file", {"group": ""}),
+            ("texts", "words of any length", {"name": "text/any-length"}),
+            ("texts", "words of the same length", {"name": "text/same-length"}),
+            ("texts", "words in chunks", {"name": "text/in-chunks"}),
+            ("fields", "2 fields of rows with gaps", {"name": "rows", "names": ["id", "grid"]}),
+            ("fields", "2 fields of rows in chunks", {"name": "rows-in-chunks", "names": ["grid", "id"]}),
+        ):
+            yield Question(
+                f"{name}: {what}",
+                "files",
+                ask,
+                lambda draw, n=name, m=more: {"path": draw.file(n), **m},
+                files=(name,),
+                timed=False,
+            )
+
 
 def arrays():
     for name, dataset in WHOLE.items():

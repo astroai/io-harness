@@ -14,8 +14,9 @@ class Reader(reader.Reader):
 
     def about(self, path):
         """All datasets, {name: [shape, type]}, in the order of the alphabet. The types are those of NumPy, for example
-        "float32", or "text", "reference", and a dictionary for compounds. A field with several numbers has their
-        type. The shape of a dataset without a value is None.
+        "float32", or "text", "reference", "list" for arrays of different lengths, and a dictionary for compounds. A
+        field with several numbers has their type. The shape of a dataset without a value is None. What has several
+        names comes under the first of them.
         """
         raise NotImplementedError
 
