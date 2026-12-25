@@ -296,6 +296,47 @@ int least_rows(const struct source *source, int64_t start, int64_t stride, int64
     return failed ? -1 : 0;
 }
 
+/* Those of `n` rows whose big-endian double at `offset` is greater than `least`. Returns how many there are, or -1. */
+int64_t least_where(const struct source *source, int64_t start, int64_t stride, int64_t n, int64_t offset, double least,
+                    const struct field *field, int fields) {
+    char piece[PIECE];
+    int32_t found[PIECE / 8];
+    int64_t many = PIECE / stride, all = 0;
+    if (!many)
+        return -1;
+    if (source->cold)
+        ahead(source, start, n * stride);
+    for (int64_t row = 0; row < n; row += many) {
+        int64_t some = n - row < many ? n - row : many, matches = 0;
+        const char *in = look(source, piece, some * stride, start + row * stride);
+        if (!in)
+            return -1;
+        for (int64_t i = 0; i < some; i++) {
+            double value;
+            copy((char *)&value, in + i * stride + offset, 1, 8);
+            found[matches] = (int32_t)i;
+            matches += value > least;
+        }
+        for (int k = 0; k < fields; k++) {
+            const struct field *f = &field[k];
+            int64_t bytes = f->items * f->size;
+            char *to = f->to + all * bytes;
+            const char *from = in + f->offset;
+            if (bytes == 8 && f->size == 8)
+                for (int64_t i = 0; i < matches; i++)
+                    copy(to + 8 * i, from + found[i] * stride, 1, 8);
+            else if (bytes == 4 && f->size == 4)
+                for (int64_t i = 0; i < matches; i++)
+                    copy(to + 4 * i, from + found[i] * stride, 1, 4);
+            else
+                for (int64_t i = 0; i < matches; i++)
+                    copy(to + i * bytes, from + found[i] * stride, f->items, (int)f->size);
+        }
+        all += matches;
+    }
+    return all;
+}
+
 /* Boxes of `height` x `width` items from an image with `across` items in a row. The size is negative when the bytes are
  * in the right order already. */
 int least_boxes(const struct source *source, int64_t start, int64_t across, int item, const int64_t *corner, int64_t n,

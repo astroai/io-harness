@@ -5,6 +5,7 @@ marks as missing. fitsio returns them as if they were numbers. Changes that fits
 import fitsio
 import numpy as np
 
+from io_harness import data
 from io_harness.fits.readers.astropy import Reader as Astropy
 from io_harness.fits.readers.fitsio import Reader as Fitsio
 
@@ -33,8 +34,29 @@ class Image:
         return pixels
 
 
+def _before(path):
+    """The table that data.toml says was packed into this file, as (path, HDU)."""
+    if str(path) != str(data.path("fits", "DESI-packed")):
+        raise NotImplementedError("only for the packed file itself")
+    return str(data.path("fits", "DESI")), 2
+
+
 class Reader(Fitsio):
     libraries = ("fitsio", "numpy", "astropy")
+
+    # CFITSIO cannot read tables with compressed columns, but it can read the same table from before.
+
+    def packed_columns(self, path, hdu, names):
+        return self.columns(*_before(path), names)
+
+    def packed_table(self, path, hdu):
+        return self.table(*_before(path))
+
+    def packed_slice(self, path, hdu, names, start, stop):
+        return self.slice(*_before(path), names, start, stop)
+
+    def packed_rows(self, path, hdu, names, rows):
+        return self.rows(*_before(path), names, rows)
 
     insert_image, replace_image, delete_hdu = Astropy.insert_image, Astropy.replace_image, Astropy.delete_hdu
     insert_rows, drop_column = Astropy.insert_rows, Astropy.drop_column

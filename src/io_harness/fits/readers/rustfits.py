@@ -82,6 +82,8 @@ class Reader(contract.Reader):
     def slice(self, path, hdu, names, start, stop):
         return self._columns(path, hdu, columns=names, rows=slice(start, stop))
 
+    packed_columns, packed_table, packed_slice, packed_rows = columns, table, slice, rows
+
     def ragged(self, path, hdu, name):
         with rustfits.FITS(path) as file:
             return list(file[hdu].read_column(name))
@@ -90,6 +92,6 @@ class Reader(contract.Reader):
 
     def write_table(self, path, columns):
         rows = np.rec.fromarrays(list(columns.values()), names=list(columns))
-        with rustfits.FITS(path, "w") as file:
+        with rustfits.FITS(path, "w+") as file:
             file.write_table(rows)
         return path

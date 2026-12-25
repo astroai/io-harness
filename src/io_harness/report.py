@@ -85,15 +85,18 @@ def _memory(result, least=10_000_000):
         yield from table(["reader", "median of the files", "most", "files"], rows)
 
 
-def damage(readers, entries):
-    """What readers did with damaged files."""
-    verdicts = ("refused", "same", "another", "alone", "crashed", "hung", "memory")
+def damage(readers, entries, live=False):
+    """What readers did with damaged files, or with files that changed."""
+    if live:
+        heads = {"refused": "refused", "same": "the same answer as before", "another": "another"}
+        heads |= {"stale": "wrong although the content is back", "killed": "crashed by a change in a request"}
+    else:
+        heads = {"refused": "refused", "same": "the same answer as the truth", "another": "another"}
+        heads |= {"alone": "one where the truth has none", "memory": "too much memory"}
+    heads |= {"crashed": "crashed", "hung": "hung"}
     counts = {name: Counter(entry["verdict"] for entry in entries if entry["reader"] == name) for name in readers}
-    heads = ["reader", "refused", "the same answer as the truth", "another", "one where the truth has none"]
-    yield from table(
-        [*heads, "crashed", "hung", "too much memory"],
-        [[name, *(str(n[verdict]) for verdict in verdicts)] for name, n in counts.items()],
-    )
+    rows = [[name, *(str(n[verdict]) for verdict in heads)] for name, n in counts.items()]
+    yield from table(["reader", *heads.values()], rows)
 
 
 def times(result):

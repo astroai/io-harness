@@ -96,6 +96,20 @@ class Reader(reader.Reader):
         """Columns with numbers of a whole table, `size` rows at a time, as a list of {name: [size, ...]}."""
         raise NotImplementedError
 
+    # The same for tables whose columns are compressed, as "fpack -table" makes them.
+
+    def packed_columns(self, path, hdu, names):
+        raise NotImplementedError
+
+    def packed_table(self, path, hdu):
+        raise NotImplementedError
+
+    def packed_slice(self, path, hdu, names, start, stop):
+        raise NotImplementedError
+
+    def packed_rows(self, path, hdu, names, rows):
+        raise NotImplementedError
+
     def ragged(self, path, hdu, name):
         """A column whose rows are arrays of different lengths, as a list of arrays or as an Arrow list."""
         raise NotImplementedError

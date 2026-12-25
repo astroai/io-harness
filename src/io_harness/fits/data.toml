@@ -284,6 +284,13 @@ of = ["DESI-columns"]
 tests = "The same 20 columns as a FITS table, to change it"
 
 [[file]]
+name = "DESI-packed"
+path = "desi/packed.fits.fz"
+make = "packed"
+of = ["DESI"]
+tests = "The DESI table of 397,500 rows and 29 columns, with compressed columns"
+
+[[file]]
 name = "CANDELS"
 path = "candels/gs-f160w.fits"
 address = "https://archive.stsci.edu/pub/hlsp/candels/goods-s/gs-tot/v1.0/hlsp_candels_hst_wfc3_gs-tot_f160w_v1.0_drz.fits"

@@ -61,6 +61,7 @@ def _parser():
     damage_.add_argument("--tries", type=int, default=200, help="so many damaged files")
     damage_.add_argument("--largest", type=float, default=20, metavar="MB", help="take only files up to this size")
     damage_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
+    damage_.add_argument("--live", action="store_true", help="change the files while they are read")
     for command in parity_, damage_:
         command.add_argument("--truth", metavar="READER", help="whose answers count, instead of whom the family names")
     for command in parity_, speed_, damage_:
@@ -97,10 +98,11 @@ def _damage(asked):
     chosen = damage.suited(asked.family, choose(asked.family, asked.questions), asked.largest * 1e6)
     if not chosen:
         raise ValueError("no question is about a file that is small enough")
-    found = damage.run(asked.family, truth, competitors, chosen, asked.tries, asked.jobs, asked.keep, _progress)
+    more = asked.tries, asked.jobs, asked.keep, _progress, asked.live
+    found = damage.run(asked.family, truth, competitors, chosen, *more)
     if asked.output:
         _save({"command": "damage", "family": Path(asked.family).name, "entries": found}, asked.output)
-    print("\n".join(report.damage([one.name for one in competitors], found)))
+    print("\n".join(report.damage([one.name for one in competitors], found, asked.live)))
     return any(entry["verdict"] in damage.FAILURES for entry in found)
 
 

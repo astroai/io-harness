@@ -59,6 +59,19 @@ class Worker:
         answers.save(path, self.reader.finish(question.ask, got))
         return {"seconds": seconds, "peak": peak}
 
+    def answer_on(self, question, seed, instead, seconds):
+        """Answer once, and again for so many seconds, while somebody changes the file. Tells how often that failed."""
+        question, work = self._prepare(question, seed, instead)
+        asked = failed = 0
+        until = time.perf_counter() + seconds
+        while not asked or time.perf_counter() < until:
+            asked += 1
+            try:
+                work()
+            except Exception:
+                failed += 1
+        return {"asked": asked, "failed": failed}
+
     def answer_threads(self, question, seed, path):
         """The same, but several threads ask for it at the same moment, and all have to get the same."""
         question, work = self._prepare_reading(question, seed)

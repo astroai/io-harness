@@ -155,7 +155,10 @@ def tables():
     def desi(draw, **more):
         return {"path": draw.file("DESI"), "hdu": 2, "names": list(FEW), **more}
 
-    said = {"group": "tables", "files": ("DESI",)}
+    def packed(draw, **more):
+        return {"path": draw.file("DESI-packed"), "hdu": 1, "names": list(FEW), **more}
+
+    said, compressed = ({"group": "tables", "files": (name,)} for name in ("DESI", "DESI-packed"))
     numbers = [*FEW, "NIGHT", "EXPID", "MJD", "TILEID", "EXPTIME", "PETAL_LOC", "DEVICE_LOC", "FIBERASSIGN_X"]
     for names, what in ((FEW, "3 of 29 columns"), (numbers, "11 of 29 columns")):
         for cold in False, True:
@@ -176,9 +179,15 @@ def tables():
 
     def neighbours(draw):
         start = draw.random.randrange(ROWS - 1000)
-        return desi(draw, start=start, stop=start + 1000)
+        return {"start": start, "stop": start + 1000}
 
-    yield Question("DESI: 1000 neighbouring rows", ask="slice", given=neighbours, draws=5, **said)
+    yield Question(
+        "DESI: 1000 neighbouring rows",
+        ask="slice",
+        given=lambda draw: desi(draw, **neighbours(draw)),
+        draws=5,
+        **said,
+    )
     for least, share in ((60.27, "1 %"), (31.49, "half")):
         yield Question(
             f"DESI: 3 columns where {share} match",
@@ -209,6 +218,33 @@ def tables():
         ask="batches",
         given=lambda draw: desi(draw, size=10_000),
         **said,
+    )
+    for cold in False, True:
+        yield Question(
+            f"DESI-packed: 3 of 29 columns{', cold' if cold else ''}",
+            ask="packed_columns",
+            given=packed,
+            cold=cold,
+            **compressed,
+        )
+    yield Question(
+        "DESI-packed: whole table",
+        ask="packed_table",
+        given=lambda draw: {"path": draw.file("DESI-packed"), "hdu": 1},
+        **compressed,
+    )
+    yield Question(
+        "DESI-packed: 1000 neighbouring rows",
+        ask="packed_slice",
+        given=lambda draw: packed(draw, **neighbours(draw)),
+        draws=5,
+        **compressed,
+    )
+    yield Question(
+        "DESI-packed: 1000 random rows",
+        ask="packed_rows",
+        given=lambda draw: packed(draw, rows=draw.random.sample(range(ROWS), 1000)),
+        **compressed,
     )
     yield Question(
         "DESI: check the checksums of a table",

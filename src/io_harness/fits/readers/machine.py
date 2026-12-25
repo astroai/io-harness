@@ -21,6 +21,7 @@ BLOCK = 2880
 PIXELS = {8: "u1", 16: "i2", 32: "i4", 64: "i8", -32: "f4", -64: "f8"}
 OPEN = 8  # files
 LETTERS = {"B": "u1", "I": "i2", "J": "i4", "K": "i8", "E": "f4", "D": "f8"}
+WIDTHS = {letter: np.dtype(dtype).itemsize for letter, dtype in LETTERS.items()} | {"P": 8, "Q": 16, "C": 8, "M": 16}
 ONES = 0xFFFFFFFF  # the sum of all words of an HDU with a right checksum
 
 
@@ -48,6 +49,8 @@ class Reader(contract.Reader):
         return source
 
     def finish(self, ask, answer):
+        if ask == "ragged":
+            return _split(*answer)
         return without_blanks(answer) if ask == "table" else answer
 
     def image(self, path, hdu):
@@ -97,9 +100,21 @@ class Reader(contract.Reader):
         return [self.slice(path, hdu, names, first, min(first + size, n)) for first in range(0, n, size)]
 
     def where(self, path, hdu, names, column, least):
-        values = self.columns(path, hdu, [*names, column] if column not in names else names)
-        rows = np.flatnonzero(values[column] > least)
-        return {name: values[name][rows] for name in names}
+        return _where(self._source(path), path, hdu, names, column, least)
+
+    def ragged(self, path, hdu, name):
+        source = self._source(path)
+        start, stride, n, place, items = _ragged(path, source.size, hdu, name)
+        (described,) = least.rows(source, start, stride, n, [place])
+        lengths, places = described.T
+        first, ends = places // np.dtype(items).itemsize, places // np.dtype(items).itemsize + lengths
+        heap = _heap(path, source.size, hdu)
+        if (first[1:] == ends[:-1]).all():
+            return least.numbers(source, heap + int(places[0]), (int(ends[-1] - first[0]),), items), lengths
+        return np.concatenate(least.pieces(source, heap, np.stack([first, ends], axis=1), items)), lengths
+
+    def ragged_arrays(self, path, hdu, name):
+        return _split(*self.ragged(path, hdu, name))
 
     def table(self, path, hdu):
         source = self._source(path)
@@ -126,6 +141,19 @@ class Reader(contract.Reader):
         text = "".join(f"{name:8}= {value!s:>20}".ljust(80) for name, value in cards.items()) + "END"
         least.write(path, text.ljust(BLOCK).encode(), pixels, -pixels.nbytes % BLOCK)
         return path
+
+
+def _where(source, path, hdu, names, column, bound):
+    start, stride, n, (*fields, compared) = _fields(path, source.size, hdu, (*names, column))
+    if compared[1:] != ("f8", ()):
+        raise NotImplementedError("only conditions on doubles")
+    return dict(zip(names, least.where(source, start, stride, n, fields, compared[0], bound), strict=True))
+
+
+def _split(values, lengths):
+    """An array for each row."""
+    ends = np.cumsum(lengths).tolist()
+    return [values[first:end] for first, end in zip([0, *ends], ends, strict=False)]
 
 
 def _folded(total):
@@ -211,7 +239,7 @@ def _table(path, size, hdu):
         elif letter == "A" and f"TDIM{i}" not in header:
             dtype, shape = f"S{count}", ()
         columns[header[f"TTYPE{i}"]] = place, dtype, shape, kind
-        place += (count + 7) // 8 if letter == "X" else count * np.dtype(LETTERS.get(letter, "u1")).itemsize
+        place += (count + 7) // 8 if letter == "X" else count * WIDTHS.get(letter, 1)
     return start, int(header["NAXIS1"]), int(header["NAXIS2"]), columns
 
 
@@ -222,6 +250,26 @@ def _fields(path, size, hdu, names):
     if missing := [name for name in names if columns[name][3]]:
         raise NotImplementedError(f"only plain numbers, and not {', '.join(missing)}")
     return start, stride, n, [columns[name][:3] for name in names]
+
+
+@_same
+def _ragged(path, size, hdu, name):
+    """(where the rows begin, the bytes in a row, how many there are, the field that says where the items of a row are,
+    their dtype)"""
+    start, stride, n, columns = _table(path, size, hdu)
+    offset, _, _, kind = columns[name]
+    header = _layout(path, size, hdu)[0]
+    items = re.match(r"1?[PQ]([A-Z])", header[f"TFORM{list(columns).index(name) + 1}"])
+    if not items or items[1] not in LETTERS:
+        raise NotImplementedError("only rows of numbers")
+    return start, stride, n, (offset, "i4" if kind == "P" else "i8", (2,)), LETTERS[items[1]]
+
+
+@_same
+def _heap(path, size, hdu):
+    """Where the items of a table with rows of different lengths begin."""
+    header, start = _layout(path, size, hdu)
+    return start + int(header.get("THEAP", int(header["NAXIS1"]) * int(header["NAXIS2"])))
 
 
 def _bytes(header):

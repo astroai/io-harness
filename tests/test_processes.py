@@ -120,6 +120,33 @@ def test_damage(toy, tmp_path):
     assert len(list(keep.iterdir())) == verdicts["hasty"].count("crashed")
 
 
+MAPPED = """
+import numpy as np
+from toy.readers import right
+
+class Reader(right.Reader):
+    def open(self, path):
+        return np.load(path, mmap_mode="r")
+
+    def part(self, opened, start, stop):
+        return np.array(opened[start:stop])
+"""
+
+
+def test_files_that_change(toy, tmp_path):
+    (tmp_path / "mapped.py").write_text(MAPPED)
+    again, mapped = f"again={RIGHT.partition('=')[2]}", f"mapped={tmp_path / 'mapped.py'}@{sys.executable}"
+    output = tmp_path / "live.json"
+    asked = ["damage", toy, again, "--truth", RIGHT, "-q", "all", "-q", "part", "--live", "--tries", "12"]
+    assert not cli.main([*asked, "-o", str(output)])
+    found = json.loads(output.read_text())["entries"]
+    assert {"refused", "same"} == {entry["verdict"] for entry in found}
+    assert all(entry["verdict"] == "same" for entry in found if "written anew" in entry["damage"])
+    assert cli.main([*asked, mapped, "-o", str(output)])
+    fates = [e["verdict"] for e in json.loads(output.read_text())["entries"] if e["reader"] == "mapped"]
+    assert "crashed" in fates
+
+
 LONELY = """
 import os, threading, time
 from toy.readers import right

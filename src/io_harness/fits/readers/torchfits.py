@@ -89,6 +89,8 @@ class Reader(contract.Reader):
     def where(self, path, hdu, names, column, least):
         return table.read_torch(path, hdu, columns=names, where=f"{column} > {least!r}")
 
+    packed_columns, packed_table, packed_slice, packed_rows = columns, table, slice, rows
+
     def batches(self, path, hdu, names, size):
         return list(table.scan_torch(path, hdu, columns=names, batch_size=size))
 

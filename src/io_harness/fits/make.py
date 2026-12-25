@@ -6,6 +6,7 @@ import shutil
 import numpy as np
 
 CFHT_HDU, SIDE = 3, 2048
+TILE = 10_000_000  # bytes of a table that "fpack" packs together
 
 
 def gunzip(path, source):
@@ -51,6 +52,17 @@ def columns(path, source):
     names = [name for name in rows.dtype.names if rows.dtype[name].kind in "iuf"][:20]
     with open(path, "wb") as file:
         np.savez(file, **{name: rows[name].astype(rows.dtype[name].newbyteorder("=")) for name in names})
+
+
+def packed(path, source):
+    """A table with compressed columns, as "fpack -table" makes them. This needs rustfits."""
+    import fitsio
+    import rustfits
+
+    rows = fitsio.read(source, ext=2)
+    rows = rows.astype(rows.dtype.newbyteorder("="))  # rustfits takes others as if they were in this order
+    with rustfits.FITS(path, "w+") as file:
+        file.write_table(rows, compress=True, ztilelen=max(1, TILE // rows.itemsize))
 
 
 def table(path, source):

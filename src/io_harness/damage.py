@@ -1,17 +1,23 @@
 """Give readers damaged copies of real files. They have to refuse them or answer, and must not crash, hang or take all
 memory.
 
-    io-harness damage FAMILY READER ... [--tries N] [--largest MB] [--keep FOLDER]
+    io-harness damage FAMILY READER ... [--tries N] [--largest MB] [--keep FOLDER] [--live]
 
 The damage is drawn with a seed, so the same try damages the same file in the same way, and it goes where it hurts: into
 headers, sizes and indexes. A family can say where those are with `places(data)` in its damage.py. What the reader that
 is the truth makes of the file is told too, but another answer is not a failure: nobody knows what a damaged file means.
+
+With --live the files are whole when a reader opens them, and change afterwards: another program cuts them off, and in
+every second try it then writes the same content anew, as programs do that replace a file in its place. That happens
+between two requests or in the middle of one. The system kills whoever reads through a mapping without care there. A
+reader has to live, and to find the old answer once the content is back.
 """
 
 import random
 import re
 import shutil
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -22,7 +28,8 @@ from io_harness.process import Died, Process
 PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
 MEMORY = 12 << 30  # bytes of address space for a process, of which libraries such as PyTorch take several
 ROOM = 1 << 30  # bytes that an answer may take beyond ten times those that it takes when the file is whole
-FAILURES = ("crashed", "hung", "memory")
+FAILURES = ("crashed", "killed", "hung", "memory", "stale")
+LIVE = 0.15  # seconds for which a reader is asked again and again while its file changes
 NUMBERS = (0, 1, 2, 0x7F, 0x80, 0xFF, 0x7FFF, 0xFFFF, 1 << 31, (1 << 31) - 1, (1 << 32) - 1, 1 << 62, (1 << 63) - 1, -1)
 
 
@@ -85,13 +92,16 @@ def _copy(source, folder, chance, places):
     return target, f"{done} in {victim.relative_to(target)}"
 
 
-def run(family, truth, competitors, questions, tries, jobs=1, keep=None, report=print):
+def run(family, truth, competitors, questions, tries, jobs=1, keep=None, report=print, live=False):
     """[{question, reader, try, verdict, detail, damage}, ...], where the verdict is "refused", "same", "another" or
     "alone" for an answer that is that of the truth, another one, or given where the truth has none, or one of FAILURES.
+    With `live` it is about the answer after the change, "stale" is a wrong one although the content is back, and
+    "killed" is a crash because of a change in the middle of a request.
     """
+    work = _run_live if live else _run
     with ThreadPoolExecutor(jobs) as pool:
         parts = [
-            pool.submit(_run, family, truth, competitors, questions, range(i, tries, jobs), keep, report)
+            pool.submit(work, family, truth, competitors, questions, range(i, tries, jobs), keep, report)
             for i in range(jobs)
         ]
         return [entry for part in parts for entry in part.result()]
@@ -184,6 +194,80 @@ def _keep(path, folder, name):
     folder.mkdir(parents=True, exist_ok=True)
     if not (folder / name).exists():
         (shutil.copytree if path.is_dir() else shutil.copyfile)(path, folder / name)
+
+
+def _run_live(family, _, competitors, questions, tries, keep, report):
+    found = []
+    with tempfile.TemporaryDirectory(prefix="io-harness-") as folder:
+        folder = Path(folder)
+        processes = [Process(family, one, folder, PATIENCE, MEMORY) for one in competitors]
+        try:
+            for number in tries:
+                for process in processes:
+                    chance = random.Random(number)
+                    question = chance.choice(questions)
+                    place = folder / str(number)
+                    place.mkdir()
+                    entry = _live(process, question, data.path(family, question.files[0]), place, chance)
+                    shutil.rmtree(place)
+                    if entry["verdict"] != "not offered":
+                        found.append(
+                            {"question": question.name, "reader": process.competitor.name, "try": number} | entry
+                        )
+                    if entry["verdict"] in FAILURES:
+                        about = f"{entry['detail']}. {entry['damage']}"
+                        report(f"{process.competitor.name}: {entry['verdict']}: try {number}, {question.name}: {about}")
+        finally:
+            for process in processes:
+                process.end()
+    return found
+
+
+def _live(process, question, source, place, chance):
+    """{verdict, detail, damage} for one reader and one file that changes."""
+    path = place / f"changing{source.suffix}"
+    (shutil.copytree if source.is_dir() else shutil.copyfile)(source, path)
+    files = sorted(file for file in path.rglob("*") if file.is_file() and file.stat().st_size)
+    victim = chance.choice(files) if files else path
+    content = victim.read_bytes()
+    at, is_back, is_between = chance.randrange(len(content)), chance.random() < 0.5, chance.random() < 0.5
+    done = f"cut at {at} of {len(content)}{', then written anew' * is_back}"
+    done += f", {'between two requests' if is_between else 'in a request'}"
+    if source.is_dir():
+        done += f" in {victim.relative_to(path)}"
+
+    def change():
+        with open(victim, "r+b") as file:
+            file.truncate(at)
+            if is_back:
+                file.seek(at)
+                file.write(content[at:])
+
+    instead = {question.files[0]: str(path)}
+    before = _ask(process, question, place / "before.npz", instead)
+    if before[0] != "answered":
+        return {"verdict": before[0], "detail": before[1], "damage": "nothing yet"}
+    other = threading.Timer(chance.random() * LIVE, change)
+    if is_between:
+        change()
+    else:
+        other.start()
+    try:
+        seconds = 0 if is_between else LIVE * 1.2
+        process.ask("answer_on", question=question.name, seed=0, instead=instead, seconds=seconds)
+    except Died as death:
+        verdict = "hung" if "no answer" in str(death) else "crashed" if is_between else "killed"
+        return {"verdict": verdict, "detail": str(death), "damage": done}
+    finally:
+        if not is_between:
+            other.join()
+    verdict, detail, answer, _ = _ask(process, question, place / "after.npz", instead)
+    if verdict == "answered":
+        detail = answers.difference(before[2], answer, question.rule) or ""
+        verdict = ("stale" if is_back else "another") if detail else "same"
+    elif verdict == "refused" and is_back:
+        verdict = "stale"
+    return {"verdict": verdict, "detail": detail, "damage": done}
 
 
 def _ask(process, question, path, instead):

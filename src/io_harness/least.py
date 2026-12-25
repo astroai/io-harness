@@ -24,6 +24,8 @@ from io_harness.question import cached, drop
 SOURCE = Path(__file__).with_name("least.c")
 FLAGS = ["-std=gnu17", "-O3", "-march=native", "-ffp-contract=off", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
 MAP, STREAM, WHOLE, HELP = 1, 2, 4, 8  # as in least.c
+# A mapping saves a copy, but kills the process when another program cuts the file off. So it only counts on request.
+WAYS = (0, MAP) if int(os.environ.get("IO_HARNESS_MAPS", 0)) else (0,)
 TRIES = 3  # of each way
 LARGE = 1 << 20  # bytes of an answer from which on its memory is used again
 KEPT = 8  # pieces of such memory
@@ -55,6 +57,7 @@ def _library():
         ("least_open", [text, long, number, number], address),
         ("least_close", [address], None),
         ("least_rows", [address, long, long, long, address, number, number, number], number),
+        ("least_where", [address, long, long, long, long, ctypes.c_double, address, number], long),
         ("least_boxes", [address, long, long, number, address, long, long, long, number, address], number),
         ("least_pieces", [address, address, long, number, address], number),
         ("least_bytes", [text, long, long, address], number),
@@ -159,8 +162,21 @@ def rows(source, start, stride, n, fields, threads=1, big_endian=True, scale=Non
         _checked(failed, source.path)
         return answer
 
-    ways = [a | b | c for a in (0, MAP) for b in (0, STREAM) for c in ((0, HELP) if source.cold else (0,))]
+    ways = [a | b | c for a in WAYS for b in (0, STREAM) for c in ((0, HELP) if source.cold else (0,))]
     return _quickest(source, ("rows", stride, n, threads, bool(scale), *map(str, fields)), ways, work)
+
+
+def where(source, start, stride, n, fields, offset, least):
+    """The same for those rows whose big-endian double at `offset` is greater than `least`."""
+
+    def work(way):
+        answer = [_new((n, *shape), dtype) for _, dtype, shape in fields]
+        place = start, stride, n, offset, least, _described(fields, answer), len(fields)
+        found = _library().least_where(source.way(way), *place)
+        _checked(found < 0, source.path)
+        return [one[:found] for one in answer]
+
+    return _quickest(source, ("where", stride, n, *map(str, fields)), WAYS, work)
 
 
 def numbers(source, start, shape, dtype, threads=1, big_endian=True, scale=None):
@@ -182,7 +198,7 @@ def boxes(source, start, shape, dtype, corners, size, big_endian=True):
         _checked(_library().least_boxes(source.way(way), start, shape[1], sign * answer.itemsize, *place), source.path)
         return answer
 
-    ways = (0, MAP, WHOLE, MAP | WHOLE) if source.cold else (0, MAP)
+    ways = [a | b for a in WAYS for b in ((0, WHOLE) if source.cold else (0,))]
     return _quickest(source, ("boxes", len(corners), size), ways, work)
 
 
@@ -201,7 +217,7 @@ def pieces(source, start, ranges, dtype, big_endian=True):
         _checked(failed, source.path)
         return [answer[first:end] for first, end in zip([0, *ends], ends, strict=False)]
 
-    return _quickest(source, ("pieces", len(ranges)), (0, MAP), work)
+    return _quickest(source, ("pieces", len(ranges)), WAYS, work)
 
 
 def once(path, start, shape, dtype, big_endian=True):
@@ -225,4 +241,4 @@ def total(source, start, size):
         _checked(_library().least_sum(source.way(way), start, size, ctypes.byref(answer)), source.path)
         return answer.value
 
-    return _quickest(source, ("total",), (0, MAP), work)
+    return _quickest(source, ("total",), WAYS, work)
