@@ -15,6 +15,7 @@ libraries.
 
     pip install -e .                 # or: PYTHONPATH=src python -m io_harness.cli
     io-harness data fetch fits       # 0.8 GB of public files, once, into ~/.cache/io-harness
+    io-harness data fetch fits --large                # and those of several GB, for a machine with much memory
 
 While you work on a library, give the interpreter of the environment that your build is installed in. The first reader
 is the one that has to become quicker, the second is the one it is measured against.
