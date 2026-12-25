@@ -28,6 +28,7 @@ is the one that has to become quicker, the second is the one it is measured agai
     io-harness speed fits $NEW torchfits-141 -q "DESI: 3 of*" --seconds 0.3 -o out.json
     io-harness show out.json other.json                               # the tables again, with the parts of a run joined
     io-harness show --short *.json                                    # one line for each pair, and where NEW is slower
+    io-harness show --since before.json now.json                      # what my last change made faster or slower
 
 `-q` takes the name of a question or a group, with `*` for anything, and can be repeated. `parity` ends with status 1
 when an answer is wrong. With `--truth old=torchfits@/another/python` it compares two builds with each other.

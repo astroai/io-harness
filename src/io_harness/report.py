@@ -178,6 +178,32 @@ def summary(results):
         yield from table(["reader", "than", "question", "times as fast"], behind)
 
 
+def changes(before, after):
+    """The questions in which the first reader got faster or slower from one result to another, for certain. That is
+    judged against a library that is in both, because the machine may be quicker on one day than on another.
+    """
+    known, now = ([name for name in result["readers"] if name != LIMIT] for result in (before, after))
+    if not (common := [name for name in now[1:] if name in known[1:]]):
+        raise ValueError("the two results have no other library in common")
+    other, rows = common[0], []
+    runs = [
+        (reader, {(e["question"], e["reader"]): e for e in result["times"] if "times" in e})
+        for reader, result in ((known[0], before), (now[0], after))
+    ]
+    for name, about in after["questions"].items():
+        pairs = [(entries.get((name, other)), entries.get((name, reader))) for reader, entries in runs]
+        if not all(map(all, pairs)):
+            continue
+        old, new = (compare(*pair) for pair in pairs)
+        if new[2] < old[1] or new[1] > old[2]:
+            took = [said(entry, about) for _, entry in pairs]
+            gains = [f"{gain:.2f} ({low:.2f} to {high:.2f})" for gain, low, high in (old, new)]
+            rows.append((new[0] / old[0], [name, *took, *gains]))
+    yield f"Changes of {now[0]}, judged against {other}. It got slower where the change is below 1.\n"
+    heads = ["question", "before", "now", "times as fast before", "now", "change"]
+    yield from table(heads, [[*row, f"{change:.2f}"] for change, row in sorted(rows)])
+
+
 def said(entry, about):
     """The time of one thing, and the processors that were busy, if they were more than the question allows."""
     if "times" not in entry:

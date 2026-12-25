@@ -76,11 +76,16 @@ def _parser():
     command = add("show", _show, "print saved results")
     command.add_argument("file", nargs="+", type=Path)
     command.add_argument("--short", action="store_true", help="only one line for each pair of readers")
+    command.add_argument("--since", type=Path, metavar="FILE", help="what got faster or slower since this older result")
     return parser
 
 
 def _show(asked):
     results = report.merge(json.loads(file.read_text()) for file in asked.file)
+    if asked.since:
+        (after,) = results
+        print("\n".join(report.changes(json.loads(asked.since.read_text()), after)))
+        return False
     if asked.short:
         print("\n".join(report.summary(results)))
     for result in results if not asked.short else ():

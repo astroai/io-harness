@@ -4,7 +4,7 @@ import sys
 import numpy as np
 import pytest
 
-from io_harness import names, stats
+from io_harness import names, report, stats
 from io_harness.question import cached, drop
 
 
@@ -12,6 +12,28 @@ def test_speedup_ignores_what_hits_both():
     noise = np.random.default_rng(0).uniform(1, 3, 40)
     ratio, low, high = stats.speedup([[2 * x] for x in noise], [[x] for x in noise])
     assert ratio == pytest.approx(2) and low == pytest.approx(2, rel=0.5) and high == pytest.approx(2, rel=0.5)
+
+
+def result(**seconds):
+    """What `speed` saves, with times of 10 rounds that scatter by 1 %."""
+
+    def entries(question, reader, took):
+        rounds = [[took * (1 + i / 1000)] for i in range(10)]
+        return {"question": question, "reader": reader, "times": rounds, "cpu": rounds}
+
+    readers = dict.fromkeys(("mine", "theirs"))
+    times = [entries(q, r, took) for q, pair in seconds.items() for r, took in zip(readers, pair, strict=True)]
+    return {"readers": readers, "questions": {q: {"share": 1, "threads": 1} for q in seconds}, "times": times}
+
+
+def test_changes_do_not_blame_the_machine():
+    before = result(steady=(1, 4), slower=(1, 4), quicker=(1, 4))
+    now = result(steady=(2, 8), slower=(3, 8), quicker=(1, 8), new=(1, 1))  # the machine takes twice as long
+    _, _, _, *rows = report.changes(before, now)
+    assert [(row.split(" | ")[0], row.split(" | ")[-1]) for row in rows] == [
+        ("| slower", "0.67 |"),
+        ("| quicker", "2.00 |"),
+    ]
 
 
 def test_a_dropped_file_is_cold(tmp_path):
