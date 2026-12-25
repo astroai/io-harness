@@ -52,5 +52,5 @@ class Reader(contract.Reader):
             return answer.conj()
         if ask != "read":
             return answer
-        turn = {"vis": np.conj, "uvw": np.negative}
+        turn = {"vis": np.conj, "uvw": lambda uvw: 0.0 - uvw}  # and not -uvw, which turns 0 into -0
         return {quantity: turn.get(quantity, np.asarray)(array) for quantity, array in answer.items()}
