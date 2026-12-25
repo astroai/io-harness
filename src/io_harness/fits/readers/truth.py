@@ -2,6 +2,8 @@
 marks as missing. fitsio returns them as if they were numbers. Changes that fitsio does not offer come from Astropy.
 """
 
+import filecmp
+
 import fitsio
 import numpy as np
 
@@ -35,9 +37,9 @@ class Image:
 
 
 def _before(path):
-    """The table that data.toml says was packed into this file, as (path, HDU)."""
-    if str(path) != str(data.path("fits", "DESI-packed")):
-        raise NotImplementedError("only for the packed file itself")
+    """The table that data.toml says was packed into this file or into the one that it is a copy of, as (path, HDU)."""
+    if not filecmp.cmp(path, data.path("fits", "DESI-packed"), shallow=False):
+        raise NotImplementedError("only for the packed file")
     return str(data.path("fits", "DESI")), 2
 
 

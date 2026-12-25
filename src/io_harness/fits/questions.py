@@ -2,7 +2,7 @@
 differ in what makes that work hard.
 """
 
-from io_harness.question import THREADS, Question, corners, in_three_ways
+from io_harness.question import THREADS, Draw, Question, corners, in_three_ways
 
 SIDE = 64
 # name of the file: HDU, shape
@@ -227,10 +227,18 @@ def tables():
             cold=cold,
             **compressed,
         )
+    # Some libraries unpack the file into a copy, and read that one from then on. With a new file they cannot.
+    for file, what in ((Draw.file, ""), (Draw.copy, " of a new file")):
+        yield Question(
+            f"DESI-packed: whole table{what}",
+            ask="packed_table",
+            given=lambda draw, file=file: {"path": file(draw, "DESI-packed"), "hdu": 1},
+            **compressed,
+        )
     yield Question(
-        "DESI-packed: whole table",
-        ask="packed_table",
-        given=lambda draw: {"path": draw.file("DESI-packed"), "hdu": 1},
+        "DESI-packed: 3 of 29 columns of a new file",
+        ask="packed_columns",
+        given=lambda draw: packed(draw) | {"path": draw.copy("DESI-packed")},
         **compressed,
     )
     yield Question(
