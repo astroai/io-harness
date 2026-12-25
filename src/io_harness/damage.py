@@ -127,6 +127,11 @@ def _places(family):
     return places
 
 
+def _agree(one, other, rule):
+    """Whether two results of `_ask` are the same answer."""
+    return one[0] == other[0] == "answered" and not answers.difference(one[2], other[2], rule)
+
+
 def _run(family, truth, competitors, questions, tries, keep, report):
     found, places = [], _places(family)
     with tempfile.TemporaryDirectory(prefix="io-harness-") as folder:
@@ -157,8 +162,8 @@ def _run(family, truth, competitors, questions, tries, keep, report):
                             verdict, detail = "memory", f"{peak / 1e9:.1f} GB"
                         elif expected is None:
                             verdict = "alone"
-                        elif answers.difference(usual[truth.name, question.name][2], usual[key][2], question.rule):
-                            continue  # it does not even agree about the whole file, which is for `parity` to tell
+                        elif not _agree(usual[truth.name, question.name], usual[key], question.rule):
+                            continue  # not even about the whole file, which is for `parity` to tell
                         else:
                             detail = answers.difference(expected, answer, question.rule) or ""
                             verdict = "another" if detail else "same"

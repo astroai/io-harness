@@ -60,6 +60,15 @@ class Reader(contract.Reader):
     def pieces(self, dataset, ranges):
         return [dataset.read(slice(start, stop), threads=self._threads) for start, stop in ranges]
 
+    def write(self, path, arrays, codec, chunks):
+        how = {"compression": codec, "level": 4, "shuffle": True} if codec else {}
+        with h5.Writer(path, threads=self._threads) as file:
+            for name, array in arrays.items():
+                if codec:
+                    how["chunks"] = min(chunks, len(array))
+                file.write(name, array, **how)
+        return path
+
 
 def _shape(dataset):
     return None if dataset.shape is None else list(dataset.shape)
