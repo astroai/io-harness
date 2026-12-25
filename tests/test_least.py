@@ -62,6 +62,24 @@ def test_fields_of_rows(tmp_path, order):
     assert all(np.array_equal(got, rows[name]) for name, got in zip("abd", (a, b, d), strict=True))
 
 
+def test_scaled_numbers_and_sums(image):
+    path, pixels = image
+    words = pixels.astype(">i2").tobytes()
+    path.write_bytes(b"wxyz" + words)
+    source = least.Source(path)
+    for threads in (1, 3):
+        found = least.numbers(source, 4, pixels.shape, "i2", threads, scale=(0.01, 3))
+        assert np.array_equal(found, (pixels * 0.01 + 3).astype("f4")) and found.dtype == "f4"
+    assert least.total(source, 4, len(words)) == np.frombuffer(words, ">u4").sum(dtype="u8")
+
+
+def test_text_keeps_its_order(tmp_path):
+    rows = np.array([(1, b"abc"), (2, b"de")], [("n", ">i4"), ("name", "S6")])
+    (tmp_path / "rows").write_bytes(rows.tobytes())
+    (names,) = least.rows(least.Source(tmp_path / "rows"), 0, 10, 2, [(4, "S6", ())])
+    assert names.tolist() == [b"abc", b"de"]
+
+
 def test_a_short_file_is_an_error(tmp_path):
     (tmp_path / "short").write_bytes(bytes(100))
     with pytest.raises(OSError, match="cannot read"):

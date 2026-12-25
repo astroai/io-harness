@@ -22,7 +22,7 @@ from io_harness import data
 from io_harness.question import cached, drop
 
 SOURCE = Path(__file__).with_name("least.c")
-FLAGS = ["-std=gnu17", "-O3", "-march=native", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
+FLAGS = ["-std=gnu17", "-O3", "-march=native", "-ffp-contract=off", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
 MAP, STREAM, WHOLE, HELP = 1, 2, 4, 8  # as in least.c
 TRIES = 3  # of each way
 LARGE = 1 << 20  # bytes of an answer from which on its memory is used again
@@ -32,7 +32,11 @@ _best, _memory = {}, []
 
 
 class Field(ctypes.Structure):
-    _fields_ = [(name, ctypes.c_int64) for name in ("offset", "items", "size")] + [("to", ctypes.c_void_p)]
+    _fields_ = [
+        *((name, ctypes.c_int64) for name in ("offset", "items", "size")),
+        ("to", ctypes.c_void_p),
+        *((name, ctypes.c_double) for name in ("times", "plus")),
+    ]
 
 
 @functools.cache
@@ -55,6 +59,7 @@ def _library():
         ("least_pieces", [address, address, long, number, address], number),
         ("least_bytes", [text, long, long, address], number),
         ("least_write", [text, text, long, address, long, number, long], number),
+        ("least_sum", [address, long, long, address], number),
     ):
         function = getattr(library, name)
         function.argtypes, function.restype = takes, gives
@@ -131,31 +136,38 @@ def _drop(source):
     source.cold = True
 
 
-def rows(source, start, stride, n, fields, threads=1, big_endian=True):
-    """[array of n rows, ...] of fields (offset in the row, dtype, shape of a row) in `n` rows of `stride` bytes."""
+def _described(fields, arrays, sign=1, scale=(0, 0)):
+    """`fields`, (offset in the row, dtype, shape in a row), with the arrays that they go to, for C."""
+    described = []
+    for (offset, dtype, shape), array in zip(fields, arrays, strict=True):
+        dtype, items = np.dtype(dtype), int(np.prod(shape, dtype=int))
+        items, size = (items * dtype.itemsize, 1) if dtype.kind == "S" else (items, sign * dtype.itemsize)
+        described.append(Field(offset, items, size, array.ctypes.data, *scale))
+    return (Field * len(described))(*described)
+
+
+def rows(source, start, stride, n, fields, threads=1, big_endian=True, scale=None):
+    """[array of n rows, ...] of fields (offset in the row, dtype, shape of a row) in `n` rows of `stride` bytes. With
+    `scale` (times, plus) the only field are integers of 16 bits, and they become floats.
+    """
     sign = 1 if big_endian else -1
 
     def work(way):
-        answer = [_new((n, *shape), dtype) for _, dtype, shape in fields]
-        described = (Field * len(fields))(
-            *(
-                Field(offset, int(np.prod(shape, dtype=int)), sign * out.itemsize, out.ctypes.data)
-                for (offset, _, shape), out in zip(fields, answer, strict=True)
-            )
-        )
+        answer = [_new((n, *shape), "f4" if scale else dtype) for _, dtype, shape in fields]
+        described = _described(fields, answer, sign, scale or (0, 0))
         failed = _library().least_rows(source.way(way), start, stride, n, described, len(fields), way, threads)
         _checked(failed, source.path)
         return answer
 
     ways = [a | b | c for a in (0, MAP) for b in (0, STREAM) for c in ((0, HELP) if source.cold else (0,))]
-    return _quickest(source, ("rows", stride, n, threads, *map(str, fields)), ways, work)
+    return _quickest(source, ("rows", stride, n, threads, bool(scale), *map(str, fields)), ways, work)
 
 
-def numbers(source, start, shape, dtype, threads=1, big_endian=True):
-    """One array of neighbouring numbers."""
+def numbers(source, start, shape, dtype, threads=1, big_endian=True, scale=None):
+    """One array of neighbouring numbers. With `scale` see `rows`."""
     dtype = np.dtype(dtype)
     n = int(np.prod(shape, dtype=int))
-    (answer,) = rows(source, start, dtype.itemsize, n, [(0, dtype, ())], threads, big_endian)
+    (answer,) = rows(source, start, dtype.itemsize, n, [(0, dtype, ())], threads, big_endian, scale)
     return answer.reshape(shape)
 
 
@@ -203,3 +215,14 @@ def write(path, header, array, padding):
     """A new file with a header, big-endian numbers, and some zeros."""
     place = array.ctypes.data, array.size, array.itemsize, padding
     _checked(_library().least_write(os.fsencode(path), header, len(header), *place), path)
+
+
+def total(source, start, size):
+    """The sum of the big-endian words of 32 bits in `size` bytes."""
+
+    def work(way):
+        answer = ctypes.c_uint64()
+        _checked(_library().least_sum(source.way(way), start, size, ctypes.byref(answer)), source.path)
+        return answer.value
+
+    return _quickest(source, ("total",), (0, MAP), work)

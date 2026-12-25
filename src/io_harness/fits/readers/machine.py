@@ -1,10 +1,10 @@
-"""No library, but the least that the machine has to do, for images without compression and for columns of numbers.
+"""No library, but the least that the machine has to do, for images without compression and for tables.
 
 For headers it only reads their bytes, so there it has no answer that could be compared.
 
 It learns where the numbers lie in the first call for a file, which is not timed, and knows it by heart afterwards. So
 it saves the work of understanding the header, which a library cannot. It also keeps the last files open, and only
-looks whether they are still the same. Where numbers have to be scaled or decoded, it has no answer.
+looks whether they are still the same. Where something has to be decoded, it has no answer.
 """
 
 import functools
@@ -14,12 +14,14 @@ import re
 import numpy as np
 
 from io_harness import least
+from io_harness.arrays import without_blanks
 from io_harness.fits import contract
 
 BLOCK = 2880
 PIXELS = {8: "u1", 16: "i2", 32: "i4", 64: "i8", -32: "f4", -64: "f8"}
 OPEN = 8  # files
 LETTERS = {"B": "u1", "I": "i2", "J": "i4", "K": "i8", "E": "f4", "D": "f8"}
+ONES = 0xFFFFFFFF  # the sum of all words of an HDU with a right checksum
 
 
 class Reader(contract.Reader):
@@ -45,9 +47,16 @@ class Reader(contract.Reader):
             del self._sources[next(iter(self._sources))]
         return source
 
+    def finish(self, ask, answer):
+        return without_blanks(answer) if ask == "table" else answer
+
     def image(self, path, hdu):
         source = self._source(path)
-        return least.numbers(source, *_pixels(path, source.size, hdu), self._threads)
+        try:
+            return least.numbers(source, *_pixels(path, source.size, hdu), self._threads)
+        except NotImplementedError:
+            start, shape, dtype, scale = _scaled(path, source.size, hdu)
+            return least.numbers(source, start, shape, dtype, self._threads, scale=scale)
 
     def images(self, paths, hdu):
         return [least.once(path, *_pixels(path, os.stat(path).st_size, hdu)) for path in paths]
@@ -83,6 +92,31 @@ class Reader(contract.Reader):
         some = least.rows(source, first + start * stride, stride, stop - start, fields)
         return dict(zip(names, some, strict=True))
 
+    def batches(self, path, hdu, names, size):
+        n = _fields(path, self._source(path).size, hdu, tuple(names))[2]
+        return [self.slice(path, hdu, names, first, min(first + size, n)) for first in range(0, n, size)]
+
+    def where(self, path, hdu, names, column, least):
+        values = self.columns(path, hdu, [*names, column] if column not in names else names)
+        rows = np.flatnonzero(values[column] > least)
+        return {name: values[name][rows] for name in names}
+
+    def table(self, path, hdu):
+        source = self._source(path)
+        start, stride, n, columns = _table(path, source.size, hdu)
+        if any(kind not in ("", "L", "A", "sign") for *_, kind in columns.values()):
+            raise NotImplementedError("only numbers, truth values, and text")
+        values = least.rows(source, start, stride, n, [column[:3] for column in columns.values()], self._threads)
+        return {name: _finished(one, column[3]) for (name, column), one in zip(columns.items(), values, strict=True)}
+
+    def verify(self, path, hdu):
+        source = self._source(path)
+        header, start = _layout(path, source.size, hdu)
+        data = _folded(least.total(source, start, _bytes(header)))
+        return data == int(header["DATASUM"]) and _folded(
+            data + least.total(source, header["at"], start - header["at"])
+        ) in (0, ONES)
+
     def write_image(self, path, pixels, codec):
         if codec:
             raise NotImplementedError("only plain numbers")
@@ -92,6 +126,22 @@ class Reader(contract.Reader):
         text = "".join(f"{name:8}= {value!s:>20}".ljust(80) for name, value in cards.items()) + "END"
         least.write(path, text.ljust(BLOCK).encode(), pixels, -pixels.nbytes % BLOCK)
         return path
+
+
+def _folded(total):
+    """The sum of words of 32 bits, in which a carry at the top comes back at the bottom."""
+    while total > ONES:
+        total = (total & ONES) + (total >> 32)
+    return total
+
+
+def _finished(values, kind):
+    """A column as the caller wants it."""
+    if kind == "L":
+        return values == ord("T")
+    if kind == "sign":  # FITS has no such integers, and stores them with another first bit
+        values ^= np.array(1 << (8 * values.itemsize - 1), values.dtype)
+    return values
 
 
 # Copies of a file are the same to these, and so they do not read them.
@@ -119,28 +169,67 @@ def _layout(path, size, hdu):
 @_same
 def _pixels(path, size, hdu):
     """(where they begin, their shape and dtype)"""
-    header, start = _layout(path, size, hdu)
-    scaled = float(header.get("BSCALE", 1)) != 1 or float(header.get("BZERO", 0)) != 0
-    if "ZIMAGE" in header or "TFIELDS" in header or scaled or "BLANK" in header:
+    start, shape, dtype, scale = _scaled(path, size, hdu)
+    if scale != (1, 0):
         raise NotImplementedError("only plain numbers")
-    shape = [int(header[f"NAXIS{i}"]) for i in range(int(header["NAXIS"]), 0, -1)]
-    return start, shape, PIXELS[int(header["BITPIX"])]
+    return start, shape, dtype
+
+
+@_same
+def _scaled(path, size, hdu):
+    """The same and (times, plus)"""
+    header, start = _layout(path, size, hdu)
+    scale, dtype = (float(header.get("BSCALE", 1)), float(header.get("BZERO", 0))), PIXELS[int(header["BITPIX"])]
+    if "ZIMAGE" in header or "TFIELDS" in header or "BLANK" in header or (scale != (1, 0) and dtype != "i2"):
+        raise NotImplementedError("only plain numbers, or scaled ones of 16 bits")
+    return start, [int(header[f"NAXIS{i}"]) for i in range(int(header["NAXIS"]), 0, -1)], dtype, scale
+
+
+@_same
+def _table(path, size, hdu):
+    """(where the rows begin, the bytes in a row, how many there are, {name: (offset, dtype, shape in a row, kind)}).
+    The kind is empty for plain numbers.
+    """
+    header, start = _layout(path, size, hdu)
+    if header["XTENSION"] != "BINTABLE":
+        raise NotImplementedError("only binary tables")
+    place, columns = 0, {}
+    for i in range(1, int(header["TFIELDS"]) + 1):
+        count, letter = re.match(r"(\d*)([A-Z])", header[f"TFORM{i}"]).groups()
+        count, kind, dtype = int(count or 1), letter, LETTERS.get(letter, "u1")
+        shape = () if count == 1 else (count,)
+        if sizes := header.get(f"TDIM{i}"):
+            shape = tuple(int(length) for length in reversed(sizes.strip("() ").split(",")))
+        if letter in LETTERS:
+            kind, zero = "", float(header.get(f"TZERO{i}", 0))
+            if zero and zero == (-128 if letter == "B" else 1 << (8 * np.dtype(dtype).itemsize - 1)):
+                kind, dtype = "sign", dtype.replace("i", "u") if letter != "B" else "i1"
+            elif zero:
+                kind = "scaled"
+            if float(header.get(f"TSCAL{i}", 1)) != 1 or f"TNULL{i}" in header:
+                kind = "scaled"
+        elif letter == "A" and f"TDIM{i}" not in header:
+            dtype, shape = f"S{count}", ()
+        columns[header[f"TTYPE{i}"]] = place, dtype, shape, kind
+        place += (count + 7) // 8 if letter == "X" else count * np.dtype(LETTERS.get(letter, "u1")).itemsize
+    return start, int(header["NAXIS1"]), int(header["NAXIS2"]), columns
 
 
 @_same
 def _fields(path, size, hdu, names):
-    """(where the rows begin, the bytes in a row, how many there are, [(offset, dtype, shape in a row), ...])"""
-    header, start = _layout(path, size, hdu)
-    place, fields = 0, {}
-    for i in range(1, int(header["TFIELDS"]) + 1):
-        count, letter = re.match(r"(\d*)([A-Z])", header[f"TFORM{i}"]).groups()
-        count = int(count or 1)
-        if letter in LETTERS and f"TZERO{i}" not in header and f"TSCAL{i}" not in header:
-            fields[header[f"TTYPE{i}"]] = place, LETTERS[letter], () if count == 1 else (count,)
-        place += (count + 7) // 8 if letter == "X" else count * np.dtype(LETTERS.get(letter, "u1")).itemsize
-    if missing := set(names) - set(fields):
-        raise NotImplementedError(f"only plain numbers, and not {', '.join(sorted(missing))}")
-    return start, int(header["NAXIS1"]), int(header["NAXIS2"]), [fields[name] for name in names]
+    """The same with [(offset, dtype, shape in a row), ...] of some columns, which have to be plain numbers."""
+    start, stride, n, columns = _table(path, size, hdu)
+    if missing := [name for name in names if columns[name][3]]:
+        raise NotImplementedError(f"only plain numbers, and not {', '.join(missing)}")
+    return start, stride, n, [columns[name][:3] for name in names]
+
+
+def _bytes(header):
+    """How long the data are, with what fills the last block."""
+    lengths = [int(header[f"NAXIS{i}"]) for i in range(1, int(header["NAXIS"]) + 1)]
+    count = int(np.prod(lengths, dtype=int)) if lengths else 0
+    size = (count + int(header.get("PCOUNT", 0))) * abs(int(header["BITPIX"])) // 8
+    return -(-size // BLOCK) * BLOCK
 
 
 def _find(path, wanted):
@@ -160,7 +249,4 @@ def _find(path, wanted):
             start = file.tell()
             if hdu == wanted:
                 return values, start
-            lengths = [int(values[f"NAXIS{i}"]) for i in range(1, int(values["NAXIS"]) + 1)]
-            count = int(np.prod(lengths, dtype=int)) if lengths else 0
-            size = (count + int(values.get("PCOUNT", 0))) * abs(int(values["BITPIX"])) // 8
-            file.seek(start + -(-size // BLOCK) * BLOCK)
+            file.seek(start + _bytes(values))

@@ -129,7 +129,17 @@ static void copy(char *restrict to, const char *restrict from, int64_t n, int si
     }
 }
 
-/* The same past the caches, where the machine can. */
+/* `n` big-endian integers of 16 bits as floats, `x * times + plus`. */
+static void scale(char *restrict to, const char *restrict from, int64_t n, double times, double plus) {
+    for (int64_t i = 0; i < n; i++) {
+        uint16_t x;
+        memcpy(&x, from + 2 * i, 2);
+        float y = (float)((int16_t)__builtin_bswap16(x) * times + plus);
+        memcpy(to + 4 * i, &y, 4);
+    }
+}
+
+/* The same as copy, but past the caches, where the machine can. */
 static void stream(char *restrict to, const char *restrict from, int64_t n, int size) {
 #ifdef __AVX2__
     char place[32];
@@ -158,6 +168,7 @@ struct field {
     int64_t items;
     int64_t size; /* of an item. Negative when the bytes are in the right order already */
     char *to;
+    double times, plus; /* for integers of 16 bits that shall become floats. Otherwise `times` is 0 */
 };
 
 struct work {
@@ -182,7 +193,10 @@ static void neighbours(struct work *w, char *room) {
         const char *in = look(w->source, room, n, w->start + at);
         if ((w->failed = !in))
             return;
-        (w->way & STREAM ? stream : copy)(f->to + at, in, n / size, size);
+        if (f->times != 0)
+            scale(f->to + 2 * at, in, n / 2, f->times, f->plus);
+        else
+            (w->way & STREAM ? stream : copy)(f->to + at, in, n / size, size);
     }
 }
 
@@ -361,4 +375,24 @@ int least_write(const char *path, const char *header, int64_t length, const char
     }
     failed |= padding && write(file, zeros, padding) != padding;
     return close(file) || failed ? -1 : 0;
+}
+
+/* The sum of the big-endian words of 32 bits in a part of a file. */
+int least_sum(const struct source *source, int64_t start, int64_t bytes, uint64_t *sum) {
+    char room[PIECE];
+    *sum = 0;
+    for (int64_t at = 0; at < bytes; at += PIECE) {
+        int64_t n = bytes - at < PIECE ? bytes - at : PIECE;
+        const char *in = look(source, room, n, start + at);
+        if (!in)
+            return -1;
+        uint64_t some = 0;
+        for (int64_t i = 0; i < n / 4; i++) {
+            uint32_t x;
+            memcpy(&x, in + 4 * i, 4);
+            some += __builtin_bswap32(x);
+        }
+        *sum += some;
+    }
+    return 0;
 }
