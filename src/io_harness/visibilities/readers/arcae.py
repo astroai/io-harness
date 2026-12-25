@@ -1,7 +1,10 @@
 """arcae, which reads the tables of casacore into arrays with several threads."""
 
+import contextlib
+
 import arcae
 import numpy as np
+import pyarrow as pa
 
 from io_harness.visibilities import contract
 
@@ -62,8 +65,9 @@ def _read(table, rows, quantities):
             found[quantity] = (table.getcol("FLAG", index) | table.getcol("FLAG_ROW", index)[:, None, None]) != 0
         elif quantity == "weights":
             if "WEIGHT_SPECTRUM" in table.columns():
-                found[quantity] = table.getcol("WEIGHT_SPECTRUM", index)
-            else:
+                with contextlib.suppress(pa.ArrowInvalid):  # its cells may be empty
+                    found[quantity] = table.getcol("WEIGHT_SPECTRUM", index)
+            if quantity not in found:
                 first = (rows.start or 0) if isinstance(rows, slice) else int(rows[0])
                 channels = table.getcol("FLAG", (slice(first, first + 1),)).shape[1]
                 found[quantity] = np.repeat(table.getcol("WEIGHT", index)[:, None], channels, axis=1)
