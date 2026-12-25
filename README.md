@@ -35,6 +35,10 @@ when an answer is wrong. With `--truth old=torchfits@/another/python` it compare
 `IO_HARNESS_THREADS=16` changes the questions about 4 threads, and `IO_HARNESS_DATA` says where the files lie, for example
 on the storage that you want to know about.
 
+Several races may run at once. They take turns, question by question, through the lock on `/tmp/bolide-timing.lock`. Hold
+the same lock around other heavy work on the machine, such as a build (`flock /tmp/bolide-timing.lock cargo build`), but
+never around a whole `speed` command, which would then wait for itself.
+
     io-harness parity fits $NEW --way threads    # are they still right when 6 threads ask at once?
     io-harness parity fits $NEW --way fork       # and in a forked process, as in the data loader of PyTorch?
     io-harness damage hdf5 mine=torchhdf5@$PYTHON h5py --tries 500 --keep found   # nobody's file is always whole
