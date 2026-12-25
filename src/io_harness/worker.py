@@ -36,9 +36,13 @@ class Worker:
     def hello(self):
         return {"versions": self.reader.versions(), "offers": self.offered}
 
-    def answer(self, question, seed, path):
-        """Answer once and keep the answer in a file. Also tells how much memory it took at most."""
-        question, work = self._prepare(question, seed)
+    def answer(self, question, seed, path, instead=None):
+        """Answer once and keep the answer in a file. Also tells how much memory it took at most. `instead` says which
+        other files to take, {name: path}.
+        """
+        if instead:
+            self.opened.pop(question, None)
+        question, work = self._prepare(question, seed, instead or {})
         if question.ask in self.reader.silent:
             raise NotOffered(question.ask)
         before = _reset_peak()
@@ -78,14 +82,18 @@ class Worker:
         gc.collect()
         return {}
 
-    def _prepare(self, name, seed):
+    def _prepare(self, name, seed, instead=()):
         question = self.questions[name]
         if question.ask not in self.offered:
             raise NotOffered(question.ask)
         if self.threads != question.threads:
             self.reader.threads(question.threads)
             self.threads = question.threads
-        draw = Draw(lambda name: data.path(self.family, name), self.folder, (name, seed))
+
+        def find(name):
+            return Path(instead[name]) if name in instead else data.path(self.family, name)
+
+        draw = Draw(find, self.folder, (name, seed))
         first = []
         if question.opened:
             if name not in self.opened:

@@ -57,6 +57,17 @@ def answers(result):
         yield from table(["question", "reader", "verdict", "why"], rows[::-1])
 
 
+def damage(readers, entries):
+    """What readers did with damaged files."""
+    verdicts = ("refused", "same", "another", "alone", "crashed", "hung", "memory")
+    counts = {name: Counter(entry["verdict"] for entry in entries if entry["reader"] == name) for name in readers}
+    heads = ["reader", "refused", "the same answer as the truth", "another", "one where the truth has none"]
+    yield from table(
+        [*heads, "crashed", "hung", "too much memory"],
+        [[name, *(str(n[verdict]) for verdict in verdicts)] for name, n in counts.items()],
+    )
+
+
 def times(result):
     """NEW against OLD, the first two readers, with the verdict about the target, and then against all others."""
     questions, groups = result["questions"], {}

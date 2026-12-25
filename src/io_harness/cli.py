@@ -3,6 +3,7 @@
     io-harness data fetch FAMILY                          download the files that the questions need
     io-harness parity FAMILY READER ...                   compare answers with those of the truth reader
     io-harness speed FAMILY NEW OLD [READER ...]          race NEW against OLD, and against others
+    io-harness damage FAMILY READER ...                   give readers damaged files. They must not crash or hang
     io-harness names PACKAGE OLD_PYTHON NEW_PYTHON        compare the public names of two versions, and their arguments
     io-harness show FILE ...                              the tables of runs that were saved. Parts of a run are joined
 
@@ -17,7 +18,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from io_harness import data, environments, names, parity, report, speed
+from io_harness import damage, data, environments, names, parity, report, speed
 from io_harness import family as families
 from io_harness.machine import describe
 
@@ -53,7 +54,12 @@ def _parser():
     speed_ = add("speed", _run, "compare times")
     speed_.add_argument("--seconds", type=float, default=1.0, help="for each reader and question")
     speed_.add_argument("--target", type=float, default=2.0, help="how many times as fast NEW should be")
-    for command in parity_, speed_:
+    damage_ = add("damage", _damage, "give them damaged files")
+    damage_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
+    damage_.add_argument("--tries", type=int, default=200, help="so many damaged files")
+    damage_.add_argument("--largest", type=float, default=20, metavar="MB", help="take only files up to this size")
+    damage_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
+    for command in parity_, speed_, damage_:
         command.add_argument("family")
         command.add_argument("reader", nargs="+", help="NAME, or NAME=READER@PYTHON")
         command.add_argument("-q", "--questions", action="append", metavar="PATTERN", default=[])
@@ -71,6 +77,28 @@ def _show(asked):
     for result in report.merge(json.loads(file.read_text()) for file in asked.file):
         print(report.render(result))
     return False
+
+
+def _damage(asked):
+    competitors = [environments.find(asked.family, reader) for reader in asked.reader]
+    truth = environments.find(asked.family, families.module(asked.family).TRUTH)
+    chosen = damage.suited(asked.family, choose(asked.family, asked.questions), asked.largest * 1e6)
+    if not chosen:
+        raise ValueError("no question is about a file that is small enough")
+    found = damage.run(asked.family, truth, competitors, chosen, asked.tries, asked.jobs, asked.keep, _progress)
+    if asked.output:
+        _save({"command": "damage", "family": Path(asked.family).name, "entries": found}, asked.output)
+    print("\n".join(report.damage([one.name for one in competitors], found)))
+    return any(entry["verdict"] in damage.FAILURES for entry in found)
+
+
+def _progress(line):
+    print(line, file=sys.stderr, flush=True)
+
+
+def _save(result, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result))
 
 
 def _names(asked):
@@ -94,24 +122,20 @@ def _run(asked):
         "questions": {q.name: {"group": q.group, "share": q.share, "threads": q.threads} for q in chosen},
     }
 
-    def progress(line):
-        print(line, file=sys.stderr, flush=True)
-
     failed = False
     if asked.command == "parity":
         truth = environments.find(asked.family, asked.truth or families.module(asked.family).TRUTH)
         result["truth"] = truth.name
         result["answers"], result["versions"] = parity.compare(
-            asked.family, truth, competitors, chosen, asked.jobs, progress
+            asked.family, truth, competitors, chosen, asked.jobs, _progress
         )
         failed = any(entry["verdict"] not in ("equal", "not offered") for entry in result["answers"])
     else:
         result["target"] = asked.target
         timed = [question for question in chosen if question.timed]
-        result["times"], result["versions"] = speed.race(asked.family, competitors, timed, asked.seconds, progress)
+        result["times"], result["versions"] = speed.race(asked.family, competitors, timed, asked.seconds, _progress)
     if asked.output:
-        asked.output.parent.mkdir(parents=True, exist_ok=True)
-        asked.output.write_text(json.dumps(result))
+        _save(result, asked.output)
     print(report.render(result))
     return failed
 
