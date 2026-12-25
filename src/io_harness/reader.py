@@ -49,6 +49,7 @@ class Reader:
 def load(family, name):
     """The reader in `readers/NAME.py` of a family, or in any other Python file if `name` is its path."""
     if name.endswith(".py"):
+        families.module(family, "contract")  # so that the file can import from a family that is not in this package
         spec = importlib.util.spec_from_file_location(f"reader_{Path(name).stem}", name)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
