@@ -59,11 +59,7 @@ class Reader(contract.Reader):
 
     def pieces(self, dataset, ranges):
         path, start, _, dtype = dataset
-        source = self._source(path)
-        return [
-            least.numbers(source, start + first * dtype.itemsize, (stop - first,), dtype, big_endian=False)
-            for first, stop in ranges
-        ]
+        return least.pieces(self._source(path), start, ranges, dtype, big_endian=False)
 
 
 @functools.cache

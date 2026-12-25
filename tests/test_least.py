@@ -33,6 +33,16 @@ def test_leaves_the_right_order_alone(image):
     assert np.array_equal(rows[:, 0], pixels[[5, 3]])
 
 
+@pytest.mark.parametrize("big_endian", [True, False])
+def test_pieces(image, big_endian):
+    path, pixels = image
+    pixels = pixels.ravel()
+    path.write_bytes(b"xyz" + pixels.astype(">i4" if big_endian else "<i4").tobytes())
+    ranges = [(5, 9), (0, 100_000), (629_999, 630_000), (7, 7)]
+    found = least.pieces(least.Source(path), 3, ranges, "i4", big_endian)
+    assert all(np.array_equal(one, pixels[slice(*piece)]) for one, piece in zip(found, ranges, strict=True))
+
+
 def test_answers_do_not_share_memory(image):
     path, pixels = image
     path.write_bytes(pixels.astype(">f8").tobytes())

@@ -287,6 +287,33 @@ int least_boxes(const struct source *source, int64_t start, int64_t across, int 
     return 0;
 }
 
+/* Pieces of a file, each an offset and a number of items, one after the other into `to`. The size is negative when the
+ * bytes are in the right order already. */
+int least_pieces(const struct source *source, const int64_t *piece, int64_t n, int item, char *to) {
+    char room[1 << 16];
+    int size = abs(item);
+    for (int64_t k = 0; k < n && source->cold; k++)
+        ahead(source, piece[2 * k], piece[2 * k + 1] * size);
+    for (int64_t k = 0; k < n; k++) {
+        int64_t at = piece[2 * k], left = piece[2 * k + 1] * size;
+        if (item < 0 && !source->map) { /* straight to where they belong */
+            if (get(source, to, left, at))
+                return -1;
+            to += left;
+            continue;
+        }
+        while (left) {
+            int64_t bytes = left < (int64_t)sizeof room ? left : (int64_t)sizeof room;
+            const char *in = look(source, room, bytes, at);
+            if (!in)
+                return -1;
+            copy(to, in, item < 0 ? bytes : bytes / size, item < 0 ? 1 : size);
+            to += bytes, at += bytes, left -= bytes;
+        }
+    }
+    return 0;
+}
+
 /* Some bytes of a file as they are. */
 int least_bytes(const char *path, int64_t start, int64_t bytes, char *to) {
     struct source source = {open(path, O_RDONLY | O_CLOEXEC), 0, NULL, 0};

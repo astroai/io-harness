@@ -1,10 +1,11 @@
 import re
+import sys
 
 import numpy as np
 import pytest
 
 from io_harness import names, stats
-from io_harness.question import drop, is_cached
+from io_harness.question import cached, drop
 
 
 def test_speedup_ignores_what_hits_both():
@@ -16,11 +17,14 @@ def test_speedup_ignores_what_hits_both():
 def test_a_dropped_file_is_cold(tmp_path):
     path = tmp_path / "file"
     path.write_bytes(bytes(1 << 20))
-    if is_cached(path) is None:
-        pytest.skip("this system cannot tell")
-    assert is_cached(path)
-    drop([path])
-    assert not is_cached(path)
+    if not sys.platform.startswith("linux"):
+        pytest.skip("only Linux can drop a file, and tells what it holds")
+    assert cached(path) == 1
+    drop([tmp_path])
+    assert cached(tmp_path) == 0
+    with open(path, "rb") as file:
+        file.read(1)
+    assert 0 < cached(path) <= 1
 
 
 def takes(function):

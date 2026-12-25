@@ -21,7 +21,7 @@ from pathlib import Path
 
 from io_harness import answers, data, reader
 from io_harness import family as families
-from io_harness.question import Draw, NotOffered, drop, is_cached
+from io_harness.question import Draw, NotOffered, cached, drop
 
 
 class Worker:
@@ -107,8 +107,11 @@ class Worker:
             self.reader.forget()
             gc.collect()
             drop(draw.paths)
-            if warm := [path for path in draw.paths if is_cached(path)]:
-                raise RuntimeError(f"cannot get {warm[0]} out of the page cache, because something still has it mapped")
+            for path in draw.paths:
+                if (share := cached(path)) is None:
+                    raise RuntimeError(f"this system does not tell whether {path} is in the page cache")
+                if share:
+                    raise RuntimeError(f"{share:.1%} of {path} stays in the page cache. Something may have it mapped")
         return question, lambda: method(*first, **given)
 
     def _take(self, given):

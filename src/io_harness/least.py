@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from io_harness import data
-from io_harness.question import drop, is_cached
+from io_harness.question import cached, drop
 
 SOURCE = Path(__file__).with_name("least.c")
 FLAGS = ["-std=gnu17", "-O3", "-march=native", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
@@ -52,6 +52,7 @@ def _library():
         ("least_close", [address], None),
         ("least_rows", [address, long, long, long, address, number, number, number], number),
         ("least_boxes", [address, long, long, number, address, long, long, long, number, address], number),
+        ("least_pieces", [address, address, long, number, address], number),
         ("least_bytes", [text, long, long, address], number),
         ("least_write", [text, text, long, address, long, number, long], number),
     ):
@@ -83,7 +84,7 @@ class Source:
     """An open file. It stays open and mapped between requests, as in the best library."""
 
     def __init__(self, path):
-        self.path, self.cold, self.ways = path, not is_cached(path, 1), {}
+        self.path, self.cold, self.ways = path, (cached(path) or 0) < 0.5, {}
         self.size = os.stat(path).st_size
 
     def way(self, way):
@@ -171,6 +172,24 @@ def boxes(source, start, shape, dtype, corners, size, big_endian=True):
 
     ways = (0, MAP, WHOLE, MAP | WHOLE) if source.cold else (0, MAP)
     return _quickest(source, ("boxes", len(corners), size), ways, work)
+
+
+def pieces(source, start, ranges, dtype, big_endian=True):
+    """The numbers from `first` to before `stop` for all (first, stop) in `ranges`, one array for each."""
+    dtype = np.dtype(dtype)
+    ranges = np.asarray(ranges, "i8").reshape(-1, 2)
+    lengths = ranges[:, 1] - ranges[:, 0]
+    places = np.stack([start + ranges[:, 0] * dtype.itemsize, lengths], axis=1)
+    ends = np.cumsum(lengths).tolist()
+    size = -dtype.itemsize if not big_endian else dtype.itemsize
+
+    def work(way):
+        answer = np.empty(ends[-1], dtype)
+        failed = _library().least_pieces(source.way(way), places.ctypes.data, len(places), size, answer.ctypes.data)
+        _checked(failed, source.path)
+        return [answer[first:end] for first, end in zip([0, *ends], ends, strict=False)]
+
+    return _quickest(source, ("pieces", len(ranges)), (0, MAP), work)
 
 
 def content(path, start, n):

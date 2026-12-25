@@ -3,15 +3,19 @@ nothing but Python.
 """
 
 import contextlib
+import ctypes
 import functools
+import mmap
 import os
 import random
 import shutil
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 RULES = ("exact", "values", "close")
+PAGE = mmap.PAGESIZE
 
 
 class NotOffered(Exception):
@@ -125,29 +129,42 @@ def _files(path):
     return [one for one in path.rglob("*") if one.is_file()] if path.is_dir() else [path]
 
 
-def is_cached(path, probes=64):
-    """Whether any of some pages of a file, or of the files in a folder, is in the page cache. None where the system
-    cannot tell.
-    """
-    if not hasattr(os, "RWF_NOWAIT"):
+def cached(path):
+    """How much of a file, or of a folder, is in the page cache, from 0 to 1. None where the system does not tell."""
+    found = [_pages(file) for file in _files(path)]
+    if None in found:
         return None
-    found = [_is_cached(file, probes) for file in _files(path)]
-    return None if None in found else any(found)
+    return sum(inside for inside, _ in found) / (sum(pages for _, pages in found) or 1)
 
 
-def _is_cached(path, probes):
-    with open(path, "rb", buffering=0) as file:
-        size = os.fstat(file.fileno()).st_size
-        for i in range(min(probes, size // 4096 + 1)):
-            offset = size * i // probes // 4096 * 4096
-            try:
-                if os.preadv(file.fileno(), [bytearray(1)], offset, os.RWF_NOWAIT):
-                    return True
-            except BlockingIOError:
-                pass
-            except OSError:  # the file system does not know this flag
-                return None
-    return False
+def _pages(path):
+    """(pages in the cache, all pages) of a file. mincore takes a mapping, but nothing is read. Python has a function of
+    its own for a flag of preadv that could tell the same, but many builds lack it, and Ceph and NFS do not know it.
+    """
+    size = os.path.getsize(path)
+    if not size:
+        return 0, 0
+    if not sys.platform.startswith("linux") or not os.access(path, os.W_OK):  # it says yes for the files of others
+        return None
+    library = _library()
+    with open(path, "rb") as file:
+        start = library.mmap(None, size, mmap.PROT_READ, mmap.MAP_SHARED, file.fileno(), 0)
+    if start == ctypes.c_void_p(-1).value:
+        return None
+    pages = ctypes.create_string_buffer((size + PAGE - 1) // PAGE)
+    failed = library.mincore(start, size, pages)
+    library.munmap(start, size)
+    return None if failed else (len(pages) - pages.raw.count(b"\0"), len(pages))
+
+
+@functools.cache
+def _library():
+    library = ctypes.CDLL(None)
+    library.mmap.restype = ctypes.c_void_p
+    library.mmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t, *[ctypes.c_int] * 3, ctypes.c_long]
+    library.mincore.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_char_p]
+    library.munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    return library
 
 
 def drop(paths):

@@ -17,6 +17,7 @@ from io_harness.process import Died, Process
 LOCK = "/tmp/bolide-timing.lock"  # that all projects on this machine hold while they measure
 BATCH = 0.02  # seconds that a batch should take, so that quick calls are not lost in the noise of the clock
 FEWEST, MOST = 5, 60  # rounds
+SLOW = 15  # seconds. A reader that needs longer for its first call is not asked again
 CLOSE = 0.03  # the range of the times, relative to the time, at which it is known well enough
 
 
@@ -60,7 +61,10 @@ def _race(processes, question, seconds):
     for process in processes:
         entry = {"question": question.name, "reader": process.competitor.name}
         entries.append(entry)
-        if (first := _time(process, question, ["warm up"])) and "times" in first:
+        first = _time(process, question, ["warm up"])
+        if "times" in first and first["times"][0] > SLOW:
+            first = {"failed": f"one call took {first['times'][0]:.0f} s"}
+        if "times" in first:
             entry |= {"times": [], "cpu": []}
             calls[process] = max(1, min(1000, round(BATCH / max(first["times"][0], 1e-7))))
             runners.append((process, entry))
