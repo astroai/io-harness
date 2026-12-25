@@ -4,6 +4,8 @@ import torchhdf5 as h5
 
 from io_harness.hdf5 import contract
 
+CACHE = 1 << 28  # bytes of chunks that stay decoded, as for h5py
+
 
 class Reader(contract.Reader):
     libraries = ("torchhdf5", "torch")
@@ -16,7 +18,7 @@ class Reader(contract.Reader):
 
     def about(self, path):
         found = h5.File(path).walk()
-        return {name: [list(thing.shape), _named(thing.dtype)] for name, thing in sorted(found) if _is_dataset(thing)}
+        return {name: [_shape(thing), _named(thing.dtype)] for name, thing in sorted(found) if _is_dataset(thing)}
 
     def attributes(self, path):
         file = h5.File(path)
@@ -41,11 +43,10 @@ class Reader(contract.Reader):
         return h5.File(path)[name][...]
 
     def fields(self, path, name, names):
-        table = h5.File(path)[name]
-        return {name: table.read(name, threads=self._threads) for name in names}
+        return h5.File(path)[name].read(names, threads=self._threads)
 
     def open(self, path, name):
-        return h5.File(path)[name]
+        return h5.File(path, cache=CACHE)[name]
 
     def box(self, dataset, start, stop, step=None):
         return dataset.read(tuple(map(slice, start, stop, step or [None] * len(start))), threads=self._threads)
@@ -58,6 +59,10 @@ class Reader(contract.Reader):
 
     def pieces(self, dataset, ranges):
         return [dataset.read(slice(start, stop), threads=self._threads) for start, stop in ranges]
+
+
+def _shape(dataset):
+    return None if dataset.shape is None else list(dataset.shape)
 
 
 def _is_dataset(thing):
