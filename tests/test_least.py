@@ -20,8 +20,17 @@ def test_finds_the_numbers_in_every_way(image, dtype):
         for _ in range(3):  # also into the memory of the last answer
             assert np.array_equal(least.numbers(source, 3, pixels.shape, dtype, threads), pixels)
     corners = [(0, 0), (636, 836), (5, 7)]
-    boxes = least.boxes(source, 3, pixels.shape, dtype, corners, 64)
+    boxes = least.boxes(source, 3, pixels.shape, dtype, corners, (64, 64))
     assert all(np.array_equal(box, pixels[y : y + 64, x : x + 64]) for (y, x), box in zip(corners, boxes, strict=True))
+
+
+def test_leaves_the_right_order_alone(image):
+    path, pixels = image
+    path.write_bytes(pixels.astype("<i4").tobytes())
+    source = least.Source(path)
+    assert np.array_equal(least.numbers(source, 0, pixels.shape, "i4", big_endian=False), pixels)
+    rows = least.boxes(source, 0, pixels.shape, "i4", [(5, 0), (3, 0)], (1, 900), big_endian=False)
+    assert np.array_equal(rows[:, 0], pixels[[5, 3]])
 
 
 def test_answers_do_not_share_memory(image):

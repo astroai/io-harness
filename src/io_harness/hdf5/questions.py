@@ -1,0 +1,172 @@
+"""What people ask of HDF5 files in several fields of science. The names of the files are those of data.toml."""
+
+from io_harness.question import Question
+
+# Datasets with one kind of storage each, and boxes in them of the size that one uses at once.
+WHOLE = {
+    "LIGO": "strain/Strain",
+    "GOES": "CMI",
+    "NCEP": "pres",
+    "Galaxy10": "images",
+    "PBMC-10k": "matrix/indices",
+    "Fashion-MNIST": "train",
+    "Neuropixels": "units/spike_times",
+}
+GOES, NCEP = (10848, 10848), (1464, 73, 144)
+TOPTAG = ("index", "values_block_1")  # and values_block_0, which is 99 % of the table
+
+
+def questions():
+    return [*files(), *arrays(), *parts(), *tables(), *writes()]
+
+
+def files():
+    """Whole files with everything in them, among which are all kinds of numbers and of storage."""
+
+    def about(name):
+        return dict(given=lambda draw: {"path": draw.file(name)}, files=(name,))
+
+    for name in ("GOES", "MobileNet", "PatchClamp", "Neuropixels", "Robomimic"):
+        yield Question(f"{name}: list everything", "files", "about", **about(name))
+        yield Question(f"{name}: all attributes", "files", "attributes", **about(name))
+    for name in ("LIGO", "OISST", "NCEP", "PBMC-1k", "TopTag", "HERA", "EEG", "GWTC", "Galaxy10", "Fashion-MNIST"):
+        yield Question(f"{name}: list everything", "files", "about", timed=False, **about(name))
+        yield Question(f"{name}: all attributes", "files", "attributes", timed=False, **about(name))
+    for name, group, is_timed in (
+        ("MobileNet", "", True),
+        ("Robomimic", "data/demo_0", True),
+        ("PatchClamp", "", True),
+        ("OISST", "", True),
+        ("LIGO", "quality", False),
+        ("PBMC-1k", "", False),
+        ("Neuropixels", "", False),
+        ("HERA", "", False),
+        ("Robomimic", "", False),
+    ):
+        yield Question(
+            f"{name}: all numbers in {group or 'the file'}",
+            "files",
+            "tree",
+            lambda draw, n=name, g=group: {"path": draw.file(n), "group": g},
+            files=(name,),
+            timed=is_timed,
+        )
+
+
+def arrays():
+    for name, dataset in WHOLE.items():
+        given = dict(
+            ask="array", given=lambda draw, n=name, d=dataset: {"path": draw.file(n), "name": d}, files=(name,)
+        )
+        yield Question(f"{name}: whole dataset", "arrays", **given)
+        yield Question(f"{name}: whole dataset, 4 threads", "arrays", threads=4, **given)
+        yield Question(f"{name}: whole dataset, cold", "arrays", cold=True, **given)
+    for name, dataset, what in (
+        ("PBMC-1k", "matrix/features/name", "33,538 names of genes"),
+        ("PatchClamp", "general/labnotebook/ITC18USB_Dev_0/textualValues", "55,296 texts of any length"),
+        ("Neuropixels", "general/extracellular_ephys/electrodes/filtering", "748 texts of any length"),
+        ("HERA", "Header/antenna_names", "names"),
+        ("LIGO", "quality/simple/DQDescriptions", "names"),
+    ):
+        yield Question(
+            f"{name}: {what}",
+            "arrays",
+            "texts",
+            lambda draw, n=name, d=dataset: {"path": draw.file(n), "name": d},
+            files=(name,),
+            timed=what != "names",
+        )
+
+
+def parts():
+    def opened(name, dataset):
+        return dict(
+            opened=("open", lambda draw: {"path": draw.file(name), "name": dataset}), files=(name,), group="parts"
+        )
+
+    def ranges(length, size, n):
+        def draw_some(draw):
+            starts = [draw.random.randrange(length - size + 1) for _ in range(n)]
+            return {"ranges": [(start, start + size) for start in starts]}
+
+        return draw_some
+
+    def places(shape, size, n):
+        def draw_some(draw):
+            starts = [[draw.random.randrange(a - b + 1) for a, b in zip(shape, size, strict=True)] for _ in range(n)]
+            return {"starts": starts, "size": list(size)}
+
+        return draw_some
+
+    def rows(length, n):
+        return lambda draw: {"rows": [draw.random.randrange(length) for _ in range(n)]}
+
+    def one_place(draw):
+        y, x = draw.random.randrange(NCEP[1]), draw.random.randrange(NCEP[2])
+        return {"start": [0, y, x], "stop": [NCEP[0], y + 1, x + 1]}
+
+    def coarse(draw):
+        y, x = draw.random.randrange(8), draw.random.randrange(8)
+        return {"start": [y, x], "stop": list(GOES), "step": [8, 8]}
+
+    yield Question(
+        "LIGO: 100 pieces of 1 s", ask="pieces", given=ranges(1 << 24, 4096, 100), **opened("LIGO", "strain/Strain")
+    )
+    yield Question(
+        "PBMC-10k: 100 cells", ask="pieces", given=ranges(32_136_028, 3000, 100), **opened("PBMC-10k", "matrix/indices")
+    )
+    yield Question(
+        "Neuropixels: the spikes of 100 neurons",
+        ask="pieces",
+        given=ranges(4_703_292, 6000, 100),
+        **opened("Neuropixels", "units/spike_times"),
+    )
+    yield Question("GOES: 1 box", ask="boxes", given=places(GOES, (256, 256), 1), **opened("GOES", "CMI"))
+    yield Question("GOES: 100 boxes", ask="boxes", given=places(GOES, (256, 256), 100), **opened("GOES", "CMI"))
+    yield Question("GOES: every 8th pixel", ask="box", given=coarse, **opened("GOES", "CMI"))
+    yield Question("NCEP: 1 map", ask="boxes", given=places(NCEP, (1, 73, 144), 1), **opened("NCEP", "pres"))
+    yield Question("NCEP: a year at 1 place", ask="box", given=one_place, **opened("NCEP", "pres"))
+    yield Question("Galaxy10: 64 random images", ask="rows", given=rows(21_785, 64), **opened("Galaxy10", "images"))
+    yield Question("Fashion-MNIST: 1 random row", ask="rows", given=rows(60_000, 1), **opened("Fashion-MNIST", "train"))
+    yield Question(
+        "Fashion-MNIST: 256 random rows", ask="rows", given=rows(60_000, 256), **opened("Fashion-MNIST", "train")
+    )
+    yield Question(
+        "Fashion-MNIST: 256 random rows, cold",
+        ask="rows",
+        given=rows(60_000, 256),
+        cold=True,
+        **opened("Fashion-MNIST", "train"),
+    )
+    yield Question(
+        "HERA: 50 random rows", ask="rows", given=rows(360, 50), draws=3, timed=False, **opened("HERA", "Data/visdata")
+    )
+
+
+def tables():
+    def of(name, dataset, names):
+        return dict(
+            ask="fields", given=lambda draw: {"path": draw.file(name), "name": dataset, "names": names}, files=(name,)
+        )
+
+    posterior = ["m1_detector_frame_Msun", "m2_detector_frame_Msun"]
+    yield Question("GWTC: 2 of 10 fields", "tables", **of("GWTC", "IMRPhenomPv2_posterior", posterior))
+    yield Question("EEG: 4 of 39 fields", "tables", **of("EEG", "open/dblock_0", ["pygarv", "MiPf", "LLPf", "HEOG"]))
+    yield Question("TopTag: 2 small fields of a table of 1.3 GB", "tables", **of("TopTag", "table/table", list(TOPTAG)))
+
+
+def writes():
+    for name, codec in (("Fashion-MNIST", None), ("NCEP", "gzip")):
+        yield Question(
+            f"write {name}, {codec or 'plain'}",
+            "writes",
+            "write",
+            lambda draw, n=name, c=codec: {
+                "path": draw.new("written.h5"),
+                "arrays": {"data": draw.arrays(f"{n}-array")},
+                "codec": c,
+                "chunks": 16,
+            },
+            files=(f"{name}-array",),
+            look=lambda truth, path: truth.array(path, "data"),
+        )

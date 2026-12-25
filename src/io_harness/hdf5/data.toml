@@ -1,0 +1,143 @@
+# Public files that need no login. io_harness/data.py explains the fields.
+
+[[file]]
+name = "LIGO"
+path = "ligo.hdf5"
+address = "https://gwosc.org/eventapi/json/GWTC-1-confident/GW150914/v3/H-H1_GWOSC_4KHZ_R1-1126257415-4096.hdf5"
+size = 130158262
+sha256 = "8ef8b762cff53b422429c474b1e35a6d9bfa86f3ed0c0d3e855f599781390a27"
+tests = "one long series in 512 chunks, with fletcher32 before gzip"
+
+[[file]]
+name = "GOES"
+path = "goes16.nc"
+address = "https://noaa-goes16.s3.amazonaws.com/ABI-L2-CMIPF/2024/180/18/OR_ABI-L2-CMIPF-M6C01_G16_s20241801800209_e20241801809517_c20241801809586.nc"
+size = 89558228
+sha256 = "5d031a0c57f1d8697462dedce254157bfff9f1cc410de8d8e6b138282683829d"
+tests = "a large image in chunks of 226 x 226, shuffle and gzip, that netCDF would scale"
+
+[[file]]
+name = "OISST"
+path = "oisst.nc"
+address = "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/202401/oisst-avhrr-v02r01.20240101.nc"
+size = 1528923
+sha256 = "fd2f772cbe1633b20ab0c53ed76b874406f933bbd97062d611827c5d8a73bc4c"
+tests = "axes of length 1, one chunk for each variable"
+
+[[file]]
+name = "PBMC-1k"
+path = "pbmc_1k.h5"
+address = "https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_1k_v3/pbmc_1k_v3_filtered_feature_bc_matrix.h5"
+size = 5360171
+sha256 = "8191f576550c1b449d03441b9eb098ee9f73fa82513d171ba87d31d551e3ffda"
+tests = "64-bit indices of a sparse matrix, fixed-length text"
+
+[[file]]
+name = "PBMC-10k"
+path = "pbmc_10k_raw.h5"
+address = "https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_10k_v3/pbmc_10k_v3_raw_feature_bc_matrix.h5"
+size = 176440812
+sha256 = "aa61d225aa24c0ea1c7c36658cd0a51c9ffc49e94d71ac4d1a1985c27129d2bc"
+tests = "the same with millions of texts"
+
+[[file]]
+name = "MobileNet"
+path = "mobilenet.h5"
+address = "https://storage.googleapis.com/tensorflow/keras-applications/mobilenet_v2/mobilenet_v2_weights_tf_dim_ordering_tf_kernels_1.0_224.h5"
+size = 14536120
+sha256 = "3e195a2857356cfc092cbbb460beb2a5bce279015d7792598b8d3d9e451902e3"
+tests = "hundreds of small datasets without chunks, names with a colon"
+
+[[file]]
+name = "Fashion-MNIST"
+path = "fashion-mnist.hdf5"
+address = "https://ann-benchmarks.com/fashion-mnist-784-euclidean.hdf5"
+size = 227528288
+sha256 = "7f24e5122b71346346686a6ea80e08d9145b9c020f9f2db4c4c799dfcfc96a07"
+tests = "rows without chunks, so that the disk is the limit"
+
+[[file]]
+name = "TopTag"
+path = "toptag.h5"
+address = "https://zenodo.org/records/2603256/files/val.h5"
+size = 347378076
+sha256 = "3abe6b0b7d98392695d1fcdd5486a6d4d886c285c4a05d547ac8525b60aaccd6"
+tests = "a table of pandas: compounds with arrays in them, blosc"
+
+[[file]]
+name = "Neuropixels"
+path = "neuropixels.nwb"
+address = "https://api.dandiarchive.org/api/assets/b717bbb9-0b0f-4e73-b3e0-8a8314cb2b87/download/"
+size = 204150135
+sha256 = "219e156f2dd658d586f3714b3b0b8ad81662ba0df00c17e8561de9015b258acf"
+tests = "lists of different lengths, references, text of variable length"
+
+[[file]]
+name = "PatchClamp"
+path = "patchclamp.nwb"
+address = "https://api.dandiarchive.org/api/assets/f4e85950-cc74-4e6c-9cd5-63e63fe2d33a/download/"
+size = 20010888
+sha256 = "70d7771b38bdf581c09d4bb87743240a5f208e4864b7b9fa69a6f180a75e8ffd"
+tests = "hundreds of groups, new B-trees and heaps"
+
+[[file]]
+name = "Robomimic"
+path = "robomimic.hdf5"
+address = "https://huggingface.co/datasets/robomimic/robomimic_datasets/resolve/main/test/test_v15.hdf5"
+size = 106494592
+sha256 = "fc880f4ff23c1c4d08d3fde0b4bf2b36c9bd3cacec179e58ca23e50865dde452"
+tests = "many episodes, small images without chunks"
+
+[[file]]
+name = "NCEP"
+path = "pres.nc"
+address = "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis2/surface/pres.sfc.2020.nc"
+size = 23247452
+sha256 = "d1bb2092c76a33466723181922b4d994ca564daab26b6e7a4306ea61528fe73c"
+tests = "1464 chunks with one map each, so that a series at one place needs all of them"
+
+[[file]]
+name = "Galaxy10"
+path = "galaxy10.h5"
+address = "https://www.astro.utoronto.ca/~bovy/Galaxy10/Galaxy10.h5"
+size = 210234548
+sha256 = "969a6b1cefcc36e09fffa86febd2f699a4aa19b837ba0427f01b0bc6ded458af"
+tests = "chunks across 1362 images, 9 pixels wide, so that one image needs 192 of them"
+
+[[file]]
+name = "GWTC"
+path = "gwtc.hdf5"
+address = "https://dcc.ligo.org/public/0157/P1800370/005/GW150914_GWTC-1.hdf5"
+size = 7026464
+sha256 = "21fc54453e73df01340fcfe11fa69972699e68f4196a04fbb04e5e8907e874cb"
+tests = "tables of compounds without chunks"
+
+[[file]]
+name = "EEG"
+path = "sub000eeg.h5"
+address = "https://zenodo.org/api/records/6596516/files/sub000eeg.h5/content"
+size = 13175248
+sha256 = "a443057b4fda4271b7255d4d6c81b61cc31d503d942a8362320465ca761eb8c6"
+tests = "compounds of 39 fields, among them floats of 16 bits"
+
+[[file]]
+name = "HERA"
+path = "zen.2458098.45361.uvh5"
+address = "https://raw.githubusercontent.com/RadioAstronomySoftwareGroup/rasg-datasets/55bd68b28fabe0936011bd9540cbaef9e20809db/visibility_data/HERA/zen.2458098.45361.HH_downselected.uvh5"
+size = 438204
+sha256 = "fd9a5c369036700007fa5a2576384d91f778ca69831b35784b65731936fd1129"
+tests = "complex numbers, truth values, lzf"
+
+[[file]]
+name = "Fashion-MNIST-array"
+path = "fashion-mnist-test.npy"
+make = "fashion"
+of = ["Fashion-MNIST"]
+tests = "what the questions about writing write"
+
+[[file]]
+name = "NCEP-array"
+path = "pres.npy"
+make = "ncep"
+of = ["NCEP"]
+tests = "what the questions about writing compress"

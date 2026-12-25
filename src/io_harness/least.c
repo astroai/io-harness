@@ -260,10 +260,12 @@ int least_rows(const struct source *source, int64_t start, int64_t stride, int64
     return failed ? -1 : 0;
 }
 
-/* Boxes of `height` x `width` items from an image with `across` items in a row. */
-int least_boxes(const struct source *source, int64_t start, int64_t across, int size, const int64_t *corner, int64_t n,
+/* Boxes of `height` x `width` items from an image with `across` items in a row. The size is negative when the bytes are
+ * in the right order already. */
+int least_boxes(const struct source *source, int64_t start, int64_t across, int item, const int64_t *corner, int64_t n,
                 int64_t height, int64_t width, int way, char *to) {
     char room[1 << 16];
+    int size = abs(item);
     int64_t bytes = width * size;
     if (bytes > (int64_t)sizeof room)
         return -1;
@@ -280,7 +282,7 @@ int least_boxes(const struct source *source, int64_t start, int64_t across, int 
             const char *in = look(source, room, bytes, start + ((corner[2 * k] + y) * across + corner[2 * k + 1]) * size);
             if (!in)
                 return -1;
-            copy(to, in, width, size);
+            copy(to, in, item < 0 ? bytes : width, item < 0 ? 1 : size);
         }
     return 0;
 }

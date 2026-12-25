@@ -1,0 +1,77 @@
+"""torchhdf5, which reads HDF5 in Rust, straight into tensors of PyTorch."""
+
+import torchhdf5 as h5
+
+from io_harness.hdf5 import contract
+
+
+class Reader(contract.Reader):
+    libraries = ("torchhdf5", "torch")
+
+    def __init__(self):
+        self._threads = 1
+
+    def threads(self, n):
+        self._threads = n
+
+    def about(self, path):
+        found = h5.File(path).walk()
+        return {name: [list(thing.shape), _named(thing.dtype)] for name, thing in sorted(found) if _is_dataset(thing)}
+
+    def attributes(self, path):
+        file = h5.File(path)
+        things = [("", file), *file.walk()]
+        found = {
+            name: {key: value for key, value in thing.attrs.items() if not _points(value)} for name, thing in things
+        }
+        return dict(sorted(found.items()))
+
+    def array(self, path, name):
+        return h5.File(path)[name].read(threads=self._threads)
+
+    def tree(self, path, group):
+        file = h5.File(path)
+        below = f"{group}/" if group else ""
+        found = [(below + name, thing) for name, thing in (file[group] if group else file).walk() if _is_dataset(thing)]
+        numbers = [(name, data) for name, data in sorted(found) if str(data.dtype).startswith("torch.")]
+        return {name: data.read(threads=self._threads) for name, data in numbers}
+
+    def texts(self, path, name):
+        return h5.File(path)[name][...]
+
+    def fields(self, path, name, names):
+        table = h5.File(path)[name]
+        return {name: table.read(name, threads=self._threads) for name in names}
+
+    def open(self, path, name):
+        return h5.File(path)[name]
+
+    def box(self, dataset, start, stop, step=None):
+        return dataset.read(tuple(map(slice, start, stop, step or [None] * len(start))), threads=self._threads)
+
+    def boxes(self, dataset, starts, size):
+        return dataset.crops(starts, size, threads=self._threads)
+
+    def rows(self, dataset, rows):
+        return dataset.read(rows, threads=self._threads)
+
+    def pieces(self, dataset, ranges):
+        return [dataset.read(slice(start, stop), threads=self._threads) for start, stop in ranges]
+
+
+def _is_dataset(thing):
+    return isinstance(thing, h5.Dataset)
+
+
+def _named(dtype):
+    if isinstance(dtype, dict):
+        return {name: _named(one) for name, one in dtype.items()}
+    return str(dtype).removeprefix("torch.")
+
+
+def _points(value):
+    if isinstance(value, list | tuple):
+        return any(map(_points, value))
+    if isinstance(value, dict):
+        return any(map(_points, value.values()))
+    return isinstance(value, h5.Reference)

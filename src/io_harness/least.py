@@ -158,14 +158,15 @@ def numbers(source, start, shape, dtype, threads=1, big_endian=True):
     return answer.reshape(shape)
 
 
-def boxes(source, start, shape, dtype, corners, size):
-    """Boxes [n, size, size] at `corners` (y, x) from an image of big-endian numbers."""
+def boxes(source, start, shape, dtype, corners, size, big_endian=True):
+    """Boxes [n, *size] at `corners` (y, x) from an image of numbers with `shape`."""
+    sign = 1 if big_endian else -1
     corners = np.asarray(corners, "i8")
 
     def work(way):
-        answer = _new((len(corners), size, size), dtype)
-        place = corners.ctypes.data, len(corners), size, size, way, answer.ctypes.data
-        _checked(_library().least_boxes(source.way(way), start, shape[1], answer.itemsize, *place), source.path)
+        answer = _new((len(corners), *size), dtype)
+        place = corners.ctypes.data, len(corners), *size, way, answer.ctypes.data
+        _checked(_library().least_boxes(source.way(way), start, shape[1], sign * answer.itemsize, *place), source.path)
         return answer
 
     ways = (0, MAP, WHOLE, MAP | WHOLE) if source.cold else (0, MAP)

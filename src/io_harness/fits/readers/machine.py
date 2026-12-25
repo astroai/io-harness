@@ -60,7 +60,7 @@ class Reader(contract.Reader):
         return source, *_pixels(path, source.size, hdu)
 
     def cutouts_of(self, image, corners, size):
-        return least.boxes(*image, corners, size)
+        return least.boxes(*image, corners, (size, size))
 
     def cutout_of(self, image, corners, size):
         return list(self.cutouts_of(image, corners, size))
