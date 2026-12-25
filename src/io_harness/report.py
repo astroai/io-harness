@@ -66,22 +66,23 @@ def answers(result):
 
 
 def _memory(result, least=10_000_000):
-    """How much memory the readers took for large answers."""
+    """How much memory the readers took for large answers: for each file, the answer for which they took the most.
+    A later answer from the same file often takes less, as the library still holds something of the one before.
+    """
     rows = []
     for name in result["readers"]:
-        took = [
-            (entry["peak"] / entry["bytes"], entry["question"])
-            for entry in result["answers"]
-            if entry["reader"] == name and entry.get("peak") and entry.get("bytes", 0) >= least
-        ]
-        if took:
-            most, where = max(took)
-            rows.append(
-                [name, f"{np.median([times for times, _ in took]):.2f}", f"{most:.2f}, {where}", str(len(took))]
-            )
+        files = {}
+        for entry in result["answers"]:
+            if entry["reader"] == name and entry.get("peak") and entry.get("bytes", 0) >= least:
+                file = entry["question"].partition(":")[0]
+                files[file] = max(files.get(file, (0, "")), (entry["peak"] / entry["bytes"], entry["question"]))
+        if files:
+            most, where = max(files.values())
+            rows.append([name, f"{np.median([times for times, _ in files.values()]):.2f}", f"{most:.2f}, {where}"])
+            rows[-1].append(str(len(files)))
     if rows:
         yield f"\nMemory at its peak, in sizes of the answer, from {least // 10**6} MB on. Mapped files count.\n"
-        yield from table(["reader", "median", "most", "answers"], rows)
+        yield from table(["reader", "median of the files", "most", "files"], rows)
 
 
 def damage(readers, entries):

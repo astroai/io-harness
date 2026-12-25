@@ -16,7 +16,7 @@ class Reader(contract.Reader):
         return super().versions() | {"hdf5": netCDF4.__hdf5libversion__}
 
     def _variable(self, path, name):
-        file = netCDF4.Dataset(path)
+        file = netCDF4.Dataset(path, auto_complex=True)
         file.set_auto_maskandscale(False)
         *groups, name = name.split("/")
         for group in groups:

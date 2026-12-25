@@ -184,6 +184,9 @@ def _memory(name):
 
 def _reset_peak():
     """Let the kernel measure the peak of the memory anew. Returns what is in use now, or None where that fails."""
+    gc.collect()
+    with contextlib.suppress(AttributeError):  # what earlier answers left behind would hide what this one takes
+        ctypes.CDLL(None).malloc_trim(0)
     with contextlib.suppress(OSError, TypeError):
         Path("/proc/self/clear_refs").write_text("5")
         return _memory("VmRSS")
