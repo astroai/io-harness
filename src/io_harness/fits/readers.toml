@@ -1,0 +1,25 @@
+# Readers that anybody can install. io_harness/environments.py explains the fields.
+
+[torchfits-141]
+reader = "torchfits"
+requires = ["torchfits==1.4.1", "torch==2.16.0+cpu", "pyarrow"]
+
+[fitsio]
+reader = "fitsio"
+requires = ["fitsio==1.4.2"]
+
+[astropy]
+reader = "astropy"
+requires = ["astropy==8.0.3"]
+
+[rustfits]
+reader = "rustfits"
+requires = ["rustfits==0.2.0"]
+
+[machine]
+reader = "machine"
+requires = []
+
+[truth]
+reader = "truth"
+requires = ["fitsio==1.4.2"]

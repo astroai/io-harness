@@ -1,0 +1,62 @@
+"""What every reader has in common, whatever its format. A reader is a thin layer over one library.
+
+The contract of a family, for example `io_harness.fits.contract`, says which methods there are and what they return. A
+reader implements those that its library can do in one or a few calls, in the way that the manual of the library
+recommends for speed. It must not repair wrong answers.
+"""
+
+import importlib
+import importlib.metadata
+import importlib.util
+import sys
+from pathlib import Path
+
+
+class Reader:
+    libraries: tuple = ()  # the packages whose versions belong into the report
+    silent: tuple = ()  # questions that it does the work for without an answer. Only the machine alone may do that
+
+    def versions(self):
+        found = {"python": sys.version.split()[0]}
+        for name in self.libraries:
+            try:
+                found[name] = importlib.metadata.version(name)
+            except importlib.metadata.PackageNotFoundError:
+                found[name] = "unknown"
+        return found
+
+    def threads(self, n):
+        """Use at most `n` threads from now on. The harness also sets OMP_NUM_THREADS and its relatives."""
+
+    def take(self, array):
+        """An array of NumPy, which the harness gives as an argument, as the kind of array that the library is for. This
+        happens before the clock starts.
+        """
+        return array
+
+    def finish(self, ask, answer):
+        """What the library returned, in the words of the contract. This happens after the clock has stopped, so only for
+        what a user would not do, such as leaving out comments. Decoding, copying and converting belong into the method.
+        """
+        return answer
+
+    def forget(self):
+        """Close files and empty caches that the library keeps between calls, so that a disk can be cold."""
+
+
+def load(family, name):
+    """The reader in `readers/NAME.py` of a family, or in any other Python file if `name` is its path."""
+    if name.endswith(".py"):
+        spec = importlib.util.spec_from_file_location(f"reader_{Path(name).stem}", name)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    else:
+        module = importlib.import_module(f"io_harness.{family}.readers.{name}")
+    return module.Reader()
+
+
+def offers(reader, family):
+    """The names of the questions that a reader answers: the methods that it has of its own."""
+    contract = importlib.import_module(f"io_harness.{family}.contract").Reader
+    asked = [name for name in vars(contract) if not name.startswith("_")]
+    return [name for name in asked if getattr(type(reader), name, None) is not vars(contract)[name]]

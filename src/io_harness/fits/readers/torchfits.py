@@ -1,0 +1,117 @@
+"""torchfits, all versions from 1.4 on."""
+
+import torch
+import torchfits
+from torchfits import table
+
+from io_harness.fits import contract
+
+NO_VALUE = ("COMMENT", "HISTORY", "CONTINUE", "")  # cards that a header has beside its keywords
+
+
+class Reader(contract.Reader):
+    libraries = ("torchfits", "torch", "pyarrow")
+
+    def threads(self, n):
+        torch.set_num_threads(n)
+        torchfits.set_num_threads(n)
+
+    def forget(self):
+        torchfits.clear_all_caches()
+
+    def take(self, array):
+        return torch.from_numpy(array)
+
+    def finish(self, ask, answer):
+        if ask in ("headers", "all_headers"):
+            return [self.finish("header", header) for header in answer]
+        return [card for card in answer if card[0] not in NO_VALUE] if ask == "header" else answer
+
+    def image(self, path, hdu):
+        return torchfits.read_tensor(path, hdu=hdu)
+
+    def images(self, paths, hdu):
+        return torchfits.read_batch(paths, hdu)
+
+    def cutouts(self, path, hdu, corners, size):
+        if hasattr(torchfits, "read_cutouts"):  # from 2.0 on
+            return torchfits.read_cutouts(path, hdu, [(x, y) for y, x in corners], size)
+        with torchfits.open_subset_reader(path, hdu) as image:
+            return self.cutouts_of(image, corners, size)
+
+    def open_image(self, path, hdu):
+        return torchfits.open_subset_reader(path, hdu)
+
+    def cutout_of(self, image, corners, size):
+        return [image.read_subset(x, y, x + size, y + size) for y, x in corners]
+
+    def cutouts_of(self, image, corners, size):
+        return torch.stack(self.cutout_of(image, corners, size))
+
+    def header(self, path, hdu):
+        return [list(card) for card in torchfits.read_header(path, hdu).items()]
+
+    def headers(self, paths, hdu):
+        return [self.header(path, hdu) for path in paths]
+
+    def all_headers(self, path):
+        with torchfits.open(path) as file:
+            return [[list(card) for card in hdu.header.items()] for hdu in file]
+
+    def values(self, paths, hdu, keywords):
+        def some(path):
+            found = torchfits.read_keys(path, keywords, hdu)
+            return [found[keyword] for keyword in keywords]
+
+        return [some(path) for path in paths]
+
+    def count(self, path):
+        return torchfits.read_num_hdus(path)
+
+    def columns(self, path, hdu, names):
+        return table.read_torch(path, hdu, columns=names)
+
+    def table(self, path, hdu):
+        return table.read(path, hdu)
+
+    def rows(self, path, hdu, names, rows):
+        return table.read(path, hdu, columns=names, rows=rows)
+
+    def slice(self, path, hdu, names, start, stop):
+        return table.read_torch(path, hdu, columns=names, row_slice=(start, stop))
+
+    def where(self, path, hdu, names, column, least):
+        return table.read_torch(path, hdu, columns=names, where=f"{column} > {least!r}")
+
+    def ragged(self, path, hdu, name):
+        return table.read(path, hdu, columns=[name])[name]
+
+    def ragged_arrays(self, path, hdu, name):
+        return table.read_torch(path, hdu, columns=[name])[name]
+
+    def write_image(self, path, pixels, codec):
+        options = {}
+        if codec and pixels.is_floating_point():
+            options = {"quantize_level": 0} if codec.startswith("GZIP") else {"dither_seed": 1}
+        torchfits.write(path, pixels, compress=codec or False, overwrite=True, **options)
+        return path
+
+    def write_table(self, path, columns):
+        table.write(path, columns, overwrite=True)
+        return path
+
+    def set_values(self, path, hdu, values):
+        torchfits.update_header(path, values, hdu=hdu)
+        return path
+
+    def append(self, path, hdu, columns):
+        table.append_rows(path, columns, hdu)
+        return path
+
+    def replace_column(self, path, hdu, name, values):
+        table.replace_column(path, name, values, hdu=hdu)
+        return path
+
+    def delete_rows(self, path, hdu, start, stop):
+        table.delete_rows(path, slice(start, stop), hdu=hdu)
+        return path

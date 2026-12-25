@@ -1,0 +1,278 @@
+"""The questions about FITS files. Each group stands for one kind of work, and most of them ask about several files that
+differ in what makes that work hard.
+"""
+
+from io_harness.question import Question, corners
+
+SIDE = 64
+# name of the file: HDU, shape
+SURVEYS = {
+    "LS10": (1, (3600, 3600)),
+    "DES": (1, (10000, 10000)),
+    "CFHT": (3, (4644, 2112)),
+    "PS1": (1, (6243, 6240)),
+    "ZTF": (1, (3080, 3072)),
+    "LCO": (1, (2042, 3054)),
+    "LS10-maskbits": (1, (3600, 3600)),
+    "HMI": (1, (1024, 1024)),
+}
+PLAIN = {"XDF": (0, (5250, 5250)), "CFHT-plain": (0, (4644, 2112))}
+OTHERS = {  # only the pixels are compared, because their codecs are among the ones above
+    "DES": (2,),
+    "LS10-invvar-g": (1,),
+    "LS10-maskbits": (2,),
+    "LS10-nexp": (1,),
+    "LS10-depth": (1,),
+    "LS10-edge": (1,),
+    "PS1-mask": (1,),
+    "LCO": (3,),
+    "NICMOS": (1, 2, 3, 4, 5),
+    "WFPC2": (0,),
+    "EUVE": (1, 2, 3, 4),
+}
+MANY = {"ZTF": 20}  # cutouts in a long row of them. ZTF has a single tile, which takes most readers 10 ms each time
+CODECS = {
+    "CFHT-pixels": (None, "RICE_1", "GZIP_1", "GZIP_2", "HCOMPRESS_1"),
+    "XDF-pixels": (None, "RICE_1", "GZIP_2", "HCOMPRESS_1"),
+}
+# Codecs may move a pixel of XDF by 0.00025, which is what CFITSIO does, so two of them may be twice as far apart.
+STEP = 0.0005
+FEW = ("TARGETID", "PSF_TO_FIBER_SPECFLUX", "FIBER_RA")  # of the 29 columns of DESI, HDU 2, with 397,500 rows
+ROWS = 397_500
+
+
+def questions():
+    return [*images(), *cutouts(), *headers(), *tables(), *writes(), *changes()]
+
+
+def images():
+    for name, (hdu, _) in (SURVEYS | PLAIN).items():
+        given = dict(ask="image", files=(name,), given=lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h})
+        yield Question(f"{name}: whole image", "images", **given)
+        yield Question(f"{name}: whole image, 4 threads", "images", threads=4, **given)
+        yield Question(f"{name}: whole image, cold", "images", cold=True, **given)
+    for name, hdus in OTHERS.items():
+        for hdu in hdus:
+            yield Question(
+                f"{name}: HDU {hdu}",
+                "images",
+                "image",
+                lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h},
+                files=(name,),
+                timed=False,
+            )
+    yield Question(
+        "NICMOS: 100 new files",
+        "images",
+        "images",
+        lambda draw: {"paths": draw.copies("NICMOS", 100), "hdu": 1},
+        files=("NICMOS",),
+        share=100,
+    )
+
+
+def cutouts():
+    for name, (hdu, shape) in (SURVEYS | PLAIN).items():
+        many = MANY.get(name, 200)
+
+        def some(draw, n=1, name=name, hdu=hdu, shape=shape):
+            return {"path": draw.file(name), "hdu": hdu, "corners": corners(draw, shape, SIDE, n), "size": SIDE}
+
+        def places(draw, shape=shape, many=many):
+            return {"corners": corners(draw, shape, SIDE, many), "size": SIDE}
+
+        def opened(draw, name=name, hdu=hdu):
+            return {"path": draw.file(name), "hdu": hdu}
+
+        said = {"group": "cutouts", "files": (name,)}
+        for n, what in ((1, "1 cutout"), (many, f"{many} cutouts")):
+            for cold in False, True:
+                yield Question(
+                    f"{name}: open, {what}{', cold' if cold else ''}",
+                    ask="cutouts",
+                    given=lambda draw, n=n, some=some: some(draw, n),
+                    cold=cold,
+                    draws=10 if n == 1 and not cold else 1,
+                    **said,
+                )
+        image = {"opened": ("open_image", opened), "given": places, "share": many}
+        yield Question(f"{name}: cutouts of an open image, one by one", ask="cutout_of", **image, **said)
+        yield Question(f"{name}: cutouts of an open image, at once", ask="cutouts_of", **image, **said)
+
+
+def headers():
+    for name, hdu in (("SDSS-spectrum", 0), ("Chandra", 1), ("DESI", 1), ("NICMOS", 0), ("WFPC2", 1), ("LS10", 1)):
+        yield Question(
+            f"{name}: header",
+            "headers",
+            "header",
+            lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h},
+            files=(name,),
+        )
+    new = {"group": "headers", "files": ("NICMOS",), "share": 100}
+    yield Question(
+        "NICMOS: headers of 100 new files",
+        ask="headers",
+        given=lambda draw: {"paths": draw.copies("NICMOS", 100), "hdu": 0},
+        **new,
+    )
+    yield Question(
+        "NICMOS: headers of 100 new files, cold",
+        ask="headers",
+        given=lambda draw: {"paths": draw.copies("NICMOS", 100), "hdu": 0},
+        cold=True,
+        **new,
+    )
+    yield Question(
+        "NICMOS: 3 keywords of 100 new files",
+        ask="values",
+        given=lambda draw: {
+            "paths": draw.copies("NICMOS", 100),
+            "hdu": 0,
+            "keywords": ["TELESCOP", "EXPTIME", "FILTER"],
+        },
+        **new,
+    )
+    for ask, what in (("all_headers", "all headers of a new file"), ("count", "number of HDUs of a new file")):
+        yield Question(
+            f"SDSS-spectrum: {what}",
+            "headers",
+            ask,
+            lambda draw: {"path": draw.copy("SDSS-spectrum")},
+            files=("SDSS-spectrum",),
+        )
+
+
+def tables():
+    def desi(draw, **more):
+        return {"path": draw.file("DESI"), "hdu": 2, "names": list(FEW), **more}
+
+    said = {"group": "tables", "files": ("DESI",)}
+    numbers = [*FEW, "NIGHT", "EXPID", "MJD", "TILEID", "EXPTIME", "PETAL_LOC", "DEVICE_LOC", "FIBERASSIGN_X"]
+    for names, what in ((FEW, "3 of 29 columns"), (numbers, "11 of 29 columns")):
+        for cold in False, True:
+            yield Question(
+                f"DESI: {what}{', cold' if cold else ''}",
+                ask="columns",
+                given=lambda draw, names=names: {"path": draw.file("DESI"), "hdu": 2, "names": list(names)},
+                cold=cold,
+                **said,
+            )
+    yield Question("DESI: 3 columns, 4 threads", ask="columns", given=desi, threads=4, **said)
+    yield Question(
+        "DESI: 1000 random rows",
+        ask="rows",
+        given=lambda draw: desi(draw, rows=draw.random.sample(range(ROWS), 1000)),
+        **said,
+    )
+
+    def neighbours(draw):
+        start = draw.random.randrange(ROWS - 1000)
+        return desi(draw, start=start, stop=start + 1000)
+
+    yield Question("DESI: 1000 neighbouring rows", ask="slice", given=neighbours, draws=5, **said)
+    for least, share in ((60.27, "1 %"), (31.49, "half")):
+        yield Question(
+            f"DESI: 3 columns where {share} match",
+            ask="where",
+            given=lambda draw, least=least: desi(draw, column="FIBER_DEC", least=least),
+            **said,
+        )
+    for name, hdu, what in (
+        ("DESI", 1, "74,412 rows of 117 columns"),
+        ("DESI", 2, "397,500 rows of 29 columns"),
+        ("LS10-catalogue", 1, "9,051 rows of 207 columns"),
+        ("Chandra", 1, "316,835 rows of 26 columns, one of 32 bits"),
+        ("SDSS-spectrum", 2, "1 row of 126 columns"),
+        ("WFPC2", 1, "ASCII table, 4 rows of 49 columns"),
+        ("EUVE", 5, "3 rows with text"),
+    ):
+        yield Question(
+            f"{name}: whole table, {what}",
+            "tables",
+            "table",
+            lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h},
+            files=(name,),
+            timed=name not in ("WFPC2", "EUVE"),
+            rule="close" if name == "WFPC2" else "exact",  # CFITSIO rounds decimal numbers more than once
+        )
+    for ask, what in (("ragged", "rows of different lengths"), ("ragged_arrays", "the same, an array for each row")):
+        yield Question(
+            f"NICER: {what}",
+            "tables",
+            ask,
+            lambda draw: {"path": draw.file("NICER"), "hdu": 2, "name": "MATRIX"},
+            files=("NICER",),
+        )
+
+
+def writes():
+    for name, codecs in CODECS.items():
+        for codec in codecs:
+            yield Question(
+                f"write {name}, {codec or 'plain'}",
+                "writes",
+                "write_image",
+                lambda draw, n=name, c=codec: {"path": draw.new("image.fits"), "pixels": draw.arrays(n), "codec": c},
+                files=(name,),
+                look=lambda reader, path, h=int(bool(codec)): reader.image(path, h),
+                rule=STEP if name == "XDF-pixels" and codec in ("RICE_1", "HCOMPRESS_1") else "exact",
+            )
+    yield Question(
+        "write DESI-columns, 397,500 rows of 20 columns",
+        "writes",
+        "write_table",
+        lambda draw: {"path": draw.new("table.fits"), "columns": draw.arrays("DESI-columns")},
+        files=("DESI-columns",),
+        look=lambda reader, path: reader.table(path, 1),
+    )
+
+
+def changes():
+    """What happens in a file that is there already. Each call gets a new copy."""
+
+    def table(reader, path):
+        return reader.table(path, 2)
+
+    def rows(draw):
+        return {name: values[:1000] for name, values in draw.arrays("DESI-columns").items() if name in FEW}
+
+    def columns(reader, path):
+        return reader.columns(path, 2, list(FEW))
+
+    yield Question(
+        "NICMOS: set 1 value in a file",
+        "changes",
+        "set_values",
+        lambda draw: {"path": draw.copy("NICMOS"), "hdu": 0, "values": {"EXPTIME": 12.5}},
+        files=("NICMOS",),
+        look=lambda reader, path: reader.header(path, 0),
+    )
+    yield Question(
+        "NICMOS: add 40 values to a file",
+        "changes",
+        "set_values",
+        lambda draw: {"path": draw.copy("NICMOS"), "hdu": 0, "values": {f"NEW{i}": i / 8 for i in range(40)}},
+        files=("NICMOS",),
+        look=lambda reader, path: [reader.header(path, 0), reader.image(path, 5)],
+    )
+    said = {"group": "changes", "files": ("DESI", "DESI-columns")}
+    yield Question(
+        "DESI: replace a column",
+        ask="replace_column",
+        given=lambda draw: {
+            "path": draw.copy("DESI"),
+            "hdu": 2,
+            "name": "FIBER_RA",
+            "values": draw.arrays("DESI-columns")["PLATE_RA"],
+        },
+        look=columns,
+        **said,
+    )
+    yield Question(
+        "DESI: delete 1000 rows",
+        ask="delete_rows",
+        given=lambda draw: {"path": draw.copy("DESI"), "hdu": 2, "start": 5000, "stop": 6000},
+        look=table,
+        **said,
+    )

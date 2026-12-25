@@ -1,0 +1,277 @@
+# The files that FITS readers are asked about. All of them are public, and none needs a login. io_harness/data.py
+# explains the fields. Most come from the corpus of bolide.
+
+[[file]]
+name = "PS1"
+path = "ps1/stk-r.fits"
+address = "https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.fits"
+size = 65520000
+sha256 = "abb0fbefa3ba3e2f182c68c589416c5f3b6f492d0515317d45e0e17769b748ff"
+tests = "Pan-STARRS stack: Rice with 2 bytes per pixel, missing pixels marked by ZBLANK, changes that wrap at 16 bits"
+
+[[file]]
+name = "CFHT"
+path = "cfht/806045p.part.fits.fz"
+address = "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:CFHT/806045p.fits.fz"
+size = 62914560
+whole = 201421440
+sha256 = "8d2d5c716f682ff56e5e3371e6ca900418a20ad9c7b08ea6170f7d009baf3852"
+tests = "MegaCam exposure: BYTEPIX is absent and therefore 4, although BITPIX is 16; the file ends inside an HDU"
+
+[[file]]
+name = "LS10"
+path = "ls10/image-r.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-r.fits.fz"
+size = 11911680
+sha256 = "15c4ef47442c21d85ed8d90261e34ab166bd2ec8270199eea40830481d6724b4"
+tests = "Legacy Survey image: square tiles, SUBTRACTIVE_DITHER_2 with pixels that are exactly zero"
+
+[[file]]
+name = "DES"
+path = "des/r.fits.fz"
+address = "https://desdr-server.ncsa.illinois.edu/despublic/dr2_tiles/DES0000-0207/DES0000-0207_r4907p01_r.fits.fz"
+size = 172296000
+sha256 = "d005e33fbf85aeb23e9ab9c08b8d470e3f42b039b503ee9f7ece96b1435201f5"
+tests = "DES coadd: 100 million pixels, dithered tiles as long as the random sequence, and a PLIO mask of 16-bit words"
+
+# One Legacy Survey brick in four bands, with weights, masks and the catalogue that training samples are cut around.
+
+[[file]]
+name = "LS10-image-g"
+path = "lsbrick/image-g.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-g.fits.fz"
+size = 11085120
+sha256 = "f5cbbcef48738cd5d4fd874c0dcaa273e2b33ffcbc5203e32e2e8c2ff1608a64"
+tests = "The same place in another band"
+
+[[file]]
+name = "LS10-image-r"
+path = "lsbrick/image-r.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-r.fits.fz"
+size = 11911680
+sha256 = "15c4ef47442c21d85ed8d90261e34ab166bd2ec8270199eea40830481d6724b4"
+tests = "LS10 again, next to the other bands"
+
+[[file]]
+name = "LS10-image-i"
+path = "lsbrick/image-i.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-i.fits.fz"
+size = 13518720
+sha256 = "5615b443d553cd5fb205c1f82922e5dc6212ca4246bfd99ee1b1884bfd3973f4"
+tests = "The same place in another band"
+
+[[file]]
+name = "LS10-image-z"
+path = "lsbrick/image-z.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-z.fits.fz"
+size = 14555520
+sha256 = "33ff3ce2a248e4f34bd0b207349896e26b228bf03750e0e7399d1e3568f28d6e"
+tests = "The same place in another band"
+
+[[file]]
+name = "LS10-invvar-g"
+path = "lsbrick/invvar-g.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-invvar-g.fits.fz"
+size = 11197440
+sha256 = "b2c28ce87d3fd268633df686fb96c606eeadf439e461c513210ee1aca399aac0"
+tests = "Weights: floats that are quantised without dithering"
+
+[[file]]
+name = "LS10-invvar-r"
+path = "lsbrick/invvar-r.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-invvar-r.fits.fz"
+size = 11263680
+sha256 = "2cc05fc72ef4d71bf0461b325d8a2b990ee2acfa16961059cc65c38164761db3"
+tests = "The same weights in another band"
+
+[[file]]
+name = "LS10-invvar-i"
+path = "lsbrick/invvar-i.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-invvar-i.fits.fz"
+size = 11315520
+sha256 = "5dc17895e200d565570da3def0c6d588ba8569dbbedc2b0a774adea2770bb7df"
+tests = "The same weights in another band"
+
+[[file]]
+name = "LS10-invvar-z"
+path = "lsbrick/invvar-z.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-invvar-z.fits.fz"
+size = 11407680
+sha256 = "40f2146dd94264f6805f6940a4eadfd24d9d48388243f98cc6b865902f4d97a4"
+tests = "The same weights in another band"
+
+[[file]]
+name = "LS10-maskbits"
+path = "lsbrick/maskbits.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-maskbits.fits.fz"
+size = 449280
+sha256 = "09bf6a1033750eb9e16034a0aaac52b280f617301b3955ea0143834da471d476"
+tests = "Masks: HCOMPRESS with 4 bytes and with 1 byte per pixel"
+
+[[file]]
+name = "LS10-catalogue"
+path = "lsbrick/tractor.fits"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/tractor/000/tractor-0001m002.fits"
+size = 22213440
+sha256 = "5917f922eb336e72db771f8ca1e28de690b337aa88cbe01beffb2d53b3b85fa1"
+tests = "The galaxies of the brick, to cut training samples around"
+
+# Files that break a careless reader in a way the ones above do not.
+
+[[file]]
+name = "LS10-nexp"
+path = "lsbrick/nexp-r.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-nexp-r.fits.fz"
+size = 331200
+sha256 = "2e07ea1216e5ef95f85e1240d485e4dee3c0e6a8cef6e4fad09845bbe6bc7e2e"
+tests = "Numbers of exposures: HCOMPRESS with 2 bytes per pixel"
+
+[[file]]
+name = "LS10-depth"
+path = "lsbrick/depth-r.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-depth-r.fits.fz"
+size = 786240
+sha256 = "6cdfa28c6c8e1c79830b649a808649d1c762cdddccb92479a1273e253fb0f5d4"
+tests = "Depth: GZIP_1 of big-endian floats, not quantised, so there is no scale"
+
+[[file]]
+name = "LS10-edge"
+path = "lsedge/invvar-r.fits.fz"
+address = "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0004p290/legacysurvey-0004p290-invvar-r.fits.fz"
+size = 11252160
+sha256 = "fd24a9dff079c816cea87d57da5d223df6c8ce4847ac5e5fab5da2e9334fc3e3"
+tests = "Weights at the edge of the survey: a Rice image with one GZIP tile among 1296, in a column of its own"
+
+[[file]]
+name = "PS1-mask"
+path = "ps1/stk-r.mask.fits"
+address = "https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.mask.fits"
+size = 711360
+sha256 = "6dd662dff279b93d82261dd24398dfb68dc34cf641b8acbe362c632177199ded"
+tests = "Mask of the stack: GZIP_1 of 16-bit integers that BZERO makes unsigned"
+
+[[file]]
+name = "ZTF"
+path = "ztf/difference.fits.fz"
+address = "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2018/0714/212465/ztf_20180714212465_000681_zr_c01_o_q1_scimrefdiffimg.fits.fz"
+size = 7001280
+sha256 = "7103ce8cbda160c3862a764aadf3d0349b8ea7c9463ece6a9bfbeb97d493b584"
+tests = "ZTF difference image: one tile holds all 9.5 million pixels, and the random sequence starts again almost a thousand times"
+
+[[file]]
+name = "HMI"
+path = "hmi/magnetogram.fits"
+address = "https://jsoc1.stanford.edu/data/hmi/fits/2024/05/10/hmi.M_720s.20240510_000000_TAI.fits"
+size = 1005120
+sha256 = "b8ccee9863b741f5e16de1ff85bcc95515870304e884cceafd0764a0b4e26a0d"
+tests = "Solar magnetogram: a third of the pixels is missing, marked by BLANK alone, which is the lowest 32-bit integer"
+
+[[file]]
+name = "LCO"
+path = "lco/kb85-0085-e91.fits.fz"
+address = "https://archive-api.lco.global/frames/61314782/"
+link = "url"
+size = 14080320
+sha256 = "ccf791f772319ca55816bbad7478297fb4e5db895c1210f5bfce605c7c930c3a"
+tests = "Las Cumbres exposure: SUBTRACTIVE_DITHER_1, a GZIP column without use, a mask in Rice with 1 byte per pixel"
+
+[[file]]
+name = "XDF"
+path = "xdf/f160w.fits"
+address = "https://archive.stsci.edu/pub/hlsp/xdf/hlsp_xdf_hst_wfc3ir-60mas_hudf_f160w_v1_sci.fits"
+size = 110255040
+sha256 = "e168ce297b2082d55f16173bf93cae488a3a3abbacaba15f84b44f9441b44759"
+tests = "Hubble eXtreme Deep Field: 27 million float32 pixels without compression, in the first HDU"
+
+[[file]]
+name = "DESI"
+path = "desi/zpix-special-bright.fits"
+address = "https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/zcatalog/v1/zpix-special-bright.fits"
+size = 115044480
+sha256 = "077a25c788b94aa0962417ec5383485b3add5fdc00f4957cd33163f5961ad145"
+tests = "DESI redshifts: 74,412 rows of 117 columns, and 397,500 rows of 29, with text, truth values and vectors"
+
+[[file]]
+name = "SDSS-spectrum"
+path = "sdss/spec-0266-51630-0001.fits"
+address = "https://data.sdss.org/sas/dr18/spectro/sdss/redux/26/spectra/0266/spec-0266-51630-0001.fits"
+size = 748800
+sha256 = "bad82063910273d45b8321843bd1c6f22326bd448b560b6b4c6ced41c6d9df8c"
+tests = "A spectrum: many small tables, one of them a single row of 126 columns"
+
+[[file]]
+name = "NICER"
+path = "nicer/nixtiref20170601v003.rmf"
+address = "https://heasarc.gsfc.nasa.gov/FTP/caldb/data/nicer/xti/cpf/rmf/nixtiref20170601v003.rmf"
+size = 8415360
+sha256 = "eb18dbb0ee86d427d32445aea6e6ca35330b80f0c1a806f999418c3202ec9e07"
+tests = "Response matrix: columns whose rows are arrays of different lengths"
+
+[[file]]
+name = "Chandra-gz"
+path = "chandra/acisf00009N004_evt2.fits.gz"
+address = "https://heasarc.gsfc.nasa.gov/FTP/chandra/data/byobsid/9/9/primary/acisf00009N004_evt2.fits.gz"
+size = 12846287
+sha256 = "48834aeae2e6fc10c3187c0f59e847e105b449cdbfa7344d3aa43b4530a70463"
+tests = "X-ray events in a gzip file"
+
+[[file]]
+name = "NICMOS"
+path = "samples/NICMOSn4hk12010_mos.fits"
+address = "https://fits.gsfc.nasa.gov/samples/NICMOSn4hk12010_mos.fits"
+size = 1198080
+sha256 = "c1c1652945cc2bff4a912d7393e15d9afc0cd3ff1de097591405ad7c9e7895d2"
+tests = "Hubble mosaic: a header of 250 cards without pixels, then five small images of three types"
+
+[[file]]
+name = "WFPC2"
+path = "samples/WFPC2u5780205r_c0fx.fits"
+address = "https://fits.gsfc.nasa.gov/samples/WFPC2u5780205r_c0fx.fits"
+size = 699840
+sha256 = "da7c0f1b6643850856cba100e9b3e8db76b80e91583eb088635c416a2b4161b3"
+tests = "A cube of four chips, and an ASCII table of 49 columns"
+
+[[file]]
+name = "EUVE"
+path = "samples/EUVEngc4151imgx.fits"
+address = "https://fits.gsfc.nasa.gov/samples/EUVEngc4151imgx.fits"
+size = 4291200
+sha256 = "fcabcbec0529b51f69332076e742f5762d12905eb3b4d07fb057dbd3f277a266"
+tests = "Images of 16-bit integers and tables in one file, BSCALE and BZERO that change nothing"
+
+# Made from the files above, for what archives do not publish in this form.
+
+[[file]]
+name = "Chandra"
+path = "chandra/acisf00009N004_evt2.fits"
+make = "gunzip"
+of = ["Chandra-gz"]
+tests = "The X-ray events: 316,835 rows, a column of 32 bits, and a header of 1,083 cards"
+
+[[file]]
+name = "CFHT-plain"
+path = "cfht/plain.fits"
+make = "without_compression"
+of = ["CFHT"]
+tests = "The integers of the MegaCam image without compression, with their BSCALE and BZERO"
+
+[[file]]
+name = "CFHT-pixels"
+path = "cfht/pixels.npy"
+make = "integers"
+of = ["CFHT"]
+tests = "The integers of the MegaCam image, to write them"
+
+[[file]]
+name = "XDF-pixels"
+path = "xdf/pixels.npy"
+make = "floats"
+of = ["XDF"]
+tests = "2048 x 2048 float32 pixels from the middle of XDF, to write them"
+
+[[file]]
+name = "DESI-columns"
+path = "desi/columns.npz"
+make = "columns"
+of = ["DESI"]
+tests = "20 columns with numbers of 397,500 rows, to write them"

@@ -1,0 +1,121 @@
+"""What a FITS reader can be asked, and what the answer has to be. HDUs, rows and pixels are counted from 0.
+
+Arrays may come as tensors, as arrays of NumPy or JAX, or as Arrow data, in memory that the caller owns. A reader leaves
+out what its library cannot do.
+
+Pixels have the type that CFITSIO calls equivalent: that of the file, or the unsigned one that BZERO makes of it, or
+float32 (8 and 16 bits) and float64 (32 and 64 bits) after other scaling. Scaling is done in float64, and then
+rounded once. Missing pixels are NaN.
+"""
+
+from io_harness import reader
+
+
+class Reader(reader.Reader):
+    # ---- images ----
+
+    def image(self, path, hdu):
+        """The whole image."""
+        raise NotImplementedError
+
+    def images(self, paths, hdu):
+        """The images of many files, as a list."""
+        raise NotImplementedError
+
+    def cutouts(self, path, hdu, corners, size):
+        """Open the file and read boxes of `size` x `size`, whose lowest pixels are `corners`, as [n, size, size]."""
+        raise NotImplementedError
+
+    def open_image(self, path, hdu):
+        """An open image for the next two."""
+        raise NotImplementedError
+
+    def cutout_of(self, image, corners, size):
+        """One box after the other from an open image, each with a call of its own, as a list of [size, size]."""
+        raise NotImplementedError
+
+    def cutouts_of(self, image, corners, size):
+        """All boxes at once, as [n, size, size]."""
+        raise NotImplementedError
+
+    # ---- headers ----
+
+    def header(self, path, hdu):
+        """[[keyword, value], ...] of all cards with a value, in their order. Numbers are int or float, as written."""
+        raise NotImplementedError
+
+    def headers(self, paths, hdu):
+        """The same for many files, as a list."""
+        raise NotImplementedError
+
+    def all_headers(self, path):
+        """The same for all HDUs of one file, as a list."""
+        raise NotImplementedError
+
+    def values(self, paths, hdu, keywords):
+        """For each file the values of some keywords, as a list of lists."""
+        raise NotImplementedError
+
+    def count(self, path):
+        """How many HDUs there are."""
+        raise NotImplementedError
+
+    # ---- tables ----
+
+    def columns(self, path, hdu, names):
+        """Columns with numbers or truth values as arrays, {name: [rows, ...]}, scaled as pixels are."""
+        raise NotImplementedError
+
+    def table(self, path, hdu):
+        """The whole table with all columns: numbers, truth values, bits, and text without the blanks at its end. Integers
+        that are missing (TNULL) are marked, as nulls of Arrow or in a masked array.
+        """
+        raise NotImplementedError
+
+    def rows(self, path, hdu, names, rows):
+        """Columns with numbers of some rows, in the order of `rows`, {name: [len(rows), ...]}."""
+        raise NotImplementedError
+
+    def slice(self, path, hdu, names, start, stop):
+        """Columns with numbers of neighbouring rows."""
+        raise NotImplementedError
+
+    def where(self, path, hdu, names, column, least):
+        """Columns with numbers of those rows in which `column` is greater than `least`."""
+        raise NotImplementedError
+
+    def ragged(self, path, hdu, name):
+        """A column whose rows are arrays of different lengths, as a list of arrays or as an Arrow list."""
+        raise NotImplementedError
+
+    def ragged_arrays(self, path, hdu, name):
+        """The same as a list with an array for every row, in the caller's kind of array."""
+        raise NotImplementedError
+
+    # ---- writing. All return the path. ----
+
+    def write_image(self, path, pixels, codec):
+        """A new file with one image, plain in HDU 0, or with a codec such as "RICE_1" in HDU 1. Codecs lose nothing,
+        except that RICE_1 and HCOMPRESS_1 store floats in steps of a quarter of the noise, as CFITSIO does.
+        """
+        raise NotImplementedError
+
+    def write_table(self, path, columns):
+        """A new file with a table of these columns in HDU 1."""
+        raise NotImplementedError
+
+    def set_values(self, path, hdu, values):
+        """Change or add keywords in a file."""
+        raise NotImplementedError
+
+    def append(self, path, hdu, columns):
+        """Add rows at the end of a table."""
+        raise NotImplementedError
+
+    def replace_column(self, path, hdu, name, values):
+        """Give a column new values."""
+        raise NotImplementedError
+
+    def delete_rows(self, path, hdu, start, stop):
+        """Take neighbouring rows out of a table."""
+        raise NotImplementedError
