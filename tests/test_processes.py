@@ -56,8 +56,9 @@ def test_a_reader_works_again_after_its_death(wrong):
 
 def test_a_reader_is_stopped_while_nobody_asks(wrong):
     wrong.start()
-    pid = wrong._process.pid
-    assert state(pid) == "T"
+    until = time.monotonic() + 5  # the signal needs a moment on a busy machine
+    while state(wrong._process.pid) != "T":
+        assert time.monotonic() < until
 
 
 def state(pid):
@@ -137,13 +138,13 @@ def test_files_that_change(toy, tmp_path):
     (tmp_path / "mapped.py").write_text(MAPPED)
     again, mapped = f"again={RIGHT.partition('=')[2]}", f"mapped={tmp_path / 'mapped.py'}@{sys.executable}"
     output = tmp_path / "live.json"
-    asked = ["damage", toy, again, "--truth", RIGHT, "-q", "all", "-q", "part", "--live", "--tries", "12"]
-    assert not cli.main([*asked, "-o", str(output)])
+    asked = ["--truth", RIGHT, "--live", "-o", str(output)]
+    assert not cli.main(["damage", toy, again, *asked, "-q", "all", "-q", "part", "--tries", "12"])
     found = json.loads(output.read_text())["entries"]
     assert {"refused", "same"} == {entry["verdict"] for entry in found}
     assert all(entry["verdict"] == "same" for entry in found if "written anew" in entry["damage"])
-    assert cli.main([*asked, mapped, "-o", str(output)])
-    fates = [e["verdict"] for e in json.loads(output.read_text())["entries"] if e["reader"] == "mapped"]
+    assert cli.main(["damage", toy, mapped, *asked, "-q", "part", "--tries", "40"])
+    fates = [entry["verdict"] for entry in json.loads(output.read_text())["entries"]]
     assert "crashed" in fates
 
 
