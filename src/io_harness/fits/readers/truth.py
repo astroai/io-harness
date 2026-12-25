@@ -1,10 +1,11 @@
 """CFITSIO through fitsio, with two things added that fitsio leaves out: integers that BLANK (images) or TNULL (tables)
-marks as missing. fitsio returns them as if they were numbers.
+marks as missing. fitsio returns them as if they were numbers. Changes that fitsio does not offer come from Astropy.
 """
 
 import fitsio
 import numpy as np
 
+from io_harness.fits.readers.astropy import Reader as Astropy
 from io_harness.fits.readers.fitsio import Reader as Fitsio
 
 
@@ -33,6 +34,11 @@ class Image:
 
 
 class Reader(Fitsio):
+    libraries = ("fitsio", "numpy", "astropy")
+
+    insert_image, replace_image, delete_hdu = Astropy.insert_image, Astropy.replace_image, Astropy.delete_hdu
+    insert_rows, drop_column = Astropy.insert_rows, Astropy.drop_column
+
     def image(self, path, hdu):
         return Image(path, hdu)[()]
 

@@ -68,6 +68,12 @@ class Reader(contract.Reader):
     def count(self, path):
         return torchfits.read_num_hdus(path)
 
+    def shape(self, path, hdu):
+        return list(torchfits.read_shape(path, hdu)[1])
+
+    def verify(self, path, hdu):
+        return torchfits.verify_checksums(path, hdu)["ok"]
+
     def columns(self, path, hdu, names):
         return table.read_torch(path, hdu, columns=names)
 
@@ -83,6 +89,9 @@ class Reader(contract.Reader):
     def where(self, path, hdu, names, column, least):
         return table.read_torch(path, hdu, columns=names, where=f"{column} > {least!r}")
 
+    def batches(self, path, hdu, names, size):
+        return list(table.scan_torch(path, hdu, columns=names, batch_size=size))
+
     def ragged(self, path, hdu, name):
         return table.read(path, hdu, columns=[name])[name]
 
@@ -95,6 +104,11 @@ class Reader(contract.Reader):
             options = {"quantize_level": 0} if codec.startswith("GZIP") else {"dither_seed": 1}
         torchfits.write(path, pixels, compress=codec or False, overwrite=True, **options)
         return path
+
+    def write_images(self, paths, pixels):
+        for path in paths:
+            torchfits.write(path, pixels)
+        return paths[0]
 
     def write_table(self, path, columns):
         table.write(path, columns, overwrite=True)
@@ -114,4 +128,41 @@ class Reader(contract.Reader):
 
     def delete_rows(self, path, hdu, start, stop):
         table.delete_rows(path, slice(start, stop), hdu=hdu)
+        return path
+
+    def write_box(self, path, hdu, corner, pixels):
+        torchfits.write_subset(path, pixels, corner, hdu)
+        return path
+
+    def insert_image(self, path, hdu, pixels):
+        torchfits.insert_hdu(path, pixels, hdu)
+        return path
+
+    def replace_image(self, path, hdu, pixels):
+        torchfits.replace_hdu(path, hdu, pixels)
+        return path
+
+    def delete_hdu(self, path, hdu):
+        torchfits.delete_hdu(path, hdu)
+        return path
+
+    def add_checksums(self, path, hdu):
+        torchfits.write_checksums(path, hdu)
+        return path
+
+    def update_rows(self, path, hdu, start, columns):
+        stop = start + len(next(iter(columns.values())))
+        table.update_rows(path, columns, slice(start, stop), hdu)
+        return path
+
+    def insert_rows(self, path, hdu, start, columns):
+        table.insert_rows(path, columns, row=start, hdu=hdu)
+        return path
+
+    def insert_column(self, path, hdu, name, values):
+        table.insert_column(path, name, values, hdu=hdu)
+        return path
+
+    def drop_column(self, path, hdu, name):
+        table.drop_columns(path, [name], hdu)
         return path

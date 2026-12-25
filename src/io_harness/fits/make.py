@@ -51,3 +51,10 @@ def columns(path, source):
     names = [name for name in rows.dtype.names if rows.dtype[name].kind in "iuf"][:20]
     with open(path, "wb") as file:
         np.savez(file, **{name: rows[name].astype(rows.dtype[name].newbyteorder("=")) for name in names})
+
+
+def table(path, source):
+    import fitsio
+
+    with np.load(source) as columns, fitsio.FITS(path, "rw", clobber=True) as file:
+        file.write(dict(columns))

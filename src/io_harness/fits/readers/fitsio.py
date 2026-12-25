@@ -61,6 +61,15 @@ class Reader(contract.Reader):
         with fitsio.FITS(path) as file:
             return len(file)
 
+    def shape(self, path, hdu):
+        with fitsio.FITS(path) as file:
+            return list(map(int, file[hdu].get_dims()))
+
+    def verify(self, path, hdu):
+        with fitsio.FITS(path, "rw") as file:  # it refuses to look otherwise
+            file[hdu].verify_checksum()  # raises if one is wrong
+        return True
+
     def columns(self, path, hdu, names):
         with fitsio.FITS(path) as file:
             rows = file[hdu].read_columns(names)
@@ -89,6 +98,14 @@ class Reader(contract.Reader):
             rows = file[hdu].read(columns=names, rows=found)
         return {name: native(rows[name]) for name in names}
 
+    def batches(self, path, hdu, names, size):
+        with fitsio.FITS(path) as file:
+            table, found = file[hdu], []
+            for start in range(0, table.get_nrows(), size):
+                rows = table[names][start : start + size]
+                found.append({name: native(rows[name]) for name in names})
+        return found
+
     def ragged(self, path, hdu, name):
         with fitsio.FITS(path, vstorage="object") as file:
             return list(file[hdu].read_column(name))
@@ -100,6 +117,11 @@ class Reader(contract.Reader):
             exact = {"qlevel": 0} if codec and codec.startswith("GZIP") else {}
             file.write(pixels, compress=codec, dither_seed=1, **exact)
         return path
+
+    def write_images(self, paths, pixels):
+        for path in paths:
+            fitsio.write(path, pixels)
+        return paths[0]
 
     def write_table(self, path, columns):
         with fitsio.FITS(path, "rw", clobber=True) as file:
@@ -125,4 +147,25 @@ class Reader(contract.Reader):
     def delete_rows(self, path, hdu, start, stop):
         with fitsio.FITS(path, "rw") as file:
             file[hdu].delete_rows(slice(start, stop))
+        return path
+
+    def write_box(self, path, hdu, corner, pixels):
+        with fitsio.FITS(path, "rw") as file:
+            file[hdu].write(pixels, start=corner)
+        return path
+
+    def add_checksums(self, path, hdu):
+        with fitsio.FITS(path, "rw") as file:
+            file[hdu].write_checksum()
+        return path
+
+    def update_rows(self, path, hdu, start, columns):
+        with fitsio.FITS(path, "rw") as file:
+            for name, values in columns.items():
+                file[hdu].write_column(name, values, firstrow=start)
+        return path
+
+    def insert_column(self, path, hdu, name, values):
+        with fitsio.FITS(path, "rw") as file:
+            file[hdu].insert_column(name, values)
         return path

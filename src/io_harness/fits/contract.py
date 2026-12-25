@@ -60,6 +60,14 @@ class Reader(reader.Reader):
         """How many HDUs there are."""
         raise NotImplementedError
 
+    def shape(self, path, hdu):
+        """The lengths of the axes of an image as a list, the longest step in memory first."""
+        raise NotImplementedError
+
+    def verify(self, path, hdu):
+        """Whether both checksums of an HDU are there and right."""
+        raise NotImplementedError
+
     # ---- tables ----
 
     def columns(self, path, hdu, names):
@@ -84,6 +92,10 @@ class Reader(reader.Reader):
         """Columns with numbers of those rows in which `column` is greater than `least`."""
         raise NotImplementedError
 
+    def batches(self, path, hdu, names, size):
+        """Columns with numbers of a whole table, `size` rows at a time, as a list of {name: [size, ...]}."""
+        raise NotImplementedError
+
     def ragged(self, path, hdu, name):
         """A column whose rows are arrays of different lengths, as a list of arrays or as an Arrow list."""
         raise NotImplementedError
@@ -98,6 +110,10 @@ class Reader(reader.Reader):
         """A new file with one image, plain in HDU 0, or with a codec such as "RICE_1" in HDU 1. Codecs lose nothing,
         except that RICE_1 and HCOMPRESS_1 store floats in steps of a quarter of the noise, as CFITSIO does.
         """
+        raise NotImplementedError
+
+    def write_images(self, paths, pixels):
+        """The same small image in many new files, each complete under its name."""
         raise NotImplementedError
 
     def write_table(self, path, columns):
@@ -118,4 +134,40 @@ class Reader(reader.Reader):
 
     def delete_rows(self, path, hdu, start, stop):
         """Take neighbouring rows out of a table."""
+        raise NotImplementedError
+
+    def write_box(self, path, hdu, corner, pixels):
+        """Replace the pixels of a box in an image. `corner` holds its lowest pixels (y, x)."""
+        raise NotImplementedError
+
+    def insert_image(self, path, hdu, pixels):
+        """Add an image before HDU `hdu`."""
+        raise NotImplementedError
+
+    def replace_image(self, path, hdu, pixels):
+        """Put an image of another shape in the place of one."""
+        raise NotImplementedError
+
+    def delete_hdu(self, path, hdu):
+        """Take an HDU out of a file."""
+        raise NotImplementedError
+
+    def add_checksums(self, path, hdu):
+        """Write both checksums of an HDU."""
+        raise NotImplementedError
+
+    def update_rows(self, path, hdu, start, columns):
+        """Give the rows of a table from `start` on new values."""
+        raise NotImplementedError
+
+    def insert_rows(self, path, hdu, start, columns):
+        """Add rows before row `start`."""
+        raise NotImplementedError
+
+    def insert_column(self, path, hdu, name, values):
+        """Add a column behind the others."""
+        raise NotImplementedError
+
+    def drop_column(self, path, hdu, name):
+        """Take a column out of a table."""
         raise NotImplementedError

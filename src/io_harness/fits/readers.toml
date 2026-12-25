@@ -22,4 +22,4 @@ requires = []
 
 [truth]
 reader = "truth"
-requires = ["fitsio==1.4.2"]
+requires = ["fitsio==1.4.2", "astropy==8.0.3"]

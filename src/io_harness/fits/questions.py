@@ -142,6 +142,16 @@ def headers():
             files=("SDSS-spectrum",),
         )
 
+    for name, what in (("LS10", "a compressed image"), ("XDF", "an image")):
+        hdu = (SURVEYS | PLAIN)[name][0]
+        yield Question(
+            f"{name}: shape of {what}",
+            "headers",
+            "shape",
+            lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h},
+            files=(name,),
+        )
+
 
 def tables():
     def desi(draw, **more):
@@ -196,6 +206,18 @@ def tables():
             timed=name not in ("WFPC2", "EUVE"),
             rule="close" if name == "WFPC2" else "exact",  # CFITSIO rounds decimal numbers more than once
         )
+    yield Question(
+        "DESI: 3 columns of all rows, 10,000 at a time",
+        ask="batches",
+        given=lambda draw: desi(draw, size=10_000),
+        **said,
+    )
+    yield Question(
+        "DESI: check the checksums of a table",
+        ask="verify",
+        given=lambda draw: {"path": draw.file("DESI"), "hdu": 2},
+        **said,
+    )
     for ask, what in (("ragged", "rows of different lengths"), ("ragged_arrays", "the same, an array for each row")):
         yield Question(
             f"NICER: {what}",
@@ -219,6 +241,18 @@ def writes():
                 rule=STEP if name == "XDF-pixels" and codec in ("RICE_1", "HCOMPRESS_1") else "exact",
             )
     yield Question(
+        "write 100 images of 64 x 64",
+        "writes",
+        "write_images",
+        lambda draw: {
+            "paths": [draw.new(f"small-{i}.fits") for i in range(100)],
+            "pixels": draw.arrays("XDF-pixels")[:SIDE, :SIDE].copy(),
+        },
+        files=("XDF-pixels",),
+        look=lambda reader, path: reader.image(path, 0),
+        share=100,
+    )
+    yield Question(
         "write DESI-columns, 397,500 rows of 20 columns",
         "writes",
         "write_table",
@@ -233,9 +267,6 @@ def changes():
 
     def table(reader, path):
         return reader.table(path, 2)
-
-    def rows(draw):
-        return {name: values[:1000] for name, values in draw.arrays("DESI-columns").items() if name in FEW}
 
     def columns(reader, path):
         return reader.columns(path, 2, list(FEW))
@@ -276,3 +307,64 @@ def changes():
         look=table,
         **said,
     )
+
+    def hdus(reader, path):
+        return [reader.count(path), *(reader.image(path, i) for i in range(1, reader.count(path)))]
+
+    def pixels(draw):
+        return draw.arrays("XDF-pixels")[:500, :400].copy()
+
+    said = {"group": "changes", "files": ("NICMOS", "XDF-pixels"), "look": hdus}
+    yield Question(
+        "NICMOS: insert an image before the others",
+        ask="insert_image",
+        given=lambda draw: {"path": draw.copy("NICMOS"), "hdu": 1, "pixels": pixels(draw)},
+        **said,
+    )
+    yield Question(
+        "NICMOS: put a larger image in the place of one",
+        ask="replace_image",
+        given=lambda draw: {"path": draw.copy("NICMOS"), "hdu": 2, "pixels": pixels(draw)},
+        **said,
+    )
+    yield Question(
+        "NICMOS: delete an image", ask="delete_hdu", given=lambda draw: {"path": draw.copy("NICMOS"), "hdu": 2}, **said
+    )
+    said = {"group": "changes", "files": ("XDF", "XDF-pixels")}
+    yield Question(
+        "XDF: new values for 500 x 400 pixels",
+        ask="write_box",
+        given=lambda draw: {"path": draw.copy("XDF"), "hdu": 0, "corner": (1000, 2000), "pixels": pixels(draw)},
+        look=lambda reader, path: reader.image(path, 0),
+        **said,
+    )
+    yield Question(
+        "XDF: write the checksums",
+        ask="add_checksums",
+        given=lambda draw: {"path": draw.copy("XDF"), "hdu": 0},
+        look=lambda reader, path: [reader.verify(path, 0), reader.image(path, 0)],
+        **said,
+    )
+
+    def numbers(draw, **more):
+        return {"path": draw.copy("DESI-numbers"), "hdu": 1, **more}
+
+    def some(draw, n=1000):
+        return {name: values[7 : 7 + n] for name, values in draw.arrays("DESI-columns").items()}
+
+    def one(draw):
+        return draw.arrays("DESI-columns")["TARGETID"][::-1].copy()
+
+    said = {
+        "group": "changes",
+        "files": ("DESI-numbers", "DESI-columns"),
+        "look": lambda reader, path: reader.table(path, 1),
+    }
+    for what, ask, given in (
+        ("append 1000 rows", "append", lambda draw: numbers(draw, columns=some(draw))),
+        ("new values for 1000 rows", "update_rows", lambda draw: numbers(draw, start=5000, columns=some(draw))),
+        ("insert 1000 rows", "insert_rows", lambda draw: numbers(draw, start=5000, columns=some(draw))),
+        ("insert a column", "insert_column", lambda draw: numbers(draw, name="NEW", values=one(draw))),
+        ("take out a column", "drop_column", lambda draw: numbers(draw, name="TARGETID")),
+    ):
+        yield Question(f"DESI-numbers: {what}", ask=ask, given=given, **said)

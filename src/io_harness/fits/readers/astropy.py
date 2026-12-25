@@ -63,6 +63,14 @@ class Reader(contract.Reader):
         with fits.open(path) as file:
             return len(file)
 
+    def shape(self, path, hdu):
+        with fits.open(path) as file:
+            return list(file[hdu].shape)
+
+    def verify(self, path, hdu):
+        with fits.open(path) as file:
+            return file[hdu].verify_datasum() == file[hdu].verify_checksum() == 1
+
     def columns(self, path, hdu, names):
         with fits.open(path) as file:
             return {name: native(file[hdu].data[name]) for name in names}
@@ -88,6 +96,14 @@ class Reader(contract.Reader):
             found = data[data[column] > least]
             return {name: native(found[name]) for name in names}
 
+    def batches(self, path, hdu, names, size):
+        with fits.open(path) as file:
+            rows = file[hdu].data
+            return [
+                {name: native(rows[name][start : start + size]) for name in names}
+                for start in range(0, len(rows), size)
+            ]
+
     def ragged(self, path, hdu, name):
         with fits.open(path) as file:
             return [native(row) for row in file[hdu].data[name]]
@@ -103,12 +119,76 @@ class Reader(contract.Reader):
             fits.PrimaryHDU(pixels).writeto(path, overwrite=True)
         return path
 
+    def write_images(self, paths, pixels):
+        for path in paths:
+            fits.PrimaryHDU(pixels).writeto(path)
+        return paths[0]
+
     def write_table(self, path, columns):
-        rows = np.rec.fromarrays(list(columns.values()), names=list(columns))
-        fits.BinTableHDU(rows).writeto(path, overwrite=True)
+        _table(columns).writeto(path, overwrite=True)
         return path
 
     def set_values(self, path, hdu, values):
         with fits.open(path, mode="update") as file:
             file[hdu].header.update(values)
         return path
+
+    def write_box(self, path, hdu, corner, pixels):
+        (y, x), (height, width) = corner, pixels.shape
+        with fits.open(path, mode="update") as file:
+            file[hdu].data[y : y + height, x : x + width] = pixels
+        return path
+
+    def insert_image(self, path, hdu, pixels):
+        with fits.open(path, mode="update") as file:
+            file.insert(hdu, fits.ImageHDU(pixels))
+        return path
+
+    def replace_image(self, path, hdu, pixels):
+        with fits.open(path, mode="update") as file:
+            file[hdu] = fits.ImageHDU(pixels)
+        return path
+
+    def delete_hdu(self, path, hdu):
+        with fits.open(path, mode="update") as file:
+            del file[hdu]
+        return path
+
+    def add_checksums(self, path, hdu):
+        with fits.open(path, mode="update") as file:
+            file[hdu].add_checksum()
+        return path
+
+    def update_rows(self, path, hdu, start, columns):
+        with fits.open(path, mode="update") as file:
+            for name, values in columns.items():
+                file[hdu].data[name][start : start + len(values)] = values
+        return path
+
+    def insert_rows(self, path, hdu, start, columns):
+        with fits.open(path, mode="update") as file:
+            rows = {name: file[hdu].data[name] for name in columns}
+            file[hdu] = _table({name: np.insert(rows[name], start, columns[name], axis=0) for name in columns})
+        return path
+
+    def append(self, path, hdu, columns):
+        with fits.open(path, mode="update") as file:
+            rows = {name: file[hdu].data[name] for name in columns}
+            file[hdu] = _table({name: np.concatenate([rows[name], columns[name]]) for name in columns})
+        return path
+
+    def insert_column(self, path, hdu, name, values):
+        with fits.open(path, mode="update") as file:
+            more = _table({name: values}).columns
+            file[hdu] = fits.BinTableHDU.from_columns(file[hdu].columns + more)
+        return path
+
+    def drop_column(self, path, hdu, name):
+        with fits.open(path, mode="update") as file:
+            columns = file[hdu].columns
+            file[hdu] = fits.BinTableHDU.from_columns([one for one in columns if one.name != name])
+        return path
+
+
+def _table(columns):
+    return fits.BinTableHDU(np.rec.fromarrays(list(columns.values()), names=list(columns)))

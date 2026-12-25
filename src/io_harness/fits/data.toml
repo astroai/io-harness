@@ -275,3 +275,10 @@ path = "desi/columns.npz"
 make = "columns"
 of = ["DESI"]
 tests = "20 columns with numbers of 397,500 rows, to write them"
+
+[[file]]
+name = "DESI-numbers"
+path = "desi/numbers.fits"
+make = "table"
+of = ["DESI-columns"]
+tests = "The same 20 columns as a FITS table, to change it"
