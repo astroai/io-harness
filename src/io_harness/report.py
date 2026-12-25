@@ -56,12 +56,32 @@ def answers(result):
         counts[entry["reader"]][entry["verdict"]] += 1
     yield f"{len(result['questions'])} questions. The answers were compared with those of {result['truth']}.\n"
     yield from table(["reader", *verdicts], [[name, *(str(n[v]) for v in verdicts)] for name, n in counts.items() if n])
+    yield from _memory(result)
     wrong = [entry for entry in result["answers"] if entry["verdict"] not in ("equal", "not offered")]
     if wrong:
         yield ""
         seen = {(entry["question"], entry["reader"]): entry for entry in reversed(wrong)}  # the first of each
         rows = [[e["question"], e["reader"], e["verdict"], _line(e["detail"])] for e in seen.values()]
         yield from table(["question", "reader", "verdict", "why"], rows[::-1])
+
+
+def _memory(result, least=10_000_000):
+    """How much memory the readers took for large answers."""
+    rows = []
+    for name in result["readers"]:
+        took = [
+            (entry["peak"] / entry["bytes"], entry["question"])
+            for entry in result["answers"]
+            if entry["reader"] == name and entry.get("peak") and entry.get("bytes", 0) >= least
+        ]
+        if took:
+            most, where = max(took)
+            rows.append(
+                [name, f"{np.median([times for times, _ in took]):.2f}", f"{most:.2f}, {where}", str(len(took))]
+            )
+    if rows:
+        yield f"\nMemory at its peak, in sizes of the answer, from {least // 10**6} MB on. Mapped files count.\n"
+        yield from table(["reader", "median", "most", "answers"], rows)
 
 
 def damage(readers, entries):

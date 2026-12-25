@@ -13,7 +13,8 @@ PATIENCE = 60  # seconds for an answer in one of the other ways, in which a libr
 
 
 def compare(family, truth, competitors, questions, jobs=1, report=print, way="alone"):
-    """[{question, reader, draw, verdict, detail, seconds, peak}, ...], and the versions of the libraries
+    """[{question, reader, draw, verdict, detail, seconds, peak, bytes}, ...], and the versions of the libraries. `peak`
+    is the memory that the process took at most beyond what it had before, and `bytes` the size of the answer.
 
     `jobs` sets of processes share the questions, and each needs memory for the largest answers.
 
@@ -51,6 +52,7 @@ def _compare(family, truth, competitors, questions, report, way):
                         wrong = answers.difference(expected, got, question.rule)
                         entry |= {"verdict": "different" if wrong else "equal", "detail": wrong or ""}
                         entry |= {key: reply.get(key) for key in ("seconds", "peak")}
+                        entry["bytes"] = sum(value.nbytes for value in got.values() if hasattr(value, "nbytes"))
                     found.append(entry)
                     if draw == 0 and entry["verdict"] not in ("equal", "not offered"):
                         report(f"{entry['reader']}: {question.name}: {entry['verdict']}: {entry['detail']}")

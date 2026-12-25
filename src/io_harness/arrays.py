@@ -4,8 +4,15 @@ import numpy as np
 
 
 def native(array):
-    """A copy that the caller owns, with neighbouring items and the byte order of the machine, as tensors need it."""
-    return np.asarray(array).astype(array.dtype.newbyteorder("="))
+    """An array that the caller owns, with neighbouring items and the byte order of the machine, as tensors need it. It
+    is a copy only if the library did not make such an array itself.
+    """
+    array = np.asarray(array)
+    owner = array if array.base is None else array.base
+    is_own = type(owner) is np.ndarray and owner.flags.owndata and owner.nbytes == array.nbytes
+    if is_own and array.flags.c_contiguous and array.dtype.isnative:
+        return array
+    return array.astype(array.dtype.newbyteorder("="), order="C")
 
 
 def without_blanks(columns):
