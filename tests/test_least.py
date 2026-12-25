@@ -51,13 +51,14 @@ def test_answers_do_not_share_memory(image):
     assert not np.shares_memory(first, second)
 
 
-def test_fields_of_rows(tmp_path):
-    rows = np.zeros(5000, [("a", ">i4"), ("b", ">f8", (3,)), ("c", "S5"), ("d", ">i2")])
+@pytest.mark.parametrize("order", "><")
+def test_fields_of_rows(tmp_path, order):
+    rows = np.zeros(5000, [("a", f"{order}i4"), ("b", f"{order}f8", (3,)), ("c", "S5"), ("d", f"{order}i2")])
     rows["a"], rows["b"], rows["d"] = np.arange(5000), np.arange(15000).reshape(-1, 3), np.arange(5000)
     (tmp_path / "rows").write_bytes(rows.tobytes())
     source = least.Source(tmp_path / "rows")
     fields = [(33, "i2", ()), (4, "f8", (3,)), (0, "i4", ())]
-    d, b, a = least.rows(source, 0, rows.itemsize, 5000, fields)
+    d, b, a = least.rows(source, 0, rows.itemsize, 5000, fields, big_endian=order == ">")
     assert all(np.array_equal(got, rows[name]) for name, got in zip("abd", (a, b, d), strict=True))
 
 

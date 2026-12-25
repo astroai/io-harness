@@ -186,6 +186,26 @@ static void neighbours(struct work *w, char *room) {
     }
 }
 
+/* `n` items of `bytes`, which are in the right order already, from rows of `stride` bytes. */
+static void gather(char *restrict to, const char *restrict from, int64_t stride, int64_t n, int64_t bytes) {
+#define ITEMS(size)                                                                                                    \
+    case size:                                                                                                         \
+        for (int64_t i = 0; i < n; i++)                                                                                \
+            memcpy(to + i * size, from + i * stride, size);                                                            \
+        break;
+    switch (bytes) {
+        ITEMS(1)
+        ITEMS(2)
+        ITEMS(4)
+        ITEMS(8)
+        ITEMS(16)
+    default:
+        for (int64_t i = 0; i < n; i++)
+            memcpy(to + i * bytes, from + i * stride, bytes);
+    }
+#undef ITEMS
+}
+
 static void *rows(void *argument) {
     struct work *w = argument;
     char piece[PIECE + 64], *room = (char *)(((uintptr_t)piece + 63) & ~(uintptr_t)63);
@@ -209,7 +229,9 @@ static void *rows(void *argument) {
             int64_t bytes = f->items * size;
             char *to = f->to + row * bytes;
             const char *from = in + f->offset;
-            if (f->items == 1 && f->size == 4) {
+            if (f->size < 0 || size == 1) {
+                gather(to, from, w->stride, n, bytes);
+            } else if (f->items == 1 && f->size == 4) {
                 for (int64_t i = 0; i < n; i++)
                     copy(to + 4 * i, from + i * w->stride, 1, 4);
             } else if (f->items == 1 && f->size == 8) {
@@ -217,7 +239,7 @@ static void *rows(void *argument) {
                     copy(to + 8 * i, from + i * w->stride, 1, 8);
             } else {
                 for (int64_t i = 0; i < n; i++)
-                    copy(to + i * bytes, from + i * w->stride, f->size < 0 ? bytes : f->items, f->size < 0 ? 1 : size);
+                    copy(to + i * bytes, from + i * w->stride, f->items, size);
             }
         }
     }

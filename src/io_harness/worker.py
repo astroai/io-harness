@@ -75,6 +75,8 @@ class Worker:
                 del got, work
         finally:
             gc.enable()
+        if self.questions[question].cold:
+            self.reader.forget()  # a file that is mapped here would stay in the cache for the next reader
         return {"times": times, "cpu": cpu}
 
     def close(self, question):
