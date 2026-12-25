@@ -94,3 +94,14 @@ address = "https://raw.githubusercontent.com/RadioAstronomySoftwareGroup/rasg-da
 size = 1105975
 sha256 = "fc9fe080f1179817928ea5583eafba001f82ecd9d4720ed93a1639943d776ee5"
 tests = "complex numbers of 128 bits"
+
+[[file]]
+name = "HLTau"
+path = "HLTau.ms"
+address = "https://almascience.eso.org/almadata/sciver/HLTauBand7/HLTau_Band7_CalibratedData.tgz"
+size = 1863049392
+sha256 = "0537264725b0951b66b73b402fefb0482ee79b68c72338ed68486920548447b0"
+unpack = true
+inside = "HLTau_B7cont.calavg"
+large = true
+tests = "the long baselines of ALMA: an observation that does not fit into a small memory"
