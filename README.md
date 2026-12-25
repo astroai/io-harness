@@ -1,0 +1,68 @@
+# io-harness
+
+Asks libraries that read and write scientific files the same questions about the same real files, and compares
+
+- the **answers**, bit by bit, with those of an independent library, and
+- the **times**, in turns, with other versions, other libraries, and the least that the machine has to do.
+
+Each library, and each version of it, runs in a process and an environment of its own. So two versions of one library
+can compete, and one that crashes, hangs or eats all memory is a line in the report and not the end of the run.
+
+## Use
+
+It needs Linux, Python 3.11 or later with NumPy, a C compiler, and [uv](https://docs.astral.sh/uv/), which installs the
+libraries.
+
+    pip install -e .                 # or: PYTHONPATH=src python -m io_harness.cli
+    io-harness data fetch fits       # 0.8 GB of public files, once, into ~/.cache/io-harness
+
+While you work on a library, give the interpreter of the environment that your build is installed in. The first reader
+is the one that has to become quicker, the second is the one it is measured against.
+
+    NEW=new=torchfits@$HOME/envs/dev/bin/python
+
+    io-harness parity fits $NEW -j 4                                  # are all answers right?
+    io-harness speed fits $NEW torchfits-141 machine                  # is it twice as fast, or is the machine the limit?
+    io-harness speed fits $NEW torchfits-141 machine -q "*cutouts*"   # one piece of it
+    io-harness speed fits $NEW torchfits-141 -q "DESI: 3 of*" --seconds 0.3 -o out.json
+    io-harness show out.json other.json                               # the tables again, with the parts of a run joined
+
+`-q` takes the name of a question or a group, with `*` for anything, and can be repeated. `parity` ends with status 1
+when an answer is wrong. With `--truth old=torchfits@/another/python` it compares two builds with each other.
+
+Two checks for a new version of a library:
+
+    io-harness names torchfits OLD_PYTHON NEW_PYTHON --gone gone.txt      # public names and arguments that got lost
+    python -m pytest -p io_harness.known --known known.txt tests/         # old tests: fails if a new one fails
+
+## What the numbers mean
+
+- **Times as fast** is the ratio of the medians, with the range that holds 95 % of what comes out when the rounds are
+  drawn again. All readers take turns within a round, so a disturbance of the machine hits them alike.
+- **The machine alone** is a small C program that knows where the numbers are, and only gets them and puts their bytes in
+  order. It tries several ways and keeps the quickest. A reader within 25 % of it is *at the limit of the machine*.
+  It has no answer where something has to be decoded or scaled. There, *short* says nothing about what is possible.
+- **Cold** means that the file is not in the page cache, which is checked before each call. The memory of the disk or of
+  the host below a virtual machine may still have it.
+- **One thread** is what a question allows unless its name says otherwise. When a reader keeps more processors busy, the
+  report says how many.
+- A question gets new places, rows and names of files in each round, the same for all readers.
+
+## Plug in
+
+**A library.** Write a file with a class `Reader`, and implement the methods of the contract that the library can do in
+one or a few calls, in the way that its manual recommends for speed. What is left out counts as not offered. Do not
+repair wrong answers. `src/io_harness/fits/readers/fitsio.py` is a short example. It can lie anywhere:
+
+    io-harness parity fits mine=path/to/mine.py@path/to/bin/python
+
+If others can install the library, put the file into `readers/`, and add an entry to `readers.toml`.
+
+**A question.** Add a `Question` to `questions.py` of the family. `question.py` explains the fields. If no method of the
+contract fits, add one with a docstring that says exactly what the answer is, and implement it in the truth reader.
+
+**A file.** Add an entry to `data.toml`: public, from a stable https address, with size and hash, and with what a careless
+reader gets wrong there. `io-harness data fetch` tells the hash when it is missing.
+
+**Another kind of files.** A family is a folder with a contract, questions, files and readers. `tests/toy` is a complete
+one with small files. It does not have to be in this package: a path such as `./checks/myfamily` works as well.

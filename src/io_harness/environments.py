@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from io_harness import data
+from io_harness import family as families
 
 PYTHON = "3.13"
 INDEXES = ["--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"]
@@ -43,7 +44,7 @@ def find(family, text):
             reader = str(Path(reader).expanduser().resolve(strict=True))
         # Not resolve(): the interpreter of an environment is a link, and what it points to knows no packages.
         return Competitor(name, reader, str(Path(python).expanduser().absolute()))
-    known = tomllib.loads((Path(__file__).parent / family / "readers.toml").read_text())
+    known = tomllib.loads((families.folder(family) / "readers.toml").read_text())
     if text not in known:
         raise ValueError(f"no reader {text} for {family}. There are: {', '.join(known)}")
     return Competitor(text, known[text]["reader"], _install(text, known[text]["requires"]))

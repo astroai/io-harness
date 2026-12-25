@@ -1,0 +1,92 @@
+"""Readers that are wrong, crash or hang, in processes of their own."""
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from io_harness import cli, report
+from io_harness.environments import Competitor
+from io_harness.process import Died, Process
+
+RIGHT, WRONG = f"right=right@{sys.executable}", f"wrong=wrong@{sys.executable}"
+
+
+@pytest.fixture
+def wrong(toy, tmp_path):
+    with Process(toy, Competitor("wrong", "wrong", sys.executable), tmp_path, patience=2) as process:
+        yield process
+
+
+def test_parity(toy, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr("io_harness.process.Process.__init__.__defaults__", (2, 0))
+    output = tmp_path / "answers.json"
+    failed = cli.main(["parity", toy, f"again={RIGHT.partition('=')[2]}", WRONG, "--truth", RIGHT, "-o", str(output)])
+    assert failed
+    found = {(e["question"], e["reader"]): e for e in json.loads(output.read_text())["answers"]}
+    assert {e["verdict"] for (_, reader), e in found.items() if reader == "again"} == {"equal"}
+    assert "1 of 1,000 differ, the first at (7,)" in found["all", "wrong"]["detail"]
+    assert "SIGABRT" in found["all, cold", "wrong"]["detail"]
+    assert found["part", "wrong"]["verdict"] == "died"
+    assert found["write", "wrong"]["verdict"] == "not offered"
+    assert "| again | 6 | 0 | 0 | 0 | 0 | 0 |" in capsys.readouterr().out
+
+
+def test_speed(toy, tmp_path, capsys):
+    again = f"again=right@{sys.executable}"
+    output = tmp_path / "times.json"
+    assert not cli.main(["speed", toy, RIGHT, again, "--seconds", "0.1", "-q", "reads", "-o", str(output)])
+    result = json.loads(output.read_text())
+    assert [e["question"] for e in result["times"]] == ["all", "all", "all, cold", "all, cold", "part", "part"]
+    assert all(min(map(min, e["times"])) > 0 for e in result["times"])
+    assert "as fast" in capsys.readouterr().out
+    assert len(report.merge([result, json.loads(output.read_text())])) == 1
+
+
+def test_a_reader_works_again_after_its_death(wrong):
+    with pytest.raises(Died, match="no answer in 2 s"):
+        wrong.ask("answer", question="part", seed=0, path=str(wrong.folder / "x"))
+    assert "seconds" in wrong.ask("answer", question="all", seed=0, path=str(wrong.folder / "x"))
+
+
+def test_a_reader_is_stopped_while_nobody_asks(wrong):
+    wrong.start()
+    pid = wrong._process.pid
+    assert state(pid) == "T"
+
+
+def state(pid):
+    return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[0]
+
+
+def test_workers_end_with_the_harness(toy, tmp_path):
+    code = (
+        "import sys; from io_harness.process import Process; from io_harness.environments import Competitor\n"
+        f"p = Process({toy!r}, Competitor('wrong', 'wrong', sys.executable), {str(tmp_path)!r}); p.start()\n"
+        "print(p._process.pid, flush=True); input()"
+    )
+    harness = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    worker = int(harness.stdout.readline())
+    harness.kill()
+    harness.communicate()
+    for _ in range(50):
+        try:
+            os.kill(worker, 0)
+            if state(worker) == "Z":
+                return
+        except (ProcessLookupError, FileNotFoundError):
+            return
+        time.sleep(0.1)
+    os.kill(worker, signal.SIGKILL)
+    pytest.fail("the worker is still there")
+
+
+def test_an_unknown_question_or_family_is_an_error(toy):
+    for words in (["parity", toy, RIGHT, "--truth", RIGHT, "-q", "nothing"], ["parity", "nothing", "x"]):
+        with pytest.raises(SystemExit):
+            cli.main(words)

@@ -5,11 +5,12 @@ reader implements those that its library can do in one or a few calls, in the wa
 recommends for speed. It must not repair wrong answers.
 """
 
-import importlib
 import importlib.metadata
 import importlib.util
 import sys
 from pathlib import Path
+
+from io_harness import family as families
 
 
 class Reader:
@@ -52,12 +53,12 @@ def load(family, name):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     else:
-        module = importlib.import_module(f"io_harness.{family}.readers.{name}")
+        module = families.module(family, f"readers.{name}")
     return module.Reader()
 
 
 def offers(reader, family):
     """The names of the questions that a reader answers: the methods that it has of its own."""
-    contract = importlib.import_module(f"io_harness.{family}.contract").Reader
+    contract = families.module(family, "contract").Reader
     asked = [name for name in vars(contract) if not name.startswith("_")]
     return [name for name in asked if getattr(type(reader), name, None) is not vars(contract)[name]]

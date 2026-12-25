@@ -9,7 +9,6 @@ may write. MEMORY is how many bytes of address space it may use, or 0. What libr
 import contextlib
 import ctypes
 import gc
-import importlib
 import json
 import os
 import re
@@ -21,6 +20,7 @@ import traceback
 from pathlib import Path
 
 from io_harness import answers, data, reader
+from io_harness import family as families
 from io_harness.question import Draw, NotOffered, drop, is_cached
 
 
@@ -29,7 +29,7 @@ class Worker:
         self.family, self.folder = family, Path(folder)
         self.reader = reader.load(family, name)
         self.offered = reader.offers(self.reader, family)
-        self.questions = {q.name: q for q in importlib.import_module(f"io_harness.{family}.questions").questions()}
+        self.questions = {q.name: q for q in families.module(family, "questions").questions()}
         self.opened = {}
         self.threads = None
 

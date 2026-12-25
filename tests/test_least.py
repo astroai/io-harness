@@ -1,0 +1,48 @@
+import numpy as np
+import pytest
+
+from io_harness import least
+
+
+@pytest.fixture
+def image(tmp_path):
+    pixels = np.random.default_rng(0).integers(-1000, 1000, (700, 900))
+    return tmp_path / "image", pixels
+
+
+@pytest.mark.parametrize("dtype", ["u1", "i2", "f4", "f8"])
+def test_finds_the_numbers_in_every_way(image, dtype):
+    path, pixels = image
+    pixels = pixels.astype(dtype)
+    path.write_bytes(b"xyz" + pixels.astype(pixels.dtype.newbyteorder(">")).tobytes())
+    source = least.Source(path)
+    for threads in (1, 3):
+        for _ in range(3):  # also into the memory of the last answer
+            assert np.array_equal(least.numbers(source, 3, pixels.shape, dtype, threads), pixels)
+    corners = [(0, 0), (636, 836), (5, 7)]
+    boxes = least.boxes(source, 3, pixels.shape, dtype, corners, 64)
+    assert all(np.array_equal(box, pixels[y : y + 64, x : x + 64]) for (y, x), box in zip(corners, boxes, strict=True))
+
+
+def test_answers_do_not_share_memory(image):
+    path, pixels = image
+    path.write_bytes(pixels.astype(">f8").tobytes())
+    source = least.Source(path)
+    first, second = (least.numbers(source, 0, pixels.shape, "f8") for _ in range(2))
+    assert not np.shares_memory(first, second)
+
+
+def test_fields_of_rows(tmp_path):
+    rows = np.zeros(5000, [("a", ">i4"), ("b", ">f8", (3,)), ("c", "S5"), ("d", ">i2")])
+    rows["a"], rows["b"], rows["d"] = np.arange(5000), np.arange(15000).reshape(-1, 3), np.arange(5000)
+    (tmp_path / "rows").write_bytes(rows.tobytes())
+    source = least.Source(tmp_path / "rows")
+    fields = [(33, "i2", ()), (4, "f8", (3,)), (0, "i4", ())]
+    d, b, a = least.rows(source, 0, rows.itemsize, 5000, fields)
+    assert all(np.array_equal(got, rows[name]) for name, got in zip("abd", (a, b, d), strict=True))
+
+
+def test_a_short_file_is_an_error(tmp_path):
+    (tmp_path / "short").write_bytes(bytes(100))
+    with pytest.raises(OSError, match="cannot read"):
+        least.numbers(least.Source(tmp_path / "short"), 0, (1000,), "f8")

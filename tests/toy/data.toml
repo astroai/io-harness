@@ -1,0 +1,5 @@
+[[file]]
+name = "few"
+path = "few.npy"
+make = "few"
+tests = "nothing"

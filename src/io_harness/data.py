@@ -20,7 +20,6 @@ import contextlib
 import fcntl
 import hashlib
 import http.client
-import importlib
 import json
 import os
 import re
@@ -36,6 +35,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from io_harness import family as families
 
 CHUNK = 1 << 20
 TRIES = 4
@@ -58,7 +59,7 @@ class File:
 
     @property
     def local(self):
-        return folder() / self.family / self.path
+        return folder() / Path(self.family).name / self.path
 
     @property
     def is_here(self):
@@ -72,13 +73,13 @@ def folder():
     return Path(os.environ.get("IO_HARNESS_DATA") or Path.home() / ".cache/io-harness")
 
 
-def files(family, names=()):
+def files(family, names=None):
     """The files of a family with these names, or all of them."""
-    listed = tomllib.loads((Path(__file__).parent / family / "data.toml").read_text())["file"]
+    listed = tomllib.loads((families.folder(family) / "data.toml").read_text()).get("file", [])
     known = {entry["name"]: File(family, **{**entry, "of": tuple(entry.get("of", ()))}) for entry in listed}
-    if unknown := sorted(set(names) - set(known)):
+    if unknown := sorted(set(names or ()) - set(known)):
         raise KeyError(f"not among the files of {family}: {', '.join(unknown)}")
-    return [known[name] for name in names or known]
+    return [known[name] for name in (known if names is None else names)]
 
 
 def path(family, name):
@@ -101,7 +102,7 @@ def fetch(file):
     if file.is_here:
         return
     file.local.parent.mkdir(parents=True, exist_ok=True)
-    with open(folder() / f".{file.family}-{file.name}.lock".replace("/", "_"), "w") as lock:
+    with open(folder() / f".{Path(file.family).name}-{file.name}.lock".replace("/", "_"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if file.is_here:  # another process fetched it while this one waited
             return
@@ -109,7 +110,7 @@ def fetch(file):
         if file.make:
             for source in files(file.family, file.of):
                 fetch(source)
-            made = getattr(importlib.import_module(f"io_harness.{file.family}.make"), file.make)
+            made = getattr(families.module(file.family, "make"), file.make)
             made(str(part), *[str(source.local) for source in files(file.family, file.of)])
         else:
             _download(file, part)
@@ -200,7 +201,7 @@ def main(arguments=None):
     parser.add_argument("name", nargs="*", help="only these files")
     asked = parser.parse_args(arguments)
     try:
-        chosen = files(asked.family, asked.name)
+        chosen = files(asked.family, asked.name or None)
     except KeyError as error:
         parser.error(error.args[0])
 
