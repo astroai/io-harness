@@ -50,6 +50,9 @@ def _parser():
 
     parity_ = add("parity", _run, "compare answers")
     parity_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
+    parity_.add_argument(
+        "--way", choices=parity.WAYS, default="alone", help="how to ask: from many threads, or after a fork"
+    )
     speed_ = add("speed", _run, "compare times")
     speed_.add_argument("--seconds", type=float, default=1.0, help="for each reader and question")
     speed_.add_argument("--target", type=float, default=2.0, help="how many times as fast NEW should be")
@@ -132,7 +135,7 @@ def _run(asked):
         truth = _truth(asked)
         result["truth"] = truth.name
         result["answers"], result["versions"] = parity.compare(
-            asked.family, truth, competitors, chosen, asked.jobs, _progress
+            asked.family, truth, competitors, chosen, asked.jobs, _progress, asked.way
         )
         failed = any(entry["verdict"] not in ("equal", "not offered") for entry in result["answers"])
     else:

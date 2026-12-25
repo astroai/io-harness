@@ -15,13 +15,17 @@ import re
 import resource
 import signal
 import sys
+import threading
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from io_harness import answers, data, reader
 from io_harness import family as families
 from io_harness.question import Draw, NotOffered, cached, drop
+
+CROWD = 6  # threads that ask at the same moment
 
 
 class Worker:
@@ -54,6 +58,55 @@ class Worker:
             return {"seconds": seconds, "peak": peak, "written": str(got)}
         answers.save(path, self.reader.finish(question.ask, got))
         return {"seconds": seconds, "peak": peak}
+
+    def answer_threads(self, question, seed, path):
+        """The same, but several threads ask for it at the same moment, and all have to get the same."""
+        question, work = self._prepare_reading(question, seed)
+        start = threading.Barrier(CROWD)
+
+        def ask():
+            start.wait()
+            return work()
+
+        with ThreadPoolExecutor(CROWD) as pool:
+            asked = [pool.submit(ask) for _ in range(CROWD)]
+            found = [self.reader.finish(question.ask, one.result()) for one in asked]
+        first, *others = map(answers.plain, found)
+        for other in others:
+            if wrong := answers.difference(first, other):
+                raise RuntimeError(f"threads that ask at the same time get different answers: {wrong}")
+        answers.save(path, found[0])
+        return {}
+
+    def answer_fork(self, question, seed, path):
+        """The same from a process that was forked after the library had been used, as the data loader of PyTorch does.
+        Its threads and locks do not come along.
+        """
+        question, work = self._prepare_reading(question, seed)
+        work()
+        said = Path(f"{path}.txt")
+        said.unlink(missing_ok=True)
+        if child := os.fork():
+            code = os.waitstatus_to_exitcode(os.waitpid(child, 0)[1])
+            if code < 0:
+                raise RuntimeError(f"the forked process crashed with {signal.Signals(-code).name}")
+            if code:
+                raise RuntimeError(f"in the forked process: {said.read_text()}")
+            return {}
+        code = 1
+        try:
+            answers.save(path, self.reader.finish(question.ask, work()))
+            code = 0
+        except BaseException as error:
+            said.write_text(f"{type(error).__name__}: {error}")
+        finally:
+            os._exit(code)
+
+    def _prepare_reading(self, name, seed):
+        question, work = self._prepare(name, seed)
+        if question.look or question.ask in self.reader.silent:
+            raise NotOffered(question.ask)
+        return question, work
 
     def look(self, question, written, path):
         """Read what another reader has written, and keep that as its answer."""

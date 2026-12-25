@@ -33,6 +33,8 @@ when an answer is wrong. With `--truth old=torchfits@/another/python` it compare
 `IO_HARNESS_THREADS=16` changes the questions about 4 threads, and `IO_HARNESS_DATA` says where the files lie, for example
 on the storage that you want to know about.
 
+    io-harness parity fits $NEW --way threads    # are they still right when 6 threads ask at once?
+    io-harness parity fits $NEW --way fork       # and in a forked process, as in the data loader of PyTorch?
     io-harness damage hdf5 mine=torchhdf5@$PYTHON h5py --tries 500 --keep found   # nobody's file is always whole
 
 `damage` gives a reader changed copies of the files, with a limit on its time and memory. It should refuse them or answer

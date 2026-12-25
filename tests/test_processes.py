@@ -118,3 +118,35 @@ def test_damage(toy, tmp_path):
     # The two see the same files, and the hasty one falls over those that the other refuses.
     assert verdicts["hasty"] == [{"refused": "crashed"}.get(verdict, verdict) for verdict in verdicts["again"]]
     assert len(list(keep.iterdir())) == verdicts["hasty"].count("crashed")
+
+
+LONELY = """
+import os, threading, time
+from toy.readers import right
+
+class Reader(right.Reader):
+    numbers_of, busy = None, 0
+
+    def numbers(self, path):
+        self.pid = getattr(self, "pid", os.getpid())
+        if self.pid != os.getpid():
+            raise RuntimeError("my threads are gone")
+        self.busy += 1
+        time.sleep(0.05)
+        numbers = super().numbers(path) + (self.busy - 1)
+        self.busy -= 1
+        return numbers
+"""
+
+
+@pytest.mark.parametrize(("way", "why"), [("threads", "get different answers"), ("fork", "my threads are gone")])
+def test_other_ways_to_ask(toy, tmp_path, way, why):
+    (tmp_path / "lonely.py").write_text(LONELY)
+    lonely, output = f"lonely={tmp_path / 'lonely.py'}@{sys.executable}", tmp_path / "answers.json"
+    again = f"again={RIGHT.partition('=')[2]}"
+    asked = ["parity", toy, again, lonely, "--truth", RIGHT, "-q", "all", "-q", "write", "-o", str(output)]
+    assert not cli.main(asked)
+    assert cli.main([*asked, "--way", way])
+    found = {(e["question"], e["reader"]): e for e in json.loads(output.read_text())["answers"]}
+    assert found["all", "again"]["verdict"] == "equal" and found["write", "again"]["verdict"] == "not offered"
+    assert found["all", "lonely"]["verdict"] == "refused" and why in found["all", "lonely"]["detail"]

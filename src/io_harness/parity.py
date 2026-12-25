@@ -8,8 +8,11 @@ from pathlib import Path
 from io_harness import answers
 from io_harness.process import Died, Process
 
+WAYS = ("alone", "threads", "fork")  # how the readers are asked. The worker says what they mean
+PATIENCE = 60  # seconds for an answer in one of the other ways, in which a library may wait for itself
 
-def compare(family, truth, competitors, questions, jobs=1, report=print):
+
+def compare(family, truth, competitors, questions, jobs=1, report=print, way="alone"):
     """[{question, reader, draw, verdict, detail, seconds, peak}, ...], and the versions of the libraries
 
     `jobs` sets of processes share the questions, and each needs memory for the largest answers.
@@ -19,13 +22,14 @@ def compare(family, truth, competitors, questions, jobs=1, report=print):
     """
     order = {question.name: i for i, question in enumerate(questions)}
     with ThreadPoolExecutor(jobs) as pool:
-        parts = [pool.submit(_compare, family, truth, competitors, questions[i::jobs], report) for i in range(jobs)]
+        given = family, truth, competitors
+        parts = [pool.submit(_compare, *given, questions[i::jobs], report, way) for i in range(jobs)]
         found = [part.result() for part in parts]
     entries = [entry for some, _ in found for entry in some]
     return sorted(entries, key=lambda entry: order[entry["question"]]), found[0][1]
 
 
-def _compare(family, truth, competitors, questions, report):
+def _compare(family, truth, competitors, questions, report, way):
     found = []
     with contextlib.ExitStack() as stack:
         folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="io-harness-")))
@@ -38,7 +42,7 @@ def _compare(family, truth, competitors, questions, report):
                 expected, why = _answer(judge, judge, question, draw, folder / "truth.npz")
                 for process in others:
                     entry = {"question": question.name, "reader": process.competitor.name, "draw": draw}
-                    got, reply = _answer(process, judge, question, draw, folder / "answer.npz")
+                    got, reply = _answer(process, judge, question, draw, folder / "answer.npz", way)
                     if got is None:
                         entry |= reply
                     elif expected is None:
@@ -54,11 +58,12 @@ def _compare(family, truth, competitors, questions, report):
     return found, versions
 
 
-def _answer(process, judge, question, draw, path):
+def _answer(process, judge, question, draw, path, way="alone"):
     """(the plain answer, the reply), or (None, the verdict) when there is no answer."""
     path.unlink(missing_ok=True)
     try:
-        reply = process.ask("answer", question=question.name, seed=draw, path=str(path))
+        do, patience = ("answer", None) if way == "alone" else (f"answer_{way}", PATIENCE)
+        reply = process.ask(do, patience, question=question.name, seed=draw, path=str(path))
     except Died as death:
         return None, {"verdict": "died", "detail": str(death)}
     if "not_offered" in reply:
