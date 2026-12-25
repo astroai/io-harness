@@ -153,3 +153,12 @@ name = "Corners-new"
 path = "corners-new.h5"
 make = "corners_new"
 tests = "all that a reader easily gets wrong, stored as today's does: byte orders, filters, indexes, links, types, text"
+
+[[file]]
+name = "Galaxy10-DECaLS"
+path = "galaxy10-decals.h5"
+address = "https://zenodo.org/records/10845026/files/Galaxy10_DECals.h5"
+size = 2735267419
+sha256 = "19aefc477c41bb7f77ff07599a6b82a038dc042f889a111b0d4d98bb755c1571"
+large = true
+tests = "17,736 images of 256 x 256 x 3 bytes"
