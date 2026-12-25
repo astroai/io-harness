@@ -90,3 +90,31 @@ def test_an_unknown_question_or_family_is_an_error(toy):
     for words in (["parity", toy, RIGHT, "--truth", RIGHT, "-q", "nothing"], ["parity", "nothing", "x"]):
         with pytest.raises(SystemExit):
             cli.main(words)
+
+
+HASTY = """
+import os
+from toy.readers import right
+
+class Reader(right.Reader):
+    def numbers(self, path):
+        try:
+            return super().numbers(path)
+        except Exception:
+            os.abort()
+"""
+
+
+def test_damage(toy, tmp_path):
+    (tmp_path / "hasty.py").write_text(HASTY)
+    hasty = f"hasty={tmp_path / 'hasty.py'}@{sys.executable}"
+    output, keep = tmp_path / "damage.json", tmp_path / "kept"
+    asked = ["damage", toy, f"again={RIGHT.partition('=')[2]}", hasty, "--truth", RIGHT, "-q", "all"]
+    failed = cli.main([*asked, "--tries", "25", "--keep", str(keep), "-o", str(output)])
+    assert failed
+    found = json.loads(output.read_text())["entries"]
+    verdicts = {name: [e["verdict"] for e in found if e["reader"] == name] for name in ("again", "hasty")}
+    assert set(verdicts["again"]) == {"refused", "same"}
+    # The two see the same files, and the hasty one falls over those that the other refuses.
+    assert verdicts["hasty"] == [{"refused": "crashed"}.get(verdict, verdict) for verdict in verdicts["again"]]
+    assert len(list(keep.iterdir())) == verdicts["hasty"].count("crashed")

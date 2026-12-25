@@ -67,7 +67,7 @@ class Worker:
         gc.disable()
         try:
             for seed in seeds:
-                _, work = self._prepare(question, seed)
+                _, work = self._prepare(question, seed, timed=True)
                 began, start = time.process_time(), time.perf_counter()
                 got = work()
                 times.append(time.perf_counter() - start)
@@ -84,7 +84,7 @@ class Worker:
         gc.collect()
         return {}
 
-    def _prepare(self, name, seed, instead=()):
+    def _prepare(self, name, seed, instead=(), timed=False):
         question = self.questions[name]
         if question.ask not in self.offered:
             raise NotOffered(question.ask)
@@ -109,7 +109,7 @@ class Worker:
             self.reader.forget()
             gc.collect()
             drop(draw.paths)
-            for path in draw.paths:
+            for path in draw.paths if timed else ():  # for an answer it does not matter if others use the file as well
                 if (share := cached(path)) is None:
                     raise RuntimeError(f"this system does not tell whether {path} is in the page cache")
                 if share:

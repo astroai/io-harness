@@ -1,6 +1,6 @@
 """What people ask of HDF5 files in several fields of science. The names of the files are those of data.toml."""
 
-from io_harness.question import Question
+from io_harness.question import THREADS, Question
 
 # Datasets with one kind of storage each, and boxes in them of the size that one uses at once.
 WHOLE = {
@@ -59,7 +59,7 @@ def arrays():
             ask="array", given=lambda draw, n=name, d=dataset: {"path": draw.file(n), "name": d}, files=(name,)
         )
         yield Question(f"{name}: whole dataset", "arrays", **given)
-        yield Question(f"{name}: whole dataset, 4 threads", "arrays", threads=4, **given)
+        yield Question(f"{name}: whole dataset, {THREADS} threads", "arrays", threads=THREADS, **given)
         yield Question(f"{name}: whole dataset, cold", "arrays", cold=True, **given)
     for name, dataset, what in (
         ("PBMC-1k", "matrix/features/name", "33,538 names of genes"),

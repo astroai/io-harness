@@ -16,6 +16,7 @@ from pathlib import Path
 
 RULES = ("exact", "values", "close")
 PAGE = mmap.PAGESIZE
+THREADS = int(os.environ.get("IO_HARNESS_THREADS", 4))  # for the questions about several threads
 
 
 class NotOffered(Exception):

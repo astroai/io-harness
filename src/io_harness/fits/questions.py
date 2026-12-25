@@ -2,7 +2,7 @@
 differ in what makes that work hard.
 """
 
-from io_harness.question import Question, corners
+from io_harness.question import THREADS, Question, corners
 
 SIDE = 64
 # name of the file: HDU, shape
@@ -49,7 +49,7 @@ def images():
     for name, (hdu, _) in (SURVEYS | PLAIN).items():
         given = dict(ask="image", files=(name,), given=lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h})
         yield Question(f"{name}: whole image", "images", **given)
-        yield Question(f"{name}: whole image, 4 threads", "images", threads=4, **given)
+        yield Question(f"{name}: whole image, {THREADS} threads", "images", threads=THREADS, **given)
         yield Question(f"{name}: whole image, cold", "images", cold=True, **given)
     for name, hdus in OTHERS.items():
         for hdu in hdus:
@@ -158,7 +158,7 @@ def tables():
                 cold=cold,
                 **said,
             )
-    yield Question("DESI: 3 columns, 4 threads", ask="columns", given=desi, threads=4, **said)
+    yield Question(f"DESI: 3 columns, {THREADS} threads", ask="columns", given=desi, threads=THREADS, **said)
     yield Question(
         "DESI: 1000 random rows",
         ask="rows",

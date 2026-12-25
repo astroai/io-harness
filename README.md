@@ -29,6 +29,13 @@ is the one that has to become quicker, the second is the one it is measured agai
 
 `-q` takes the name of a question or a group, with `*` for anything, and can be repeated. `parity` ends with status 1
 when an answer is wrong. With `--truth old=torchfits@/another/python` it compares two builds with each other.
+`IO_HARNESS_THREADS=16` changes the questions about 4 threads, and `IO_HARNESS_DATA` says where the files lie, for example
+on the storage that you want to know about.
+
+    io-harness damage hdf5 mine=torchhdf5@$PYTHON h5py --tries 500 --keep found   # nobody's file is always whole
+
+`damage` gives a reader changed copies of the files, with a limit on its time and memory. It should refuse them or answer
+as the truth does. A crash, a hang, or a request for all memory is a failure, and `--keep` saves the file that caused it.
 
 Two checks for a new version of a library:
 

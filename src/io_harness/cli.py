@@ -50,7 +50,6 @@ def _parser():
 
     parity_ = add("parity", _run, "compare answers")
     parity_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
-    parity_.add_argument("--truth", metavar="READER", help="whose answers count, instead of the one the family names")
     speed_ = add("speed", _run, "compare times")
     speed_.add_argument("--seconds", type=float, default=1.0, help="for each reader and question")
     speed_.add_argument("--target", type=float, default=2.0, help="how many times as fast NEW should be")
@@ -59,6 +58,8 @@ def _parser():
     damage_.add_argument("--tries", type=int, default=200, help="so many damaged files")
     damage_.add_argument("--largest", type=float, default=20, metavar="MB", help="take only files up to this size")
     damage_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
+    for command in parity_, damage_:
+        command.add_argument("--truth", metavar="READER", help="whose answers count, instead of whom the family names")
     for command in parity_, speed_, damage_:
         command.add_argument("family")
         command.add_argument("reader", nargs="+", help="NAME, or NAME=READER@PYTHON")
@@ -79,9 +80,13 @@ def _show(asked):
     return False
 
 
+def _truth(asked):
+    return environments.find(asked.family, asked.truth or families.module(asked.family).TRUTH)
+
+
 def _damage(asked):
     competitors = [environments.find(asked.family, reader) for reader in asked.reader]
-    truth = environments.find(asked.family, families.module(asked.family).TRUTH)
+    truth = _truth(asked)
     chosen = damage.suited(asked.family, choose(asked.family, asked.questions), asked.largest * 1e6)
     if not chosen:
         raise ValueError("no question is about a file that is small enough")
@@ -124,7 +129,7 @@ def _run(asked):
 
     failed = False
     if asked.command == "parity":
-        truth = environments.find(asked.family, asked.truth or families.module(asked.family).TRUTH)
+        truth = _truth(asked)
         result["truth"] = truth.name
         result["answers"], result["versions"] = parity.compare(
             asked.family, truth, competitors, chosen, asked.jobs, _progress

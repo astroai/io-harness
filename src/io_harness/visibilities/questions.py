@@ -1,6 +1,6 @@
 """What people ask of visibilities. The names of the files are those of data.toml."""
 
-from io_harness.question import Question
+from io_harness.question import THREADS, Question
 
 ALL = ["vis", "flags", "weights", "uvw"]
 # A part of each observation that is large enough to time: its number, and its rows and channels.
@@ -22,7 +22,7 @@ def whole():
             files=(name,),
         )
         yield Question(f"{name}: a whole part", "whole", **given)
-        yield Question(f"{name}: a whole part, 4 threads", "whole", threads=4, **given)
+        yield Question(f"{name}: a whole part, {THREADS} threads", "whole", threads=THREADS, **given)
         yield Question(f"{name}: a whole part, cold", "whole", cold=True, **given)
     for name, (part, _, _) in SMALL.items():
         yield Question(
