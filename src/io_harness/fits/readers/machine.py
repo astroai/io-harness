@@ -23,7 +23,7 @@ LETTERS = {"B": "u1", "I": "i2", "J": "i4", "K": "i8", "E": "f4", "D": "f8"}
 
 
 class Reader(contract.Reader):
-    silent = ("header", "headers", "values")
+    silent = ("values",)
 
     def __init__(self):
         self._sources, self._threads = {}, 1
@@ -50,7 +50,7 @@ class Reader(contract.Reader):
         return least.numbers(source, *_pixels(path, source.size, hdu), self._threads)
 
     def images(self, paths, hdu):
-        return [self.image(path, hdu) for path in paths]
+        return [least.once(path, *_pixels(path, os.stat(path).st_size, hdu)) for path in paths]
 
     def cutouts(self, path, hdu, corners, size):
         return self.cutouts_of(self.open_image(path, hdu), corners, size)
@@ -65,15 +65,12 @@ class Reader(contract.Reader):
     def cutout_of(self, image, corners, size):
         return list(self.cutouts_of(image, corners, size))
 
-    def header(self, path, hdu):
-        values, start = _layout(path, os.stat(path).st_size, hdu)
-        return least.content(path, values["at"], start - values["at"])
-
-    def headers(self, paths, hdu):
-        return [self.header(path, hdu) for path in paths]
-
     def values(self, paths, hdu, keywords):
-        return self.headers(paths, hdu)
+        def header(path):
+            values, start = _layout(path, os.stat(path).st_size, hdu)
+            return least.once(path, values["at"], (start - values["at"],), "u1")
+
+        return [header(path) for path in paths]
 
     def columns(self, path, hdu, names):
         source = self._source(path)

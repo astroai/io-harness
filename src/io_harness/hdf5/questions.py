@@ -1,6 +1,6 @@
 """What people ask of HDF5 files in several fields of science. The names of the files are those of data.toml."""
 
-from io_harness.question import THREADS, Question
+from io_harness.question import Question, in_three_ways
 
 # Datasets with one kind of storage each, and boxes in them of the size that one uses at once.
 WHOLE = {
@@ -17,7 +17,7 @@ TOPTAG = ("index", "values_block_1")  # and values_block_0, which is 99 % of the
 
 
 def questions():
-    return [*files(), *arrays(), *parts(), *tables(), *writes()]
+    return [*files(), *arrays(), *parts(), *tables(), *writes(), *large()]
 
 
 def files():
@@ -78,9 +78,7 @@ def arrays():
         given = dict(
             ask="array", given=lambda draw, n=name, d=dataset: {"path": draw.file(n), "name": d}, files=(name,)
         )
-        yield Question(f"{name}: whole dataset", "arrays", **given)
-        yield Question(f"{name}: whole dataset, {THREADS} threads", "arrays", threads=THREADS, **given)
-        yield Question(f"{name}: whole dataset, cold", "arrays", cold=True, **given)
+        yield from in_three_ways(f"{name}: whole dataset", "arrays", **given)
     for name, dataset, what in (
         ("PBMC-1k", "matrix/features/name", "33,538 names of genes"),
         ("PatchClamp", "general/labnotebook/ITC18USB_Dev_0/textualValues", "55,296 texts of any length"),
@@ -190,3 +188,18 @@ def writes():
             files=(f"{name}-array",),
             look=lambda truth, path: truth.array(path, "data"),
         )
+
+
+def large():
+    """A file of several GB, which is not there unless somebody fetched it."""
+    name, files = "Galaxy10-DECaLS", ("Galaxy10-DECaLS",)
+    whole = {"files": files, "given": lambda draw: {"path": draw.file(name), "name": "images"}}
+    yield from in_three_ways(f"{name}: whole dataset of 3.5 GB", "large", "array", **whole)
+    yield Question(
+        f"{name}: 64 random images",
+        "large",
+        "rows",
+        lambda draw: {"rows": [draw.random.randrange(17_736) for _ in range(64)]},
+        opened=("open", whole["given"]),
+        files=files,
+    )

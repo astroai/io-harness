@@ -1,6 +1,6 @@
 """What people ask of visibilities. The names of the files are those of data.toml."""
 
-from io_harness.question import THREADS, Question
+from io_harness.question import Question, in_three_ways
 
 ALL = ["vis", "flags", "weights", "uvw"]
 # A part of each observation that is large enough to time: its number, and its rows and channels.
@@ -11,7 +11,7 @@ IN_ONE_FILE = ("VLA-uvfits", "MWA-uvfits", "HERA-uvh5", "MWA-uvh5")
 
 
 def questions():
-    return [*whole(), *some(), *files()]
+    return [*whole(), *some(), *files(), *large()]
 
 
 def whole():
@@ -21,9 +21,7 @@ def whole():
             given=lambda draw, n=name, p=part: {"path": draw.file(n), "part": p, "quantities": ALL},
             files=(name,),
         )
-        yield Question(f"{name}: a whole part", "whole", **given)
-        yield Question(f"{name}: a whole part, {THREADS} threads", "whole", threads=THREADS, **given)
-        yield Question(f"{name}: a whole part, cold", "whole", cold=True, **given)
+        yield from in_three_ways(f"{name}: a whole part", "whole", **given)
     for name, (part, _, _) in SMALL.items():
         yield Question(
             f"{name}: part {part}",
@@ -85,6 +83,20 @@ def files():
             files=(name,),
             timed=name in ("VLA-uvfits", "MWA-uvfits", "HERA-uvh5"),
         )
+
+
+def large():
+    """An observation of several GB, which is not there unless somebody fetched it."""
+    name, files = "HLTau", ("HLTau",)
+
+    def part(draw, **more):
+        return {"path": draw.file(name), "part": 0, **more}
+
+    whole = {"files": files, "given": lambda draw: part(draw, quantities=ALL)}
+    yield Question(f"{name}: what is in it", "large", "about", _file(name), files=files)
+    yield from in_three_ways(f"{name}: a whole part", "large", "read", **whole)
+    few = {"files": files, "given": lambda draw: part(draw, start=8, stop=16)}
+    yield from in_three_ways(f"{name}: 8 channels of all rows", "large", "channels", **few)
 
 
 def _file(name):

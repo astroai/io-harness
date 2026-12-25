@@ -2,7 +2,7 @@
 differ in what makes that work hard.
 """
 
-from io_harness.question import THREADS, Question, corners
+from io_harness.question import THREADS, Question, corners, in_three_ways
 
 SIDE = 64
 # name of the file: HDU, shape
@@ -42,15 +42,13 @@ ROWS = 397_500
 
 
 def questions():
-    return [*images(), *cutouts(), *headers(), *tables(), *writes(), *changes()]
+    return [*images(), *cutouts(), *headers(), *tables(), *writes(), *changes(), *large()]
 
 
 def images():
     for name, (hdu, _) in (SURVEYS | PLAIN).items():
         given = dict(ask="image", files=(name,), given=lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h})
-        yield Question(f"{name}: whole image", "images", **given)
-        yield Question(f"{name}: whole image, {THREADS} threads", "images", threads=THREADS, **given)
-        yield Question(f"{name}: whole image, cold", "images", cold=True, **given)
+        yield from in_three_ways(f"{name}: whole image", "images", **given)
     for name, hdus in OTHERS.items():
         for hdu in hdus:
             yield Question(
@@ -260,6 +258,38 @@ def writes():
         files=("DESI-columns",),
         look=lambda reader, path: reader.table(path, 1),
     )
+
+
+def large():
+    """Files of several GB, which are not there unless somebody fetched them."""
+    given = {"files": ("CANDELS",), "given": lambda draw: {"path": draw.file("CANDELS"), "hdu": 0}}
+    yield from in_three_ways("CANDELS: whole image of 5.2 GB", "large", "image", **given)
+    for cold in False, True:
+        yield Question(
+            f"CANDELS: open, 200 cutouts{', cold' if cold else ''}",
+            "large",
+            "cutouts",
+            lambda draw: {
+                "path": draw.file("CANDELS"),
+                "hdu": 0,
+                "corners": corners(draw, (40_500, 32_400), SIDE, 200),
+                "size": SIDE,
+            },
+            files=("CANDELS",),
+            cold=cold,
+        )
+    names = ["RA", "DEC", "FLUX_R", "FLUX_IVAR_R", "EBV"]
+    given = {"files": ("LS10-sweep",)}
+
+    def columns(draw):
+        return {"path": draw.file("LS10-sweep"), "hdu": 1, "names": names}
+
+    def bright(draw):
+        return columns(draw) | {"column": "FLUX_R", "least": 100.5}
+
+    what = "LS10-sweep, 3.7 million rows of 130 columns"
+    yield from in_three_ways(f"{what}: 5 columns", "large", "columns", given=columns, **given)
+    yield Question(f"{what}: 5 columns of the bright ones", "large", "where", bright, **given)
 
 
 def changes():

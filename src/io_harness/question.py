@@ -65,6 +65,13 @@ class Question:
             raise ValueError(f"{self.name}: no rule {self.rule!r}")
 
 
+def in_three_ways(name, group, ask, **more):
+    """A question for one thread, for several, and for one with a cold disk."""
+    yield Question(name, group, ask, **more)
+    yield Question(f"{name}, {THREADS} threads", group, ask, threads=THREADS, **more)
+    yield Question(f"{name}, cold", group, ask, cold=True, **more)
+
+
 @dataclass
 class Draw:
     """Where the arguments of one call come from: files, a place to write, and random numbers that all readers share."""

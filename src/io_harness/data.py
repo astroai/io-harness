@@ -10,7 +10,9 @@ link     the address answers with JSON, and this field of it holds the link to t
 size     bytes that are kept. When the archive's file is longer, only its first `size` bytes are fetched
 whole    the length of the archive's file, when only a part is kept
 sha256   of what is kept
-unpack   the download is a tar or zip archive, and `path` a folder with its content
+unpack   the download is a tar or zip archive, and `path` a folder with its content, or with that of the folder
+         `inside` it
+large    it has some GB, so it is fetched only with --large or by its name, and questions about it wait until then
 make     instead of an address: the function of the family's `make.py` that writes the file, from the files in `of`
 tests    what a careless reader gets wrong here
 """
@@ -54,6 +56,8 @@ class File:
     link: str | None = None
     whole: int | None = None
     unpack: bool = False
+    inside: str = "."
+    large: bool = False
     make: str | None = None
     of: tuple = ()
 
@@ -122,8 +126,7 @@ def fetch(file):
                 part.unlink()
                 raise OSError(f"{file.address} does not send the file that data.toml describes, but {found}")
             if file.unpack:
-                content = _unpack(part)
-                content.replace(file.local)
+                (_unpack(part) / file.inside).replace(file.local)
                 shutil.rmtree(part.with_name(part.name + ".d"), ignore_errors=True)
                 return
         part.replace(file.local)
@@ -204,9 +207,12 @@ def main(arguments=None):
     parser.add_argument("action", choices=("list", "fetch", "check"))
     parser.add_argument("family")
     parser.add_argument("name", nargs="*", help="only these files")
+    parser.add_argument("--large", action="store_true", help="also those with several GB")
     asked = parser.parse_args(arguments)
     try:
         chosen = files(asked.family, asked.name or None)
+        if asked.action != "list" and not asked.name:
+            chosen = [file for file in chosen if asked.large or not file.large]
     except KeyError as error:
         parser.error(error.args[0])
 

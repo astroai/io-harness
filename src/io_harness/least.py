@@ -192,11 +192,11 @@ def pieces(source, start, ranges, dtype, big_endian=True):
     return _quickest(source, ("pieces", len(ranges)), (0, MAP), work)
 
 
-def content(path, start, n):
-    """Some bytes of a file, as they are."""
-    answer = np.empty(n, "u1")
-    _checked(_library().least_bytes(os.fsencode(path), start, n, answer.ctypes.data), path)
-    return answer
+def once(path, start, shape, dtype, big_endian=True):
+    """The same as `numbers` for a small file that is opened for it, and closed again."""
+    answer = np.empty(shape, dtype)
+    _checked(_library().least_bytes(os.fsencode(path), start, answer.nbytes, answer.ctypes.data), path)
+    return answer.byteswap(inplace=True) if big_endian and answer.itemsize > 1 else answer
 
 
 def write(path, header, array, padding):

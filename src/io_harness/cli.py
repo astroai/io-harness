@@ -152,7 +152,8 @@ def choose(family, patterns):
     for pattern in patterns:
         if not any(fnmatch.fnmatchcase(name, pattern) for name in names):
             raise ValueError(f"no question or group is like {pattern!r}")
-    here = {file.name for file in data.files(family) if file.is_here}
+    files = data.files(family)
+    here = {file.name for file in files if file.is_here}
     chosen, missing = [], set()
     for question in everything:
         if patterns and not any(fnmatch.fnmatchcase(n, p) for p in patterns for n in (question.name, question.group)):
@@ -161,7 +162,7 @@ def choose(family, patterns):
             chosen.append(question)
         else:
             missing |= set(question.files) - here
-    if missing:
+    if missing := missing - {file.name for file in files if file.large and not patterns}:
         print(f"left out what needs {', '.join(sorted(missing))}: io-harness data fetch {family}", file=sys.stderr)
     return chosen
 

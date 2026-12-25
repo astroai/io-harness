@@ -9,6 +9,7 @@ from io_harness.speed import show
 
 LIMIT = "machine"  # the reader that does only what no reader can avoid
 NEAR = 1.25  # a reader that needs at most so many times the time of the machine cannot get much faster
+BEATEN = 0.75  # below that, the machine reader itself is not as quick as it could be, and says nothing about a limit
 BUSY = 1.2  # processors for each thread that a question allows. More than that is worth a remark
 
 
@@ -96,7 +97,7 @@ def times(result):
                     row.append(f"{gain:.2f} ({low:.2f} to {high:.2f})")
                 else:
                     row.append("")
-            row += [said(entries[name], about) if "times" in entries[name] else "" for name in limit]
+            row += [said(entries[name], about) if "times" in entries.get(name, {}) else "" for name in limit]
             if others:
                 verdict = judge(entries, new, others[0], result["target"])
                 verdicts[verdict.partition(",")[0]] += 1
@@ -143,8 +144,8 @@ def judge(entries, new, old, target):
         return "alone"
     if compare(entries[old], entries[new])[0] >= target:
         return "at the target"
-    if "times" not in entries.get(LIMIT, {}):
+    if "times" not in entries.get(LIMIT, {}) or (above := compare(entries[new], entries[LIMIT])[0]) < BEATEN:
         return "short"
-    if compare(entries[new], entries[LIMIT])[0] <= NEAR:
+    if above <= NEAR:
         return "at the limit of the machine"
     return f"short, the machine allows {compare(entries[old], entries[LIMIT])[0]:.1f} times"
