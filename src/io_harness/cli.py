@@ -55,6 +55,7 @@ def _parser():
     )
     speed_ = add("speed", _run, "compare times")
     speed_.add_argument("--seconds", type=float, default=1.0, help="for each reader and question")
+    speed_.add_argument("--passes", type=int, default=2, help="ask all questions so many times")
     speed_.add_argument("--target", type=float, default=2.0, help="how many times as fast NEW should be")
     damage_ = add("damage", _damage, "give them damaged files")
     damage_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
@@ -152,7 +153,8 @@ def _run(asked):
     else:
         result["target"] = asked.target
         timed = [question for question in chosen if question.timed]
-        result["times"], result["versions"] = speed.race(asked.family, competitors, timed, asked.seconds, _progress)
+        how = asked.seconds, _progress, asked.passes
+        result["times"], result["versions"] = speed.race(asked.family, competitors, timed, *how)
     if asked.output:
         _save(result, asked.output)
     print(report.render(result))

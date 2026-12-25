@@ -28,7 +28,7 @@ is the one that has to become quicker, the second is the one it is measured agai
     io-harness speed fits $NEW torchfits-141 -q "DESI: 3 of*" --seconds 0.3 -o out.json
     io-harness show out.json other.json                               # the tables again, with the parts of a run joined
     io-harness show --short *.json                                    # one line for each pair, and where NEW is slower
-    io-harness show --since before.json now.json                      # what my last change made faster or slower
+    io-harness show --since before.json now.json                      # what may have become faster or slower
 
 `-q` takes the name of a question or a group, with `*` for anything, and can be repeated. `parity` ends with status 1
 when an answer is wrong. With `--truth old=torchfits@/another/python` it compares two builds with each other.
@@ -57,6 +57,10 @@ Two checks for a new version of a library:
 
 - **Times as fast** is the ratio of the medians, with the range that holds 95 % of what comes out when the rounds are
   drawn again. All readers take turns within a round, so a disturbance of the machine hits them alike.
+- **The machine has phases**, above all one that is shared. For minutes its memory or its other processors are slower, and
+  the same library was 1.6 times as fast in one run as in the next. So a race asks everything in two passes, or more with
+  `--passes`. To judge a change of your own, put both builds in one race, as `new=…` and `old=…`. `show --since` compares
+  two runs, and only points at what may be worth such a race.
 - **The machine alone** is a small C program that knows where the numbers are, and only gets them and puts their bytes in
   order. It tries several ways and keeps the quickest. A reader within 25 % of it is *at the limit of the machine*.
   It has no answer where something has to be decoded. There, *short* says nothing about what is possible. It does not map

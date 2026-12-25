@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from io_harness import cli, report
+from io_harness import cli, environments, report, speed
 from io_harness.environments import Competitor
 from io_harness.process import Died, Process
 
@@ -46,6 +46,26 @@ def test_speed(toy, tmp_path, capsys):
     assert all(min(map(min, e["times"])) > 0 for e in result["times"])
     assert "as fast" in capsys.readouterr().out
     assert len(report.merge([result, json.loads(output.read_text())])) == 1
+
+
+def test_passes_ask_everything_again(toy, monkeypatch):
+    questions = [question for question in cli.choose(toy, ["reads"]) if question.timed]
+    names, able = [question.name for question in questions], []
+    whole = speed._race
+
+    def only(processes, *more):
+        able.append([one.competitor.name for one in processes])
+        entries = whole(processes, *more)
+        return entries | {name: {"failed": "no"} for name in entries if name == "bad"}
+
+    monkeypatch.setattr(speed, "_race", only)
+    readers = [environments.find(toy, f"{name}=right@{sys.executable}") for name in ("good", "bad")]
+    lines = []
+    found, _ = speed.race(toy, readers, questions, 0.05, lines.append, passes=2)
+    assert [line.partition(":")[0] for line in lines] == names * 2
+    assert able == [["good", "bad"]] * len(names) + [["good"]] * len(names)
+    good = [entry for entry in found if "times" in entry]
+    assert len(good) == len(names) and all(len(e["times"]) == len(e["cpu"]) >= 6 for e in good)
 
 
 def test_a_reader_works_again_after_its_death(wrong):

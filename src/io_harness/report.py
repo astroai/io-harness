@@ -179,8 +179,9 @@ def summary(results):
 
 
 def changes(before, after):
-    """The questions in which the first reader got faster or slower from one result to another, for certain. That is
-    judged against a library that is in both, because the machine may be quicker on one day than on another.
+    """The questions in which the first reader seems to have become faster or slower from one result to another. That is
+    judged against a library that is in both, because the machine may be quicker on one day than on another. A machine
+    can also be slower for one of them alone, so only a race between both builds can tell for certain.
     """
     known, now = ([name for name in result["readers"] if name != LIMIT] for result in (before, after))
     if not (common := [name for name in now[1:] if name in known[1:]]):
@@ -199,7 +200,7 @@ def changes(before, after):
             took = [said(entry, about) for _, entry in pairs]
             gains = [f"{gain:.2f} ({low:.2f} to {high:.2f})" for gain, low, high in (old, new)]
             rows.append((new[0] / old[0], [name, *took, *gains]))
-    yield f"Changes of {now[0]}, judged against {other}. It got slower where the change is below 1.\n"
+    yield f"Changes of {now[0]}, judged against {other}. It seems slower where the change is below 1.\n"
     heads = ["question", "before", "now", "times as fast before", "now", "change"]
     yield from table(heads, [[*row, f"{change:.2f}"] for change, row in sorted(rows)])
 

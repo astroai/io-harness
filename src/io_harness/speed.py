@@ -3,10 +3,15 @@
 A round asks every reader for one batch of calls, and the next round begins with another reader. So whatever else
 happens on the machine hits all of them alike, and `stats.speedup` compares them round by round. The arguments of the
 calls are drawn before the clock starts, and they are the same for all readers and new in each round.
+
+The machine also has its phases, of minutes, in which memory or the other processors are slower, and not all readers
+suffer alike. So all questions are asked in several passes, and the range of a result covers what lies between them.
 """
 
 import contextlib
 import fcntl
+import itertools
+import math
 import tempfile
 import time
 from pathlib import Path
@@ -16,35 +21,38 @@ from io_harness.process import Died, Process
 
 LOCK = "/tmp/bolide-timing.lock"  # that all projects on this machine hold while they measure
 BATCH = 0.02  # seconds that a batch should take, so that quick calls are not lost in the noise of the clock
-FEWEST, MOST = 5, 60  # rounds
+FEWEST, MOST = 5, 60  # rounds, in all passes and in one
 SLOW = 15  # seconds. A reader that needs longer for its first call is not asked again
 CLOSE = 0.03  # the range of the times, relative to the time, at which it is known well enough
 
 
-def race(family, competitors, questions, seconds=1.0, report=print):
+def race(family, competitors, questions, seconds=1.0, report=print, passes=1):
     """[{question, reader, times: a list for each round, cpu: the same, ...}] with about `seconds` for each reader and
-    question.
+    question, spread over the passes.
     """
-    found = []
+    found = {}
     with contextlib.ExitStack() as stack:
         folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="io-harness-", dir=_disk())))
         processes = [stack.enter_context(Process(family, one, folder)) for one in competitors]
         for process in processes:
             process.start()
-        for question in questions:
+        for number, question in itertools.product(range(passes), questions):
+            earlier = found.get(question.name, {})
             with open(LOCK, "a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
-                entries = _race(processes, question, seconds)
-            found += entries
+                able = [one for one in processes if "failed" not in earlier.get(one.competitor.name, {})]
+                now = _race(able, question, seconds / passes, number * MOST, math.ceil(FEWEST / passes))
+            entries = earlier | {name: _join(earlier.get(name), entry) for name, entry in now.items()}
+            found[question.name] = entries
             shown = ", ".join(
-                f"{e['reader']} {show(stats.by_round(e['times']).mean() / question.share)}"
+                f"{name} {show(stats.by_round(e['times']).mean() / question.share)}"
                 if "times" in e
-                else f"{e['reader']} {e['failed']}"
-                for e in entries
+                else f"{name} {e['failed']}"
+                for name, e in entries.items()
             )
             report(f"{question.name}: {shown}")
         versions = {one.competitor.name: one.about["versions"] for one in processes}
-    return found, versions
+    return [entry for entries in found.values() for entry in entries.values()], versions
 
 
 def _disk():
@@ -56,7 +64,15 @@ def _disk():
     return folder
 
 
-def _race(processes, question, seconds):
+def _join(before, now):
+    """What a reader did in one pass after what it did in those before."""
+    if before is None or "failed" in now:
+        return now
+    return now | {key: before[key] + now[key] for key in ("times", "cpu")}
+
+
+def _race(processes, question, seconds, begin, fewest):
+    """One pass over a question: {name of a reader: entry}. Its rounds count from `begin`, so that all are new."""
     runners, entries, calls = [], [], {}
     for process in processes:
         entry = {"question": question.name, "reader": process.competitor.name}
@@ -75,7 +91,7 @@ def _race(processes, question, seconds):
         turn = n % len(runners)
         for process, entry in runners[turn:] + runners[:turn]:
             # Whoever is quicker gets more calls. The first ones are the same for all.
-            took = _time(process, question, [f"{n}.{i}" for i in range(calls[process])])
+            took = _time(process, question, [f"{begin + n}.{i}" for i in range(calls[process])])
             if "failed" in took:
                 entry.clear()
                 entry |= {"question": question.name, "reader": process.competitor.name, "failed": took["failed"]}
@@ -85,14 +101,14 @@ def _race(processes, question, seconds):
         runners = [(process, entry) for process, entry in runners if "times" in entry]
         n += 1
         spent = time.monotonic() - start > seconds * len(processes)
-        if n >= FEWEST and (spent or all(_is_known(entry["times"]) for _, entry in runners)):
+        if n >= fewest and (spent or all(_is_known(entry["times"]) for _, entry in runners)):
             break
-        if n >= 3 and time.monotonic() - start > 3 * seconds * len(processes):  # calls that take seconds each
+        if n >= min(3, fewest) and time.monotonic() - start > 3 * seconds * len(processes):  # each call takes seconds
             break
     for process in processes:
         with contextlib.suppress(Died):
             process.ask("close", question=question.name)
-    return entries
+    return {entry["reader"]: entry for entry in entries}
 
 
 def _time(process, question, seeds):
