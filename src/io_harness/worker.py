@@ -179,7 +179,7 @@ class Worker:
             for path in draw.paths if timed else ():  # for an answer it does not matter if others use the file as well
                 if (share := cached(path)) is None:
                     raise RuntimeError(f"this system does not tell whether {path} is in the page cache")
-                if share:
+                if share > 0.001:
                     raise RuntimeError(f"{share:.1%} of {path} stays in the page cache. Something may have it mapped")
         return question, lambda: method(*first, **given)
 

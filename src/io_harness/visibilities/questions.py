@@ -110,8 +110,8 @@ def large():
     whole = {"files": files, "given": lambda draw: part(draw, quantities=ALL)}
     yield Question(f"{name}: what is in it", "large", "about", _file(name), files=files)
     yield from in_three_ways(f"{name}: a whole part", "large", "read", **whole)
-    few = {"files": files, "given": lambda draw: part(draw, start=8, stop=16)}
-    yield from in_three_ways(f"{name}: 8 channels of all rows", "large", "channels", **few)
+    few = {"files": files, "given": lambda draw: part(draw, start=1, stop=3)}
+    yield from in_three_ways(f"{name}: 2 of 4 channels of all rows", "large", "channels", **few)
 
 
 def _file(name):
