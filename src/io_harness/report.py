@@ -141,6 +141,39 @@ def times(result):
     yield from parts
 
 
+def summary(results):
+    """One line for each pair of readers in some results about times, and all questions in which the first is slower."""
+    rows, behind = [], []
+    for result in results:
+        if result["command"] != "speed":
+            continue
+        new, *others = [name for name in result["readers"] if name != LIMIT]
+        by_question = {}
+        for entry in result["times"]:
+            by_question.setdefault(entry["question"], {})[entry["reader"]] = entry
+        for old in others:
+            both = [e for e in by_question.values() if "times" in e.get(new, {}) and "times" in e.get(old, {})]
+            found = [compare(entries[old], entries[new]) for entries in both]
+            gains = [gain for gain, _, _ in found]
+            slower = [
+                [new, old, entries[new]["question"], f"{gain:.2f} ({low:.2f} to {high:.2f})"]
+                for entries, (gain, low, high) in zip(both, found, strict=True)
+                if high < 1
+            ]
+            behind += slower
+            verdicts = Counter(judge(entries, new, old, result["target"]) for entries in both)
+            if gains:
+                counts = verdicts["at the target"], verdicts["at the limit of the machine"], len(slower)
+                machine = f"{result['machine']['processor']}, {result['machine']['cores']} cores"
+                mean = f"{stats.geometric_mean(gains):.2f}"
+                rows.append([result["family"], machine, new, old, mean, str(len(both)), *map(str, counts)])
+    heads = ["files", "machine", "reader", "against", "times as fast", "questions"]
+    yield from table([*heads, "at the target", "at the limit of the machine", "slower"], rows)
+    if behind:
+        yield "\nSlower, for certain:\n"
+        yield from table(["reader", "than", "question", "times as fast"], behind)
+
+
 def said(entry, about):
     """The time of one thing, and the processors that were busy, if they were more than the question allows."""
     if "times" not in entry:

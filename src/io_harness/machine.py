@@ -9,6 +9,9 @@ from pathlib import Path
 def describe():
     found = {"system": f"{platform.system()} {platform.release()}", "architecture": platform.machine()}
     found["cores"] = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
+    limit = Path("/sys/fs/cgroup/cpu.max")  # of a container, which sees all processors but may not use them
+    if limit.exists() and (quota := limit.read_text().split())[0] != "max":
+        found["cores"] = min(found["cores"], max(1, round(int(quota[0]) / int(quota[1]))))
     processors = Path("/proc/cpuinfo")
     if processors.exists() and (model := re.search(r"model name\s*: (.*)", processors.read_text())):
         found["processor"] = model[1]

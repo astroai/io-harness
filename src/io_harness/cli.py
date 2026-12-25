@@ -74,11 +74,15 @@ def _parser():
     command.add_argument("--gone", type=Path, metavar="FILE", help="lists names that are gone or different on purpose")
     command = add("show", _show, "print saved results")
     command.add_argument("file", nargs="+", type=Path)
+    command.add_argument("--short", action="store_true", help="only one line for each pair of readers")
     return parser
 
 
 def _show(asked):
-    for result in report.merge(json.loads(file.read_text()) for file in asked.file):
+    results = report.merge(json.loads(file.read_text()) for file in asked.file)
+    if asked.short:
+        print("\n".join(report.summary(results)))
+    for result in results if not asked.short else ():
         print(report.render(result))
     return False
 
