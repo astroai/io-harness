@@ -114,6 +114,8 @@ def _quickest(source, kind, ways, work):
     """The answer of `work(way)` in the way that is the best for requests of this kind."""
     cold = source.cold
     kind = (*kind, source.size, cold)
+    if len(ways) == 1:
+        (_best[kind],) = ways
     if kind not in _best:
         took = dict.fromkeys(ways, float("inf"))
         for way in [*ways] * TRIES:

@@ -29,7 +29,6 @@ def _build(name):
 class Reader:
     libraries: tuple = ()  # the packages whose versions belong into the report
     builds: tuple = ()  # packages of which many builds have the same version, so the report names a hash of their code
-    silent: tuple = ()  # questions that it does the work for without an answer. Only the machine alone may do that
 
     def versions(self):
         found = {"python": sys.version.split()[0]}

@@ -23,7 +23,7 @@ from pathlib import Path
 
 from io_harness import answers, data, reader
 from io_harness import family as families
-from io_harness.question import Draw, NotOffered, cached, drop
+from io_harness.question import Draw, NotOffered, Silent, cached, drop
 
 CROWD = 6  # threads that ask at the same moment
 
@@ -47,13 +47,13 @@ class Worker:
         if instead:
             self.opened.pop(question, None)
         question, work = self._prepare(question, seed, instead or {})
-        if question.ask in self.reader.silent:
-            raise NotOffered(question.ask)
         before = _reset_peak()
         start = time.perf_counter()
         got = work()
         seconds = time.perf_counter() - start
         peak = _memory("VmHWM") - before if before is not None else None
+        if isinstance(got, Silent):
+            raise NotOffered("it does the work without an answer")
         if question.look:  # the answer is the path of a file, which the truth reader will look at
             return {"seconds": seconds, "peak": peak, "written": str(got)}
         answers.save(path, self.reader.finish(question.ask, got))
@@ -117,7 +117,7 @@ class Worker:
 
     def _prepare_reading(self, name, seed):
         question, work = self._prepare(name, seed)
-        if question.look or question.ask in self.reader.silent:
+        if question.look:
             raise NotOffered(question.ask)
         return question, work
 

@@ -19,6 +19,10 @@ PAGE = mmap.PAGESIZE
 THREADS = int(os.environ.get("IO_HARNESS_THREADS", 4))  # for the questions about several threads
 
 
+class Silent:
+    """What a reader returns that did the work for a question, but has no answer to compare, as the machine alone."""
+
+
 class NotOffered(Exception):
     """A reader raises this when its library has no such function. That is no mistake, but it is no answer either."""
 

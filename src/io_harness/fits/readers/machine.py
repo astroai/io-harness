@@ -1,6 +1,7 @@
 """No library, but the least that the machine has to do, for images without compression and for tables.
 
-For headers it only reads their bytes, so there it has no answer that could be compared.
+For headers it only reads their bytes, and so it does for compressed images on a cold disk. There it has no answer that
+could be compared, but nobody can be quicker than that.
 
 It learns where the numbers lie in the first call for a file, which is not timed, and knows it by heart afterwards. So
 it saves the work of understanding the header, which a library cannot. It also keeps the last files open, and only
@@ -10,12 +11,14 @@ looks whether they are still the same. Where something has to be decoded, it has
 import functools
 import os
 import re
+from dataclasses import dataclass
 
 import numpy as np
 
 from io_harness import least
 from io_harness.arrays import without_blanks
 from io_harness.fits import contract
+from io_harness.question import Silent
 
 BLOCK = 2880
 PIXELS = {8: "u1", 16: "i2", 32: "i4", 64: "i8", -32: "f4", -64: "f8"}
@@ -26,8 +29,6 @@ ONES = 0xFFFFFFFF  # the sum of all words of an HDU with a right checksum
 
 
 class Reader(contract.Reader):
-    silent = ("values",)
-
     def __init__(self):
         self._sources, self._threads = {}, 1
 
@@ -55,6 +56,9 @@ class Reader(contract.Reader):
 
     def image(self, path, hdu):
         source = self._source(path)
+        if source.cold and (packed := _packed(path, source.size, hdu)):
+            least.numbers(source, packed.start, (packed.size,), "u1", self._threads)
+            return Silent()
         try:
             return least.numbers(source, *_pixels(path, source.size, hdu), self._threads)
         except NotImplementedError:
@@ -65,6 +69,16 @@ class Reader(contract.Reader):
         return [least.once(path, *_pixels(path, os.stat(path).st_size, hdu)) for path in paths]
 
     def cutouts(self, path, hdu, corners, size):
+        source = self._source(path)
+        if source.cold and (packed := _packed(path, source.size, hdu)):
+            # One has to read where the tiles lie before one can read them.
+            tiles = packed.tiles(corners, size)
+            with open(path, "rb", buffering=0) as file:
+                os.pread(file.fileno(), packed.start - packed.header, packed.header)
+                first, last = packed.row(tiles[0]), packed.row(tiles[-1] + 1)
+                os.pread(file.fileno(), last - first, first)
+            least.pieces(source, 0, packed.places[tiles], "u1")
+            return Silent()
         return self.cutouts_of(self.open_image(path, hdu), corners, size)
 
     def open_image(self, path, hdu):
@@ -82,7 +96,9 @@ class Reader(contract.Reader):
             values, start = _layout(path, os.stat(path).st_size, hdu)
             return least.once(path, values["at"], (start - values["at"],), "u1")
 
-        return [header(path) for path in paths]
+        for path in paths:
+            header(path)
+        return Silent()
 
     def columns(self, path, hdu, names):
         source = self._source(path)
@@ -211,6 +227,48 @@ def _scaled(path, size, hdu):
     if "ZIMAGE" in header or "TFIELDS" in header or "BLANK" in header or (scale != (1, 0) and dtype != "i2"):
         raise NotImplementedError("only plain numbers, or scaled ones of 16 bits")
     return start, [int(header[f"NAXIS{i}"]) for i in range(int(header["NAXIS"]), 0, -1)], dtype, scale
+
+
+@dataclass(frozen=True)
+class Packed:
+    """Where a compressed image lies in its file."""
+
+    header: int  # where that begins
+    start: int  # of the table that has a row for each tile
+    stride: int  # bytes in such a row
+    size: int  # bytes of the table and of all tiles
+    places: np.ndarray  # (first, last + 1) byte of each tile
+    tile: tuple  # height, width
+    across: int  # tiles in a row
+
+    def row(self, tile):
+        return self.start + tile * self.stride
+
+    def tiles(self, corners, size):
+        """The numbers of the tiles that boxes at `corners` (y, x) need, in their order."""
+        spans = [
+            [range(low // step, (low + size - 1) // step + 1) for low, step in zip(c, self.tile, strict=True)]
+            for c in corners
+        ]
+        return sorted({y * self.across + x for down, right in spans for y in down for x in right})
+
+
+@_same
+def _packed(path, size, hdu):
+    """A Packed, or None for other images."""
+    header, start = _layout(path, size, hdu)
+    if "ZIMAGE" not in header:
+        return None
+    _, stride, n, columns = _table(path, size, hdu)
+    offset, _, _, kind = columns["COMPRESSED_DATA"]
+    with open(path, "rb") as file:
+        file.seek(start)
+        rows = np.frombuffer(file.read(n * stride), "u1").reshape(n, stride)
+    pairs = rows[:, offset : offset + WIDTHS[kind]].copy().view(">i4" if kind == "P" else ">i8").astype("i8")
+    first = _heap(path, size, hdu) + pairs[:, 1]
+    width, tile = int(header["ZNAXIS1"]), (int(header.get("ZTILE2", 1)), int(header.get("ZTILE1", header["ZNAXIS1"])))
+    places = np.stack([first, first + pairs[:, 0]], axis=1)
+    return Packed(header["at"], start, stride, _bytes(header), places, tile, -(-width // tile[1]))
 
 
 @_same
