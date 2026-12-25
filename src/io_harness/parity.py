@@ -2,18 +2,30 @@
 
 import contextlib
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from io_harness import answers
 from io_harness.process import Died, Process
 
 
-def compare(family, truth, competitors, questions, report=print):
-    """[{question, reader, verdict, detail, seconds, peak}]
+def compare(family, truth, competitors, questions, jobs=1, report=print):
+    """[{question, reader, draw, verdict, detail, seconds, peak}, ...], and the versions of the libraries
+
+    `jobs` sets of processes share the questions, and each needs memory for the largest answers.
 
     The verdicts: "equal", "different", "refused" (an exception), "died" (a crash, or no answer in time), "not offered",
     and "no truth" where the truth reader itself has no answer.
     """
+    order = {question.name: i for i, question in enumerate(questions)}
+    with ThreadPoolExecutor(jobs) as pool:
+        parts = [pool.submit(_compare, family, truth, competitors, questions[i::jobs], report) for i in range(jobs)]
+        found = [part.result() for part in parts]
+    entries = [entry for some, _ in found for entry in some]
+    return sorted(entries, key=lambda entry: order[entry["question"]]), found[0][1]
+
+
+def _compare(family, truth, competitors, questions, report):
     found = []
     with contextlib.ExitStack() as stack:
         folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="io-harness-")))

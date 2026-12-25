@@ -224,9 +224,10 @@ def _values_differ(expected, got, rule):
 def _arrays_differ(expected, got, rule):
     if expected.shape != got.shape:
         return f"shape {got.shape} instead of {expected.shape}"
-    if expected.dtype != got.dtype and rule not in ("values", "close"):
-        return f"{got.dtype} instead of {expected.dtype}"
     a, b = expected.reshape(-1), got.reshape(-1)
+    if expected.dtype != got.dtype and rule not in ("values", "close"):
+        same = {a.dtype.kind, b.dtype.kind} <= {*"biufc"} and not _unequal(a, b, "close").any()
+        return f"{got.dtype} instead of {expected.dtype}" + ", but the same numbers" * bool(same)
     wrong, first, step = 0, None, 1 << 24
     for start in range(0, a.size, step):  # in pieces, because a mask of everything would need much memory
         bad = _unequal(a[start : start + step], b[start : start + step], rule)
@@ -249,10 +250,7 @@ def _unequal(a, b, rule):
                 bad = (numbers.view(bits) != others.view(bits)) & ~(np.isnan(numbers) & np.isnan(others))
                 return bad.reshape(a.size, -1).any(1)
             return a != b
-        if a.dtype.kind in "fc" or b.dtype.kind in "fc":
-            both_nan = np.isnan(a) & np.isnan(b)
-        else:
-            both_nan = False
+        both_nan = np.isnan(a) & np.isnan(b) if {a.dtype.kind, b.dtype.kind} & {*"fc"} else False
         if isinstance(rule, float):
             return ~((np.abs(a.astype("f8") - b.astype("f8")) <= rule) | both_nan)
         if rule == "values":  # equal after a conversion in either direction, so nothing was lost

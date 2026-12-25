@@ -1,19 +1,82 @@
-/* The least that a reader of plain numbers has to do: get the bytes from the file, and put them into new memory in the
- * byte order of the machine. least.py compiles and calls this. Nothing here knows a format.
+/* The least that a reader of plain numbers has to do: get the bytes from the file, and put them into memory in the byte
+ * order of the machine. least.py compiles and calls this. Nothing here knows a format.
+ *
+ * There are several ways to do it, and which is the quickest depends on the machine and on the size. So each function
+ * takes a way, and least.py tries them.
  */
+#define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <unistd.h>
+#ifdef __AVX2__
+#include <immintrin.h>
+#endif
 
+enum { MAP = 1 };    /* look at the pages of the system, and do not copy them first */
+enum { STREAM = 2 }; /* write large answers past the caches */
+enum { WHOLE = 4 };  /* ask the disk for a box as one range, and not for each of its rows */
+enum { HELP = 8 };   /* ask the disk from several threads, which only wait for it */
 enum { PIECE = 1 << 17 }; /* fits into the second cache, so that the swap finds the bytes there */
 
-static int64_t get(int file, char *to, int64_t bytes, int64_t offset) {
+struct source {
+    int file;
+    int cold;
+    char *map;
+    int64_t length;
+};
+
+/* The bytes of a file up to `end`. NULL when that fails. */
+struct source *least_open(const char *path, int64_t end, int way, int cold) {
+    struct source *s = malloc(sizeof *s);
+    if (!s)
+        return NULL;
+    *s = (struct source){open(path, O_RDONLY | O_CLOEXEC), cold, NULL, end};
+    if (s->file >= 0 && way & MAP) {
+        s->map = mmap(NULL, end, PROT_READ, MAP_SHARED, s->file, 0);
+        if (s->map == MAP_FAILED)
+            close(s->file), s->file = -1;
+    }
+    if (s->file < 0) {
+        free(s);
+        return NULL;
+    }
+    return s;
+}
+
+void least_close(struct source *s) {
+    if (s->map)
+        munmap(s->map, s->length);
+    close(s->file);
+    free(s);
+}
+
+static void ahead(const struct source *s, int64_t offset, int64_t bytes) {
+    posix_fadvise(s->file, offset, bytes, POSIX_FADV_WILLNEED);
+}
+
+enum { HELPERS = 8 };
+
+struct help {
+    const struct source *source;
+    int64_t from, to;
+};
+
+static void *help(void *argument) {
+    struct help *h = argument;
+    const int64_t step = 1 << 20;
+    for (int64_t at = h->from; at < h->to; at += HELPERS * step)
+        ahead(h->source, at, h->to - at < step ? h->to - at : step);
+    return NULL;
+}
+
+static int get(const struct source *s, char *to, int64_t bytes, int64_t offset) {
     while (bytes) {
-        ssize_t n = pread(file, to, bytes, offset);
+        ssize_t n = pread(s->file, to, bytes, offset);
         if (n < 0 && errno == EINTR)
             continue;
         if (n <= 0)
@@ -21,6 +84,21 @@ static int64_t get(int file, char *to, int64_t bytes, int64_t offset) {
         to += n, bytes -= n, offset += n;
     }
     return 0;
+}
+
+/* The address of some bytes, which are in `room` if they had to be copied. NULL when that fails. */
+static const char *look(const struct source *s, char *room, int64_t bytes, int64_t offset) {
+    if (!s->map)
+        return get(s, room, bytes, offset) ? NULL : room;
+    if (offset + bytes > s->length)
+        return NULL;
+#ifdef MADV_POPULATE_READ
+    if (bytes >= PIECE / 2) { /* one call for many pages, and not one interruption for a few of them */
+        int64_t page = offset & ~(int64_t)4095;
+        madvise(s->map + page, offset + bytes - page, MADV_POPULATE_READ);
+    }
+#endif
+    return s->map + offset;
 }
 
 /* `n` big-endian items. */
@@ -51,6 +129,29 @@ static void copy(char *restrict to, const char *restrict from, int64_t n, int si
     }
 }
 
+/* The same past the caches, where the machine can. */
+static void stream(char *restrict to, const char *restrict from, int64_t n, int size) {
+#ifdef __AVX2__
+    char place[32];
+    for (int i = 0; i < 32; i++)
+        place[i] = (char)((i & 15) / size * size + size - 1 - (i & 15) % size);
+    __m256i order = _mm256_loadu_si256((const __m256i *)place);
+    int64_t first = -(uintptr_t)to & 31, bytes = n * size, i = first;
+    if (first % size || first > bytes) {
+        copy(to, from, n, size);
+        return;
+    }
+    copy(to, from, first / size, size);
+    for (; i + 32 <= bytes; i += 32)
+        _mm256_stream_si256((__m256i *)(to + i),
+                            _mm256_shuffle_epi8(_mm256_loadu_si256((const __m256i *)(from + i)), order));
+    copy(to + i, from + i, (bytes - i) / size, size);
+    _mm_sfence();
+#else
+    copy(to, from, n, size);
+#endif
+}
+
 /* Some rows of a file with rows of `stride` bytes, and of each row some fields. */
 struct field {
     int64_t offset; /* in the row */
@@ -60,29 +161,36 @@ struct field {
 };
 
 struct work {
-    int file, fields;
+    const struct source *source;
+    int fields, way;
     int64_t start, stride, first, last;
     const struct field *field;
-    int64_t failed;
+    int failed;
 };
+
+static void neighbours(struct work *w, char *room) {
+    const struct field *f = w->field;
+    int size = f->size < 0 ? 1 : (int)f->size;
+    int64_t end = w->last * w->stride;
+    if (size == 1 && !w->source->map) {
+        int64_t at = w->first * w->stride;
+        w->failed = get(w->source, f->to + at, end - at, w->start + at);
+        return;
+    }
+    for (int64_t at = w->first * w->stride; at < end; at += PIECE) {
+        int64_t n = end - at < PIECE ? end - at : PIECE;
+        const char *in = look(w->source, room, n, w->start + at);
+        if ((w->failed = !in))
+            return;
+        (w->way & STREAM ? stream : copy)(f->to + at, in, n / size, size);
+    }
+}
 
 static void *rows(void *argument) {
     struct work *w = argument;
-    char piece[PIECE + 64], *in = (char *)(((uintptr_t)piece + 63) & ~(uintptr_t)63);
+    char piece[PIECE + 64], *room = (char *)(((uintptr_t)piece + 63) & ~(uintptr_t)63);
     if (w->fields == 1 && w->field[0].offset == 0 && w->field[0].items * llabs(w->field[0].size) == w->stride) {
-        /* neighbouring numbers, as in an image */
-        const struct field *f = w->field;
-        int size = (int)llabs(f->size);
-        int64_t at = w->first * w->stride, end = w->last * w->stride;
-        if (f->size < 0 || size == 1) {
-            w->failed = get(w->file, f->to + at, end - at, w->start + at);
-            return NULL;
-        }
-        for (; at < end && !w->failed; at += PIECE) {
-            int64_t n = end - at < PIECE ? end - at : PIECE;
-            if (!(w->failed = get(w->file, in, n, w->start + at)))
-                copy(f->to + at, in, n / size, size);
-        }
+        neighbours(w, room); /* as in an image */
         return NULL;
     }
     int64_t many = PIECE / w->stride;
@@ -90,9 +198,10 @@ static void *rows(void *argument) {
         w->failed = 1; /* rows that do not fit are not worth a special case */
         return NULL;
     }
-    for (int64_t row = w->first; row < w->last && !w->failed; row += many) {
+    for (int64_t row = w->first; row < w->last; row += many) {
         int64_t n = w->last - row < many ? w->last - row : many;
-        if ((w->failed = get(w->file, in, n * w->stride, w->start + row * w->stride)))
+        const char *in = look(w->source, room, n * w->stride, w->start + row * w->stride);
+        if ((w->failed = !in))
             break;
         for (int k = 0; k < w->fields; k++) {
             const struct field *f = &w->field[k];
@@ -108,7 +217,7 @@ static void *rows(void *argument) {
                     copy(to + 8 * i, from + i * w->stride, 1, 8);
             } else {
                 for (int64_t i = 0; i < n; i++)
-                    copy(to + i * bytes, from + i * w->stride, f->items, f->size < 0 ? 1 : size);
+                    copy(to + i * bytes, from + i * w->stride, f->size < 0 ? bytes : f->items, f->size < 0 ? 1 : size);
             }
         }
     }
@@ -116,17 +225,25 @@ static void *rows(void *argument) {
 }
 
 /* 0, or -1 when something went wrong. */
-int least_rows(const char *path, int64_t start, int64_t stride, int64_t n, const struct field *field, int fields,
-               int threads) {
+int least_rows(const struct source *source, int64_t start, int64_t stride, int64_t n, const struct field *field,
+               int fields, int way, int threads) {
     enum { MOST = 64 };
-    pthread_t id[MOST];
+    pthread_t id[MOST], helper[HELPERS];
     struct work work[MOST];
-    int file = open(path, O_RDONLY), failed = 0;
-    if (file < 0)
-        return -1;
+    struct help part[HELPERS];
+    int failed = 0, helpers = 0;
+    if (source->cold && way & HELP) {
+        for (; helpers < HELPERS; helpers++) {
+            part[helpers] = (struct help){source, start + ((int64_t)helpers << 20), start + n * stride};
+            if (pthread_create(&helper[helpers], NULL, help, &part[helpers]))
+                break;
+        }
+    } else if (source->cold) {
+        ahead(source, start, n * stride);
+    }
     threads = threads < 1 ? 1 : threads > MOST ? MOST : threads;
     for (int k = 0; k < threads; k++)
-        work[k] = (struct work){file, fields, start, stride, n * k / threads, n * (k + 1) / threads, field, 0};
+        work[k] = (struct work){source, fields, way, start, stride, n * k / threads, n * (k + 1) / threads, field, 0};
     int started = 1;
     for (; started < threads; started++)
         if (pthread_create(&id[started], NULL, rows, &work[started]))
@@ -136,35 +253,45 @@ int least_rows(const char *path, int64_t start, int64_t stride, int64_t n, const
     rows(&work[0]);
     for (int k = 1; k < started; k++)
         pthread_join(id[k], NULL);
+    for (int k = 0; k < helpers; k++)
+        pthread_join(helper[k], NULL);
     for (int k = 0; k < threads; k++)
-        failed |= work[k].failed != 0;
-    return close(file) || failed ? -1 : 0;
-}
-
-/* Boxes of `height` x `width` items from an image with `across` items in a row. */
-int least_boxes(const char *path, int64_t start, int64_t across, int size, const int64_t *corner, int64_t n,
-                int64_t height, int64_t width, char *to) {
-    char in[1 << 16];
-    int64_t bytes = width * size;
-    int file = open(path, O_RDONLY), failed = file < 0 || bytes > (int64_t)sizeof in;
-    for (int64_t k = 0; k < n && !failed; k++)
-        for (int64_t y = 0; y < height && !failed; y++, to += bytes) {
-            int64_t at = ((corner[2 * k] + y) * across + corner[2 * k + 1]) * size;
-            if (!(failed = get(file, in, bytes, start + at) != 0))
-                copy(to, in, width, size);
-        }
-    if (file >= 0)
-        close(file);
+        failed |= work[k].failed;
     return failed ? -1 : 0;
 }
 
-/* The bytes of each file from `start` on. */
-int least_bytes(const char *path, int64_t start, int64_t bytes, char *to) {
-    int file = open(path, O_RDONLY);
-    if (file < 0)
+/* Boxes of `height` x `width` items from an image with `across` items in a row. */
+int least_boxes(const struct source *source, int64_t start, int64_t across, int size, const int64_t *corner, int64_t n,
+                int64_t height, int64_t width, int way, char *to) {
+    char room[1 << 16];
+    int64_t bytes = width * size;
+    if (bytes > (int64_t)sizeof room)
         return -1;
-    int64_t failed = get(file, to, bytes, start);
-    return close(file) || failed ? -1 : 0;
+    for (int64_t k = 0; k < n && source->cold; k++) {
+        int64_t at = start + (corner[2 * k] * across + corner[2 * k + 1]) * size;
+        if (way & WHOLE)
+            ahead(source, at, (height - 1) * across * size + bytes);
+        else
+            for (int64_t y = 0; y < height; y++)
+                ahead(source, at + y * across * size, bytes);
+    }
+    for (int64_t k = 0; k < n; k++)
+        for (int64_t y = 0; y < height; y++, to += bytes) {
+            const char *in = look(source, room, bytes, start + ((corner[2 * k] + y) * across + corner[2 * k + 1]) * size);
+            if (!in)
+                return -1;
+            copy(to, in, width, size);
+        }
+    return 0;
+}
+
+/* Some bytes of a file as they are. */
+int least_bytes(const char *path, int64_t start, int64_t bytes, char *to) {
+    struct source source = {open(path, O_RDONLY | O_CLOEXEC), 0, NULL, 0};
+    if (source.file < 0)
+        return -1;
+    int failed = get(&source, to, bytes, start);
+    return close(source.file) || failed ? -1 : 0;
 }
 
 /* A new file with a header and big-endian items. */
@@ -172,7 +299,7 @@ int least_write(const char *path, const char *header, int64_t length, const char
                 int64_t padding) {
     static const char zeros[4096];
     char piece[PIECE];
-    int file = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    int file = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     if (file < 0)
         return -1;
     int failed = write(file, header, length) != length;

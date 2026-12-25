@@ -67,8 +67,8 @@ class Reader(reader.Reader):
         raise NotImplementedError
 
     def table(self, path, hdu):
-        """The whole table with all columns: numbers, truth values, bits, and text without the blanks at its end. Integers
-        that are missing (TNULL) are marked, as nulls of Arrow or in a masked array.
+        """The whole table with all columns: numbers, truth values, bits, and text without the blanks at its end.
+        Integers that are missing (TNULL) are marked, as nulls of Arrow or in a masked array.
         """
         raise NotImplementedError
 

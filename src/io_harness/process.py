@@ -1,27 +1,16 @@
 """The other end of worker.py: ask a reader in its own process, and survive when it crashes or hangs."""
 
 import contextlib
-import ctypes
 import json
 import os
 import selectors
 import shutil
 import signal
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
 from io_harness import environments
-
-LIBC = ctypes.CDLL(None)  # loaded before the fork, after which little is safe
-
-
-def _die_with_parent():
-    """A worker that is stopped would wait for ever when the harness is killed. Linux can end it then."""
-    if sys.platform == "linux":
-        PR_SET_PDEATHSIG = 1
-        LIBC.prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
 
 
 class Died(Exception):
@@ -30,11 +19,12 @@ class Died(Exception):
 
 class Process:
     """A reader in its own process, which is started when it is needed. It is stopped while nobody asks it, so that its
-    threads cannot disturb the others.
+    threads cannot disturb the others. It gets `patience` seconds for a reply, and `memory` bytes of address space, or
+    as much as there is.
     """
 
-    def __init__(self, family, competitor, folder, patience=300, limit=lambda: None):
-        self.family, self.competitor, self.patience, self.limit = family, competitor, patience, limit
+    def __init__(self, family, competitor, folder, patience=300, memory=0):
+        self.family, self.competitor, self.patience, self.memory = family, competitor, patience, memory
         self.folder = Path(tempfile.mkdtemp(prefix=f"{competitor.name}-", dir=folder))
         self.log = self.folder / "log"
         self.about = None
@@ -66,14 +56,13 @@ class Process:
         command = [self.competitor.python, "-P", "-m", "io_harness.worker"]
         with open(self.log, "ab") as log:
             self._process = subprocess.Popen(
-                [*command, self.family, self.competitor.reader, str(self.folder)],
+                [*command, self.family, self.competitor.reader, str(self.folder), str(self.memory)],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=log,
                 cwd=self.folder,
                 env=environments.variables(),
                 start_new_session=True,
-                preexec_fn=lambda: (_die_with_parent(), self.limit()),
             )
         self.about = self._reply(self.patience)
         if "error" in self.about:

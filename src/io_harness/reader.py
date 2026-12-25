@@ -35,8 +35,9 @@ class Reader:
         return array
 
     def finish(self, ask, answer):
-        """What the library returned, in the words of the contract. This happens after the clock has stopped, so only for
-        what a user would not do, such as leaving out comments. Decoding, copying and converting belong into the method.
+        """What the library returned, in the words of the contract. This happens after the clock has stopped, so only
+        for what a user would not do, such as leaving out comments. Decoding, copying and converting belong into the
+        method.
         """
         return answer
 

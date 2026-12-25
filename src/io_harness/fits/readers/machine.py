@@ -3,12 +3,13 @@
 For headers it only reads their bytes, so there it has no answer that could be compared.
 
 It learns where the numbers lie in the first call for a file, which is not timed, and knows it by heart afterwards. So
-it saves the work of understanding the header, which a library cannot. Where numbers have to be scaled or decoded, it
-has no answer.
+it saves the work of understanding the header, which a library cannot. It also keeps the last files open, and only
+looks whether they are still the same. Where numbers have to be scaled or decoded, it has no answer.
 """
 
+import functools
+import os
 import re
-from pathlib import Path
 
 import numpy as np
 
@@ -17,6 +18,7 @@ from io_harness.fits import contract
 
 BLOCK = 2880
 PIXELS = {8: "u1", 16: "i2", 32: "i4", 64: "i8", -32: "f4", -64: "f8"}
+OPEN = 8  # files
 LETTERS = {"B": "u1", "I": "i2", "J": "i4", "K": "i8", "E": "f4", "D": "f8"}
 
 
@@ -24,38 +26,47 @@ class Reader(contract.Reader):
     silent = ("header", "headers", "values")
 
     def __init__(self):
-        self._known, self._threads = {}, 1
+        self._sources, self._threads = {}, 1
 
     def threads(self, n):
         self._threads = n
 
-    def _layout(self, path, hdu):
-        """(the values in the header, where the data begin)"""
-        key = Path(path).stat().st_size, hdu  # copies of a file are the same to it
-        if key not in self._known:
-            self._known[key] = _find(path, hdu)
-        return self._known[key]
+    def forget(self):
+        self._sources.clear()
 
-    def _pixels(self, path, hdu):
-        header, start = self._layout(path, hdu)
-        scaled = float(header.get("BSCALE", 1)) != 1 or float(header.get("BZERO", 0)) != 0
-        if "ZIMAGE" in header or "TFIELDS" in header or scaled or "BLANK" in header:
-            raise NotImplementedError("only plain numbers")
-        shape = [int(header[f"NAXIS{i}"]) for i in range(int(header["NAXIS"]), 0, -1)]
-        return start, shape, PIXELS[int(header["BITPIX"])]
+    def _source(self, path):
+        now = os.stat(path)
+        now = now.st_ino, now.st_size, now.st_mtime_ns
+        was, source = self._sources.pop(path, (None, None))
+        if was != now:
+            source = least.Source(path)
+        self._sources[path] = now, source
+        if len(self._sources) > OPEN:
+            del self._sources[next(iter(self._sources))]
+        return source
 
     def image(self, path, hdu):
-        return least.numbers(path, *self._pixels(path, hdu), self._threads)
+        source = self._source(path)
+        return least.numbers(source, *_pixels(path, source.size, hdu), self._threads)
 
     def images(self, paths, hdu):
         return [self.image(path, hdu) for path in paths]
 
     def cutouts(self, path, hdu, corners, size):
-        start, shape, dtype = self._pixels(path, hdu)
-        return least.boxes(path, start, shape[-1], dtype, corners, size)
+        return self.cutouts_of(self.open_image(path, hdu), corners, size)
+
+    def open_image(self, path, hdu):
+        source = self._source(path)
+        return source, *_pixels(path, source.size, hdu)
+
+    def cutouts_of(self, image, corners, size):
+        return least.boxes(*image, corners, size)
+
+    def cutout_of(self, image, corners, size):
+        return list(self.cutouts_of(image, corners, size))
 
     def header(self, path, hdu):
-        values, start = self._layout(path, hdu)
+        values, start = _layout(path, os.stat(path).st_size, hdu)
         return least.content(path, values["at"], start - values["at"])
 
     def headers(self, paths, hdu):
@@ -64,24 +75,16 @@ class Reader(contract.Reader):
     def values(self, paths, hdu, keywords):
         return self.headers(paths, hdu)
 
-    def _fields(self, path, hdu, names):
-        header, start = self._layout(path, hdu)
-        place, fields = 0, {}
-        for i in range(1, int(header["TFIELDS"]) + 1):
-            count, letter = re.match(r"(\d*)([A-Z])", header[f"TFORM{i}"]).groups()
-            count = int(count or 1)
-            if letter in LETTERS and f"TZERO{i}" not in header and f"TSCAL{i}" not in header:
-                fields[header[f"TTYPE{i}"]] = place, LETTERS[letter], () if count == 1 else (count,)
-            place += (count + 7) // 8 if letter == "X" else count * np.dtype(LETTERS.get(letter, "u1")).itemsize
-        return start, int(header["NAXIS1"]), int(header["NAXIS2"]), [fields[name] for name in names]
-
     def columns(self, path, hdu, names):
-        start, stride, n, fields = self._fields(path, hdu, names)
-        return dict(zip(names, least.rows(path, start, stride, n, fields, self._threads), strict=True))
+        source = self._source(path)
+        start, stride, n, fields = _fields(path, source.size, hdu, tuple(names))
+        return dict(zip(names, least.rows(source, start, stride, n, fields, self._threads), strict=True))
 
     def slice(self, path, hdu, names, start, stop):
-        first, stride, _, fields = self._fields(path, hdu, names)
-        return dict(zip(names, least.rows(path, first + start * stride, stride, stop - start, fields), strict=True))
+        source = self._source(path)
+        first, stride, _, fields = _fields(path, source.size, hdu, tuple(names))
+        some = least.rows(source, first + start * stride, stride, stop - start, fields)
+        return dict(zip(names, some, strict=True))
 
     def write_image(self, path, pixels, codec):
         if codec:
@@ -92,6 +95,55 @@ class Reader(contract.Reader):
         text = "".join(f"{name:8}= {value!s:>20}".ljust(80) for name, value in cards.items()) + "END"
         least.write(path, text.ljust(BLOCK).encode(), pixels, -pixels.nbytes % BLOCK)
         return path
+
+
+# Copies of a file are the same to these, and so they do not read them.
+
+
+def _same(function):
+    """Remember what `function` found for a file with this size."""
+    known = {}
+
+    @functools.wraps(function)
+    def find(path, *key):
+        if key not in known:
+            known[key] = function(path, *key)
+        return known[key]
+
+    return find
+
+
+@_same
+def _layout(path, size, hdu):
+    """(the values in the header, where the data begin)"""
+    return _find(path, hdu)
+
+
+@_same
+def _pixels(path, size, hdu):
+    """(where they begin, their shape and dtype)"""
+    header, start = _layout(path, size, hdu)
+    scaled = float(header.get("BSCALE", 1)) != 1 or float(header.get("BZERO", 0)) != 0
+    if "ZIMAGE" in header or "TFIELDS" in header or scaled or "BLANK" in header:
+        raise NotImplementedError("only plain numbers")
+    shape = [int(header[f"NAXIS{i}"]) for i in range(int(header["NAXIS"]), 0, -1)]
+    return start, shape, PIXELS[int(header["BITPIX"])]
+
+
+@_same
+def _fields(path, size, hdu, names):
+    """(where the rows begin, the bytes in a row, how many there are, [(offset, dtype, shape in a row), ...])"""
+    header, start = _layout(path, size, hdu)
+    place, fields = 0, {}
+    for i in range(1, int(header["TFIELDS"]) + 1):
+        count, letter = re.match(r"(\d*)([A-Z])", header[f"TFORM{i}"]).groups()
+        count = int(count or 1)
+        if letter in LETTERS and f"TZERO{i}" not in header and f"TSCAL{i}" not in header:
+            fields[header[f"TTYPE{i}"]] = place, LETTERS[letter], () if count == 1 else (count,)
+        place += (count + 7) // 8 if letter == "X" else count * np.dtype(LETTERS.get(letter, "u1")).itemsize
+    if missing := set(names) - set(fields):
+        raise NotImplementedError(f"only plain numbers, and not {', '.join(sorted(missing))}")
+    return start, int(header["NAXIS1"]), int(header["NAXIS2"]), [fields[name] for name in names]
 
 
 def _find(path, wanted):

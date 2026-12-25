@@ -1,7 +1,9 @@
 """The least work for plain numbers, in C: what the machine needs when a library adds nothing. See least.c.
 
-It is right about the numbers, so its answers are compared like all others. A reader that is about as fast has no way to
-become much faster, unless it does without the copy.
+It is right about the numbers, so its answers are compared like all others. There are several ways to do the work, and
+none of them is the quickest for all sizes and machines. The first request of a kind, which nobody should time, tries
+all of them, and later ones take the best. Large answers go into the memory of an earlier answer, if nobody holds that
+any more, because new memory costs time. A reader that is about as fast as this has no way to become much faster.
 """
 
 import ctypes
@@ -9,15 +11,24 @@ import functools
 import hashlib
 import os
 import subprocess
+import sys
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
 
 from io_harness import data
+from io_harness.question import drop, is_cached
 
 SOURCE = Path(__file__).with_name("least.c")
 FLAGS = ["-std=gnu17", "-O3", "-march=native", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
+MAP, STREAM, WHOLE, HELP = 1, 2, 4, 8  # as in least.c
+TRIES = 3  # of each way
+LARGE = 1 << 20  # bytes of an answer from which on its memory is used again
+KEPT = 8  # pieces of such memory
+
+_best, _memory = {}, []
 
 
 class Field(ctypes.Structure):
@@ -34,7 +45,19 @@ def _library():
             part = Path(folder) / "least.so"
             subprocess.run([os.environ.get("CC", "cc"), *FLAGS, "-o", part, SOURCE], check=True)
             part.replace(built)
-    return ctypes.CDLL(str(built))
+    library = ctypes.CDLL(str(built))
+    text, long, number, address = ctypes.c_char_p, ctypes.c_int64, ctypes.c_int, ctypes.c_void_p
+    for name, takes, gives in (
+        ("least_open", [text, long, number, number], address),
+        ("least_close", [address], None),
+        ("least_rows", [address, long, long, long, address, number, number, number], number),
+        ("least_boxes", [address, long, long, number, address, long, long, long, number, address], number),
+        ("least_bytes", [text, long, long, address], number),
+        ("least_write", [text, text, long, address, long, number, long], number),
+    ):
+        function = getattr(library, name)
+        function.argtypes, function.restype = takes, gives
+    return library
 
 
 def _checked(failed, path):
@@ -42,60 +65,121 @@ def _checked(failed, path):
         raise OSError(f"cannot read or write {path}")
 
 
-def rows(path, start, stride, n, fields, threads=1, big_endian=True):
+def _new(shape, dtype):
+    """An array with arbitrary values."""
+    dtype = np.dtype(dtype)
+    size = int(np.prod(shape, dtype=int)) * dtype.itemsize
+    if size < LARGE:
+        return np.empty(shape, dtype)
+    for memory in _memory:
+        if memory.nbytes == size and sys.getrefcount(memory) == 3:  # the list, the loop and the question itself
+            return memory.view(dtype).reshape(shape)
+    memory = np.empty(size, "u1")
+    _memory[:] = [memory, *_memory[: KEPT - 1]]
+    return memory.view(dtype).reshape(shape)
+
+
+class Source:
+    """An open file. It stays open and mapped between requests, as in the best library."""
+
+    def __init__(self, path):
+        self.path, self.cold, self.ways = path, not is_cached(path, 1), {}
+        self.size = os.stat(path).st_size
+
+    def way(self, way):
+        way &= MAP
+        if way not in self.ways:
+            self.ways[way] = _library().least_open(os.fsencode(self.path), self.size, way, self.cold)
+            _checked(self.ways[way] is None, self.path)
+        return self.ways[way]
+
+    def close(self):
+        for one in self.ways.values():
+            _library().least_close(one)
+        self.ways = {}
+
+    __del__ = close
+
+
+def _quickest(source, kind, ways, work):
+    """The answer of `work(way)` in the way that is the best for requests of this kind."""
+    cold = source.cold
+    kind = (*kind, source.size, cold)
+    if kind not in _best:
+        took = dict.fromkeys(ways, float("inf"))
+        for way in [*ways] * TRIES:
+            if cold:
+                _drop(source)
+            start = time.perf_counter()
+            work(way)
+            took[way] = min(took[way], time.perf_counter() - start)
+        _best[kind] = min(took, key=took.get)
+        if cold:
+            _drop(source)
+    try:
+        return work(_best[kind])
+    finally:
+        if cold:
+            source.close()  # what is open believes that the file is cold, which it no longer is
+            source.cold = False
+
+
+def _drop(source):
+    source.close()
+    drop([source.path])
+    source.cold = True
+
+
+def rows(source, start, stride, n, fields, threads=1, big_endian=True):
     """[array of n rows, ...] of fields (offset in the row, dtype, shape of a row) in `n` rows of `stride` bytes."""
-    answer = [np.empty((n, *shape), dtype) for _, dtype, shape in fields]
     sign = 1 if big_endian else -1
-    described = (Field * len(fields))(
-        *(
-            Field(offset, int(np.prod(shape, dtype=int)), sign * np.dtype(dtype).itemsize, out.ctypes.data)
-            for (offset, dtype, shape), out in zip(fields, answer, strict=True)
+
+    def work(way):
+        answer = [_new((n, *shape), dtype) for _, dtype, shape in fields]
+        described = (Field * len(fields))(
+            *(
+                Field(offset, int(np.prod(shape, dtype=int)), sign * out.itemsize, out.ctypes.data)
+                for (offset, _, shape), out in zip(fields, answer, strict=True)
+            )
         )
-    )
-    call = _library().least_rows
-    call.argtypes = [ctypes.c_char_p, *[ctypes.c_int64] * 3, ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
-    _checked(call(os.fsencode(path), start, stride, n, described, len(fields), threads), path)
-    return answer
+        failed = _library().least_rows(source.way(way), start, stride, n, described, len(fields), way, threads)
+        _checked(failed, source.path)
+        return answer
+
+    ways = [a | b | c for a in (0, MAP) for b in (0, STREAM) for c in ((0, HELP) if source.cold else (0,))]
+    return _quickest(source, ("rows", stride, n, threads, *map(str, fields)), ways, work)
 
 
-def numbers(path, start, shape, dtype, threads=1, big_endian=True):
+def numbers(source, start, shape, dtype, threads=1, big_endian=True):
     """One array of neighbouring numbers."""
     dtype = np.dtype(dtype)
     n = int(np.prod(shape, dtype=int))
-    (answer,) = rows(path, start, dtype.itemsize, n, [(0, dtype, ())], threads, big_endian)
+    (answer,) = rows(source, start, dtype.itemsize, n, [(0, dtype, ())], threads, big_endian)
     return answer.reshape(shape)
 
 
-def boxes(path, start, across, dtype, corners, size):
-    """Boxes [n, size, size] at `corners` (y, x) from an image with `across` big-endian numbers in a row."""
-    answer = np.empty((len(corners), size, size), dtype)
+def boxes(source, start, shape, dtype, corners, size):
+    """Boxes [n, size, size] at `corners` (y, x) from an image of big-endian numbers."""
     corners = np.asarray(corners, "i8")
-    call = _library().least_boxes
-    call.argtypes = [
-        *[ctypes.c_char_p, ctypes.c_int64, ctypes.c_int64, ctypes.c_int, ctypes.c_void_p],
-        *[ctypes.c_int64] * 3,
-        ctypes.c_void_p,
-    ]
-    place = [corners.ctypes.data, len(corners), size, size, answer.ctypes.data]
-    _checked(call(os.fsencode(path), start, across, answer.itemsize, *place), path)
-    return answer
+
+    def work(way):
+        answer = _new((len(corners), size, size), dtype)
+        place = corners.ctypes.data, len(corners), size, size, way, answer.ctypes.data
+        _checked(_library().least_boxes(source.way(way), start, shape[1], answer.itemsize, *place), source.path)
+        return answer
+
+    ways = (0, MAP, WHOLE, MAP | WHOLE) if source.cold else (0, MAP)
+    return _quickest(source, ("boxes", len(corners), size), ways, work)
 
 
 def content(path, start, n):
     """Some bytes of a file, as they are."""
     answer = np.empty(n, "u1")
-    call = _library().least_bytes
-    call.argtypes = [ctypes.c_char_p, ctypes.c_int64, ctypes.c_int64, ctypes.c_void_p]
-    _checked(call(os.fsencode(path), start, n, answer.ctypes.data), path)
+    _checked(_library().least_bytes(os.fsencode(path), start, n, answer.ctypes.data), path)
     return answer
 
 
 def write(path, header, array, padding):
     """A new file with a header, big-endian numbers, and some zeros."""
-    call = _library().least_write
-    call.argtypes = [
-        *[ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int64, ctypes.c_void_p, ctypes.c_int64, ctypes.c_int],
-        ctypes.c_int64,
-    ]
-    place = [array.ctypes.data, array.size, array.itemsize, padding]
-    _checked(call(os.fsencode(path), header, len(header), *place), path)
+    place = array.ctypes.data, array.size, array.itemsize, padding
+    _checked(_library().least_write(os.fsencode(path), header, len(header), *place), path)

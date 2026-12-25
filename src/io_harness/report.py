@@ -2,24 +2,40 @@
 
 from collections import Counter
 
+import numpy as np
+
 from io_harness import stats
 from io_harness.speed import show
 
 LIMIT = "machine"  # the reader that does only what no reader can avoid
 NEAR = 1.25  # a reader that needs at most so many times the time of the machine cannot get much faster
-THREADS = 1.2  # processors that a question for one thread may keep busy
+BUSY = 1.2  # processors for each thread that a question allows. More than that is worth a remark
+
+
+def merge(results):
+    """Join the parts of a run: results of the same command, with the same readers, on the same machine."""
+    joined = {}
+    for result in results:
+        kind = ["command", "family", "readers", "machine", "versions", "target", "truth"]
+        first = joined.setdefault(repr([result.get(key) for key in kind]), result)
+        if first is not result:
+            first["questions"] |= result["questions"]
+            entries = "answers" if result["command"] == "parity" else "times"
+            again = set(result["questions"])  # a question that was asked again replaces what was there
+            first[entries] = [e for e in first[entries] if e["question"] not in again] + result[entries]
+    return list(joined.values())
 
 
 def render(result):
     title = f"# {result['family']}: {'answers' if result['command'] == 'parity' else 'times'}, {result['when'][:16]}\n"
     machine = result["machine"]
     about = f"{machine['processor']}, {machine['cores']} cores, {machine.get('memory_gb', '?')} GB, {machine['system']}"
-    versions = "; ".join(
-        f"{name}: {', '.join(f'{library} {version}' for library, version in found.items())}"
+    versions = [
+        f"- {name}: {', '.join(f'{library} {version}' for library, version in found.items())}"
         for name, found in result["versions"].items()
-    )
+    ]
     body = answers(result) if result["command"] == "parity" else times(result)
-    return "\n".join([title, f"{about}. {versions}\n", *body])
+    return "\n".join([title, f"{about}.\n", *versions, "", *body, ""])
 
 
 def table(heads, rows):
@@ -31,10 +47,8 @@ def answers(result):
     counts = {name: Counter() for name in result["readers"]}
     for entry in result["answers"]:
         counts[entry["reader"]][entry["verdict"]] += 1
-    yield f"Answers compared with those of {result['truth']}.\n"
-    yield from table(
-        ["reader", *verdicts], [[name, *(str(n[v]) for v in verdicts)] for name, n in counts.items() if n]
-    )
+    yield f"{len(result['questions'])} questions. The answers were compared with those of {result['truth']}.\n"
+    yield from table(["reader", *verdicts], [[name, *(str(n[v]) for v in verdicts)] for name, n in counts.items() if n])
     wrong = [entry for entry in result["answers"] if entry["verdict"] not in ("equal", "not offered")]
     if wrong:
         yield ""
@@ -45,50 +59,57 @@ def answers(result):
 
 def times(result):
     """NEW against OLD, the first two readers, with the verdict about the target, and then against all others."""
-    by_question = {}
+    questions, groups = result["questions"], {}
     for entry in result["times"]:
-        by_question.setdefault(entry["question"], {})[entry["reader"]] = entry
+        group = groups.setdefault(questions[entry["question"]]["group"], {})
+        group.setdefault(entry["question"], {})[entry["reader"]] = entry
     new, *others = [name for name in result["readers"] if name != LIMIT]
-    old = others[0] if others else None
-    with_limit = LIMIT in result["readers"]
-    rows, verdicts, gains = [], Counter(), {name: [] for name in others}
-    for question, entries in by_question.items():
-        share = result["shares"][question]
+    limit = [LIMIT] * (LIMIT in result["readers"])
+    parts, verdicts, gains = [], Counter(), {name: {} for name in others}
+    for group, by_question in groups.items():
+        rows = []
+        for question, entries in by_question.items():
+            about = questions[question]
+            row = [question, said(entries[new], about)]
+            for name in others:
+                row.append(said(entries[name], about))
+                if "times" in entries[new] and "times" in entries[name]:
+                    gain, low, high = compare(entries[name], entries[new])
+                    gains[name].setdefault(group, []).append(gain)
+                    row.append(f"{gain:.2f} ({low:.2f} to {high:.2f})")
+                else:
+                    row.append("")
+            row += [said(entries[name], about) if "times" in entries[name] else "" for name in limit]
+            if others:
+                verdict = judge(entries, new, others[0], result["target"])
+                verdicts[verdict.partition(",")[0]] += 1
+                row.append(verdict)
+            rows.append(row)
+        heads = ["question", new] + [head for name in others for head in (name, "times as fast")]
+        parts += [
+            f"\n## {group}\n",
+            *table(heads + ["the machine alone"] * len(limit) + ["verdict"] * bool(others), rows),
+        ]
+    if others:
+        yield f"The target: {new} is {result['target']:g} times as fast as {others[0]}. Of {verdicts.total()} questions"
+        yield "it is " + ", ".join(f"{what} in {n}" for what, n in verdicts.most_common()) + ".\n"
+        yield f"How many times as fast {new} is, as the geometric mean, with the number of questions:\n"
+        rows = []
+        for name, by_group in gains.items():
+            cells = [by_group.get(group, []) for group in groups]
+            cells.append([gain for some in cells for gain in some])
+            rows.append([name, *(f"{stats.geometric_mean(some):.2f} ({len(some)})" if some else "" for some in cells)])
+        yield from table(["as", *groups, "all"], rows)
+    yield from parts
 
-        def time(name, entries=entries, share=share):
-            entry = entries[name]
-            return stats.by_round(entry["times"]) / share if "times" in entry else None
 
-        def said(name, entries=entries, time=time):
-            return show(float(stats.np.median(time(name)))) if time(name) is not None else entries[name]["failed"][:60]
-
-        row = [question, said(new)]
-        for name in others:
-            row.append(said(name))
-            if time(new) is not None and time(name) is not None:
-                gain, low, high = compare(entries[name], entries[new])
-                gains[name].append(gain)
-                row.append(f"{gain:.2f} ({low:.2f} to {high:.2f})")
-            else:
-                row.append("")
-        if with_limit:
-            row.append(said(LIMIT) if "times" in entries[LIMIT] else "")
-        if old:
-            verdict = judge(entries, new, old, result["target"])
-            verdicts[verdict.partition(",")[0]] += 1
-            row.append(verdict)
-        rows.append(row)
-    target = f"{result['target']:g} times"
-    if old:
-        yield f"{new} against {old}: " + ", ".join(f"{n} {what}" for what, n in verdicts.most_common()) + ".\n"
-        for name, gained in gains.items():
-            if gained:
-                yield f"- {stats.geometric_mean(gained):.2f} times as fast as {name}, the mean of {len(gained)}"
-        yield ""
-    heads = [f"question, with {target} as the target", new]
-    heads += [head for name in others for head in (name, "times as fast")]
-    heads += ["the machine alone"] * with_limit + ["verdict"] * bool(old)
-    yield from table(heads, rows)
+def said(entry, about):
+    """The time of one thing, and the processors that were busy, if they were more than the question allows."""
+    if "times" not in entry:
+        return entry["failed"][:60].replace("|", "\\|")
+    text = show(float(np.median(stats.by_round(entry["times"]))) / about["share"])
+    busy = float(np.median([sum(cpu) / sum(took) for cpu, took in zip(entry["cpu"], entry["times"], strict=True)]))
+    return f"{text}, {busy:.1f} cores" if busy > BUSY * about["threads"] else text
 
 
 def compare(old, new):
@@ -98,20 +119,15 @@ def compare(old, new):
 
 
 def judge(entries, new, old, target):
+    """Whether `new` reached the target, and if it did not, whether the machine is the reason."""
     if "times" not in entries[new]:
-        return "no answer"
+        return "without an answer"
     if "times" not in entries[old]:
-        return "nothing to compare with"
-    gain, low, _ = compare(entries[old], entries[new])
-    if gain >= target:
-        verdict = "reached"
-    elif LIMIT in entries and "times" in entries[LIMIT]:
-        left = 1 / compare(entries[LIMIT], entries[new])[0]  # how many times the time of the machine alone
-        most = compare(entries[old], entries[LIMIT])[0]
-        if left <= NEAR:
-            verdict = f"at the limit, which is {most:.2f} times"
-        else:
-            verdict = f"short, the machine allows {most:.1f} times"
-    else:
-        verdict = "short"
-    return verdict if low < 1 or gain >= 1 else verdict
+        return "alone"
+    if compare(entries[old], entries[new])[0] >= target:
+        return "at the target"
+    if "times" not in entries.get(LIMIT, {}):
+        return "short"
+    if compare(entries[new], entries[LIMIT])[0] <= NEAR:
+        return "at the limit of the machine"
+    return f"short, the machine allows {compare(entries[old], entries[LIMIT])[0]:.1f} times"

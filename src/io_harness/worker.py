@@ -1,17 +1,20 @@
 """One reader in a process of its own, in the environment that its library is installed in.
 
-    python -P -m io_harness.worker FAMILY READER FOLDER
+    python -P -m io_harness.worker FAMILY READER FOLDER MEMORY
 
 It reads requests from its standard input, one JSON object per line, and answers in the same way. FOLDER is where it
-may write. What libraries print goes to the standard error.
+may write. MEMORY is how many bytes of address space it may use, or 0. What libraries print goes to the standard error.
 """
 
 import contextlib
+import ctypes
 import gc
 import importlib
 import json
 import os
 import re
+import resource
+import signal
 import sys
 import time
 import traceback
@@ -100,7 +103,6 @@ class Worker:
                 raise RuntimeError(f"cannot get {warm[0]} out of the page cache, because something still has it mapped")
         return question, lambda: method(*first, **given)
 
-
     def _take(self, given):
         """The same with arrays as the library wants them."""
         if isinstance(given, dict):
@@ -121,12 +123,22 @@ def _reset_peak():
     return None
 
 
-def main():
+def _obey(memory):
+    """Keep to the limit, and end with the harness. A worker that is stopped would otherwise wait for ever."""
+    if memory:
+        resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+    if sys.platform == "linux":
+        PR_SET_PDEATHSIG = 1
+        ctypes.CDLL(None).prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
+
+
+def main(family, name, folder, memory):
     # Libraries that print to the standard output must not disturb the answers.
     replies = os.fdopen(os.dup(1), "w", buffering=1)
     os.dup2(2, 1)
+    _obey(int(memory))
     try:
-        worker = Worker(*sys.argv[1:])
+        worker = Worker(family, name, folder)
         reply = {"ok": True, **worker.hello()}
     except Exception as error:
         traceback.print_exc()
@@ -145,4 +157,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

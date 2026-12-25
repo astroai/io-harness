@@ -27,13 +27,13 @@ class Question:
     ask      the method of the reader. The contract of the family says what it has to return
     given    makes the arguments of one call from a `Draw`, before the clock starts. It is called again for every call,
              so that a library cannot live on what it remembers. The same draw gives the same arguments to all readers
-    opened   the method that opens something once, before the clock starts, and what it is given. The result is the first
-             argument of every call
+    opened   the method that opens something once, before the clock starts, and what it is given. The result is the
+             first argument of every call
     files    the data that must be there, by the names in data.toml
-    rule     how an answer is compared with the truth: one of RULES, or a number, which is the largest distance between a
-             value and the true one. answers.py has the details
-    look     for calls that write: what the truth reader reads from the written file. The same is read from the file that
-             the truth reader wrote itself, and compared
+    rule     how an answer is compared with the truth: one of RULES, or a number, which is the largest distance between
+             a value and the true one. answers.py has the details
+    look     for calls that write: what the truth reader reads from the written file. The same is read from the file
+             that the truth reader wrote itself, and compared
     share    how many things one call delivers. Times are divided by it
     threads  how many threads a reader may use
     cold     drop the files from the page cache before each call

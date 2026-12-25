@@ -3,7 +3,7 @@
     io-harness data fetch FAMILY                          download the files that the questions need
     io-harness parity FAMILY READER ...                   compare answers with those of the truth reader
     io-harness speed FAMILY NEW OLD [READER ...]          race NEW against OLD, and against others
-    io-harness show FILE ...                              the tables of runs that were saved
+    io-harness show FILE ...                              the tables of runs that were saved. Parts of a run are joined
 
 A FAMILY is fits, hdf5 or visibilities. A READER is a name in readers.toml of the family, or NAME=READER@PYTHON.
 """
@@ -34,15 +34,17 @@ def main(arguments=None):
         command.add_argument("reader", nargs="+", help="NAME, or NAME=READER@PYTHON")
         command.add_argument("-q", "--questions", action="append", metavar="PATTERN", default=[])
         command.add_argument("-o", "--output", type=Path, help="save the results in this file, as JSON")
-        if name == "speed":
+        if name == "parity":
+            command.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
+        else:
             command.add_argument("--seconds", type=float, default=1.0, help="for each reader and question")
             command.add_argument("--target", type=float, default=2.0, help="how many times as fast NEW should be")
     command = commands.add_parser("show", help="print saved results")
     command.add_argument("file", nargs="+", type=Path)
     asked = parser.parse_args(arguments)
     if asked.command == "show":
-        for file in asked.file:
-            print(report.render(json.loads(file.read_text())))
+        for result in report.merge(json.loads(file.read_text()) for file in asked.file):
+            print(report.render(result))
         return 0
     try:
         competitors = [environments.find(asked.family, reader) for reader in asked.reader]
@@ -64,8 +66,7 @@ def main(arguments=None):
         failed = run(asked, competitors, chosen, result, progress)
     except ValueError as error:
         parser.error(error.args[0])
-    result["shares"] = {question.name: question.share for question in chosen}
-    result["groups"] = {question.name: question.group for question in chosen}
+    result["questions"] = {q.name: {"group": q.group, "share": q.share, "threads": q.threads} for q in chosen}
     if asked.output:
         asked.output.parent.mkdir(parents=True, exist_ok=True)
         asked.output.write_text(json.dumps(result))
@@ -78,7 +79,9 @@ def run(asked, competitors, chosen, result, progress):
     if asked.command == "parity":
         truth = environments.find(asked.family, importlib.import_module(f"io_harness.{asked.family}").TRUTH)
         result["truth"] = truth.name
-        result["answers"], result["versions"] = parity.compare(asked.family, truth, competitors, chosen, progress)
+        result["answers"], result["versions"] = parity.compare(
+            asked.family, truth, competitors, chosen, asked.jobs, progress
+        )
         return any(entry["verdict"] not in ("equal", "not offered") for entry in result["answers"])
     result["target"] = asked.target
     timed = [question for question in chosen if question.timed]

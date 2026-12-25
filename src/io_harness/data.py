@@ -114,13 +114,15 @@ def fetch(file):
         else:
             _download(file, part)
             if file.sha256 is None:
-                raise OSError(f"data.toml has no hash for it. Of what came it is {_sha256(part)}, {part.stat().st_size}")
+                raise OSError(
+                    f"data.toml has no hash for it. Of what came it is {_sha256(part)}, {part.stat().st_size}"
+                )
             if (found := _sha256(part)) != file.sha256:
                 part.unlink()
                 raise OSError(f"{file.address} does not send the file that data.toml describes, but {found}")
             if file.unpack:
                 part = _unpack(part)
-        os.replace(part, file.local)
+        part.replace(file.local)
 
 
 def _unpack(archive):
