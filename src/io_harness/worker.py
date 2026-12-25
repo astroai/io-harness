@@ -81,6 +81,7 @@ class Worker:
 
     def close(self, question):
         self.opened.pop(question, None)
+        self.reader.forget()  # a file that stays mapped here would never be cold for the others
         gc.collect()
         return {}
 

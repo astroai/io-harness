@@ -89,7 +89,7 @@ def _race(processes, question, seconds):
             break
         if n >= 3 and time.monotonic() - start > 3 * seconds * len(processes):  # calls that take seconds each
             break
-    for process, _ in runners:
+    for process in processes:
         with contextlib.suppress(Died):
             process.ask("close", question=question.name)
     return entries
