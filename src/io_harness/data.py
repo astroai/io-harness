@@ -122,12 +122,17 @@ def fetch(file):
                 part.unlink()
                 raise OSError(f"{file.address} does not send the file that data.toml describes, but {found}")
             if file.unpack:
-                part = _unpack(part)
+                content = _unpack(part)
+                content.replace(file.local)
+                shutil.rmtree(part.with_name(part.name + ".d"), ignore_errors=True)
+                return
         part.replace(file.local)
 
 
 def _unpack(archive):
-    """The folder with the content of an archive. When everything in it is in one folder, it is that folder."""
+    """The folder with the content of an archive. When everything in it is in one folder, it is that folder. What
+    macOS adds to archives does not count.
+    """
     target = archive.with_name(archive.name + ".d")
     shutil.rmtree(target, ignore_errors=True)
     if zipfile.is_zipfile(archive):
@@ -137,7 +142,7 @@ def _unpack(archive):
         with tarfile.open(archive) as pack:
             pack.extractall(target, filter="data")
     archive.unlink()
-    inside = list(target.iterdir())
+    inside = [one for one in target.iterdir() if one.name not in ("__MACOSX", ".DS_Store")]
     return inside[0] if len(inside) == 1 and inside[0].is_dir() else target
 
 

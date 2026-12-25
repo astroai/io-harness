@@ -1,0 +1,25 @@
+# Readers that anybody can install. io_harness/environments.py explains the fields.
+
+[casacore]
+reader = "casacore"
+requires = ["python-casacore==3.8.1"]
+
+[arcae]
+reader = "arcae"
+requires = ["arcae==0.5.9"]
+
+[dask-ms]
+reader = "daskms"
+requires = ["dask-ms==0.2.32", "python-casacore==3.8.1", "xarray==2026.12.0"]
+
+[pyuvdata]
+reader = "pyuvdata"
+requires = ["pyuvdata==3.2.4"]
+
+[xradio]
+reader = "xradio"
+requires = ["xradio[zarr]==1.4.0", "zarr==3.5.0", "dask"]
+
+[truth]
+reader = "truth"
+requires = ["python-casacore==3.8.1", "pyuvdata==3.2.4", "zarr==3.5.0"]

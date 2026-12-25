@@ -91,7 +91,7 @@ class Draw:
         folder.mkdir(parents=True)
         made = [folder / f"{i}{source.suffix}" for i in range(n)]
         for path in made:
-            shutil.copyfile(source, path)
+            shutil.copytree(source, path) if source.is_dir() else shutil.copyfile(source, path)
         self.paths += map(str, made)
         return [str(path) for path in made]
 
@@ -119,10 +119,23 @@ def corners(draw, shape, size, n):
     return [tuple(draw.random.randrange(length - size + 1) for length in shape[-2:]) for _ in range(n)]
 
 
+def _files(path):
+    """The file itself, or all files in a folder."""
+    path = Path(path)
+    return [one for one in path.rglob("*") if one.is_file()] if path.is_dir() else [path]
+
+
 def is_cached(path, probes=64):
-    """Whether any of some pages of a file is in the page cache, or None where the system cannot tell."""
+    """Whether any of some pages of a file, or of the files in a folder, is in the page cache. None where the system
+    cannot tell.
+    """
     if not hasattr(os, "RWF_NOWAIT"):
         return None
+    found = [_is_cached(file, probes) for file in _files(path)]
+    return None if None in found else any(found)
+
+
+def _is_cached(path, probes):
     with open(path, "rb", buffering=0) as file:
         size = os.fstat(file.fileno()).st_size
         for i in range(min(probes, size // 4096 + 1)):
@@ -138,8 +151,11 @@ def is_cached(path, probes=64):
 
 
 def drop(paths):
-    """Drop files from the page cache. Only Linux can do that, and only for files that nobody has mapped."""
+    """Drop files, and all files in folders, from the page cache. Only Linux can do that, and only for files that nobody
+    has mapped.
+    """
     for path in paths:
-        with open(path, "rb") as file:
-            os.fsync(file.fileno())
-            os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        for one in _files(path):
+            with open(one, "rb") as file:
+                os.fsync(file.fileno())
+                os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
