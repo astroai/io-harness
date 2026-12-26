@@ -5,7 +5,8 @@ could be compared, but nobody can be quicker than that.
 
 It learns where the numbers lie in the first call for a file, which is not timed, and knows it by heart afterwards. So
 it saves the work of understanding the header, which a library cannot. It also keeps the last files open, and only
-looks whether they are still the same. Where something has to be decoded, it has no answer.
+looks whether they are still the same. Where something has to be decoded, it has no answer. Nor has it one for a call
+in which Python itself takes most of the time, such as a single small box.
 """
 
 import functools
@@ -93,9 +94,6 @@ class Reader(contract.Reader):
 
     def cutouts_of(self, image, corners, size):
         return least.boxes(*image, corners, (size, size))
-
-    def cutout_of(self, image, corners, size):
-        return list(self.cutouts_of(image, corners, size))
 
     def values(self, paths, hdu, keywords):
         def header(path):
