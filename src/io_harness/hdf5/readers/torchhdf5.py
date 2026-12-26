@@ -60,7 +60,8 @@ class Reader(contract.Reader):
         return dataset.read(rows, threads=self._threads)
 
     def pieces(self, dataset, ranges):
-        return [dataset.read(slice(start, stop), threads=self._threads) for start, stop in ranges]
+        starts, stops = zip(*ranges, strict=True)
+        return list(dataset.ranges(starts, stops, threads=self._threads))
 
     def write(self, path, arrays, codec, chunks):
         how = {"compression": codec, "level": 4, "shuffle": True} if codec else {}
