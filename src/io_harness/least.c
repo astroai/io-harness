@@ -111,7 +111,7 @@ static const char *look(const struct source *s, char *room, int64_t bytes, int64
 }
 
 /* `n` big-endian items. */
-static inline __attribute__((always_inline)) void copy(char *restrict to, const char *restrict from, int64_t n, int size) {
+static void copy(char *restrict to, const char *restrict from, int64_t n, int size) {
     if (size == 1) {
         memcpy(to, from, n);
     } else if (size == 2) {
@@ -136,6 +136,14 @@ static inline __attribute__((always_inline)) void copy(char *restrict to, const 
             memcpy(to + 8 * i, &x, 8);
         }
     }
+}
+
+/* One of them, of 2, 4 or 8 bytes. */
+static inline __attribute__((always_inline)) void item(char *to, const char *from, int size) {
+    uint64_t x = 0;
+    memcpy(&x, from, size);
+    x = __builtin_bswap64(x) >> (64 - 8 * size);
+    memcpy(to, &x, size);
 }
 
 /* `n` big-endian integers of 16 bits as floats, `x * times + plus`. */
@@ -233,13 +241,13 @@ static void gather(char *restrict to, const char *restrict from, int64_t stride,
 SCALAR static void pick(char *restrict to, const char *restrict from, int64_t stride, int64_t n, int size) {
     if (size == 2)
         for (int64_t i = 0; i < n; i++)
-            copy(to + 2 * i, from + i * stride, 1, 2);
+            item(to + 2 * i, from + i * stride, 2);
     else if (size == 4)
         for (int64_t i = 0; i < n; i++)
-            copy(to + 4 * i, from + i * stride, 1, 4);
+            item(to + 4 * i, from + i * stride, 4);
     else
         for (int64_t i = 0; i < n; i++)
-            copy(to + 8 * i, from + i * stride, 1, 8);
+            item(to + 8 * i, from + i * stride, 8);
 }
 
 static void *rows(void *argument) {
@@ -437,11 +445,12 @@ int least_write(const char *path, const char *header, int64_t length, const char
 }
 
 /* `n` items for one field of rows. */
-SCALAR static void scatter(char *restrict to, const char *restrict from, int64_t stride, int64_t n, int64_t items, int size) {
+SCALAR static void scatter(char *restrict to, const char *restrict from, int64_t stride, int64_t n, int64_t items,
+                           int size) {
 #define ITEMS(bytes)                                                                                                   \
     if (items == 1 && size == bytes) {                                                                                 \
         for (int64_t i = 0; i < n; i++)                                                                                \
-            copy(to + i * stride, from + i * bytes, 1, bytes);                                                         \
+            item(to + i * stride, from + i * bytes, bytes);                                                            \
         return;                                                                                                        \
     }
     ITEMS(2)
