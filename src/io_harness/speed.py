@@ -78,6 +78,8 @@ def _race(processes, question, seconds, begin, fewest):
         entry = {"question": question.name, "reader": process.competitor.name}
         entries.append(entry)
         first = _time(process, question, ["warm up"])
+        if question.cold and first.get("times", [0])[0] > SLOW:  # the first one may have waited for a distant disk
+            first = _time(process, question, ["warm up"])
         if "times" in first and first["times"][0] > SLOW:
             first = {"failed": f"one call took {first['times'][0]:.0f} s"}
         if "times" in first:
