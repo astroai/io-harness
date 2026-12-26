@@ -41,6 +41,8 @@ class Reader(contract.Reader):
         return [image.read_subset(x, y, x + size, y + size) for y, x in corners]
 
     def cutouts_of(self, image, corners, size):
+        if hasattr(image, "read_cutouts"):  # from 2.0 on
+            return image.read_cutouts([(x, y) for y, x in corners], size)
         return torch.stack(self.cutout_of(image, corners, size))
 
     def header(self, path, hdu):
