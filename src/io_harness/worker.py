@@ -189,6 +189,8 @@ class Worker:
 
         draw = Draw(find, self.folder, (name, seed))
         first = []
+        if question.cold:
+            self.opened.pop(name, None)  # what a library keeps for an open file would not come from a cold disk
         if question.opened:
             if name not in self.opened:
                 method, given = question.opened
