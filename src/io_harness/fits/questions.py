@@ -83,6 +83,15 @@ def images():
                 files=(name,),
                 timed=False,
             )
+    for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+        yield Question(  # nothing of it is mapped yet, which costs more the more threads there are
+            f"CFHT-plain: whole image of a new file{how}",
+            "images",
+            "image",
+            lambda draw: {"path": draw.copy("CFHT-plain"), "hdu": 0},
+            files=("CFHT-plain",),
+            threads=threads,
+        )
     yield Question(
         "NICMOS: 100 new files",
         "images",
