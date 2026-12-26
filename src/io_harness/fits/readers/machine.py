@@ -249,9 +249,9 @@ class Reader(contract.Reader):
         return self.insert_rows(path, hdu, None, columns)
 
     def insert_rows(self, path, hdu, start, columns):
-        """It does not care about checksums."""
-        if self._threads > 1:
-            raise NotImplementedError("only with one thread")
+        """It does not care about checksums. It takes one thread, however many there are: Linux lets one at a time write to
+        a file, and with four this was as fast, with 16 slower.
+        """
         size = os.stat(path).st_size
         data, stride, n, fields = _fields(path, size, hdu, tuple(columns))
         if size != data + _padded(n * stride):
