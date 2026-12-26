@@ -24,6 +24,26 @@ def test_finds_the_numbers_in_every_way(image, dtype):
     assert all(np.array_equal(box, pixels[y : y + 64, x : x + 64]) for (y, x), box in zip(corners, boxes, strict=True))
 
 
+@pytest.mark.parametrize("way", [stores | how for stores in (0, least.STREAM, least.BLOCKS) for how in (0, least.MAP)])
+@pytest.mark.parametrize("shift", [0, 4, 6, 1])
+def test_each_way_of_writing_to_memory(image, monkeypatch, way, shift):
+    path, pixels = image
+    pixels = pixels.astype("i2")
+    path.write_bytes(b"xy" + pixels.astype(">i2").tobytes())
+    monkeypatch.setattr(least, "_quickest", lambda source, kind, ways, work: work(way))
+
+    def new(shape, dtype):
+        room = np.empty(np.prod(shape) * np.dtype(dtype).itemsize + 128, "u1")
+        first = -room.ctypes.data % 64 + shift
+        return np.ndarray(shape, dtype, room, first)
+
+    monkeypatch.setattr(least, "_new", new)
+    source = least.Source(path)
+    assert np.array_equal(least.numbers(source, 2, pixels.shape, "i2"), pixels)
+    scaled = least.numbers(source, 2, pixels.shape, "i2", scale=(0.5, 100))
+    assert scaled.dtype == "f4" and np.array_equal(scaled, pixels * np.float32(0.5) + 100)
+
+
 def test_leaves_the_right_order_alone(image):
     path, pixels = image
     path.write_bytes(pixels.astype("<i4").tobytes())

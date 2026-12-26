@@ -21,6 +21,7 @@ enum { MAP = 1 };    /* look at the pages of the system, and do not copy them fi
 enum { STREAM = 2 }; /* write large answers past the caches */
 enum { WHOLE = 4 };  /* ask the disk for a box as one range, and not for each of its rows */
 enum { HELP = 8 };   /* ask the disk from several threads, which only wait for it */
+enum { BLOCKS = 16 };  /* write large answers past the caches in small blocks */
 enum { PIECE = 1 << 17 }; /* fits into the second cache, so that the swap finds the bytes there */
 enum { FIRST = 1 << 14 }; /* and this fits into the first one, for rows that many fields pass over */
 
@@ -179,6 +180,45 @@ static void stream(char *restrict to, const char *restrict from, int64_t n, int 
 #endif
 }
 
+/* Write a block that is in the cache to memory, past the caches. `to` begins where a line of 64 bytes does. */
+static void pour(char *restrict to, const char *restrict block, int64_t bytes) {
+    int64_t i = 0;
+#if defined(__AVX512F__)
+    for (; i + 64 <= bytes; i += 64)
+        _mm512_stream_si512((__m512i *)(to + i), _mm512_loadu_si512(block + i));
+#elif defined(__AVX2__)
+    for (; i + 32 <= bytes; i += 32)
+        _mm256_stream_si256((__m256i *)(to + i), _mm256_loadu_si256((const __m256i *)(block + i)));
+#endif
+    memcpy(to + i, block + i, bytes - i);
+}
+
+/* The same for copy, or for scale if `times` is not 0, with numbers that are made in small blocks first. Some memory
+ * takes whole lines best without a pause between them. */
+static void stream_blocks(char *restrict to, const char *restrict from, int64_t n, int size, double times,
+                          double plus) {
+    enum { BLOCK = 1024 };
+    char block[BLOCK] __attribute__((aligned(64)));
+    int out = times != 0 ? 4 : size;
+    int64_t few = (-(uintptr_t)to & 63) / out, at = 0;
+    if ((uintptr_t)to % out || few > n)
+        few = n;
+    while (at < n) {
+        int64_t some = at < few ? few : n - at < BLOCK / out ? n - at : BLOCK / out;
+        char *place = at < few ? to : block;
+        if (times != 0)
+            scale(place, from + at * size, some, times, plus);
+        else
+            copy(place, from + at * size, some, size);
+        if (place == block)
+            pour(to + at * out, block, some * out);
+        at += some;
+    }
+#ifdef __AVX2__
+    _mm_sfence();
+#endif
+}
+
 /* Some rows of a file with rows of `stride` bytes, and of each row some fields. */
 struct field {
     int64_t offset; /* in the row */
@@ -210,10 +250,13 @@ static void neighbours(struct work *w, char *room) {
         const char *in = look(w->source, room, n, w->start + at);
         if ((w->failed = !in))
             return;
-        if (f->times != 0)
-            scale(f->to + 2 * at, in, n / 2, f->times, f->plus);
+        char *to = f->to + (f->times != 0 ? 2 * at : at);
+        if (w->way & BLOCKS)
+            stream_blocks(to, in, n / size, size, f->times, f->plus);
+        else if (f->times != 0)
+            scale(to, in, n / 2, f->times, f->plus);
         else
-            (w->way & STREAM ? stream : copy)(f->to + at, in, n / size, size);
+            (w->way & STREAM ? stream : copy)(to, in, n / size, size);
     }
 }
 
