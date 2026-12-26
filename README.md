@@ -35,6 +35,9 @@ when an answer is wrong. With `--truth old=torchfits@/another/python` it compare
 `IO_HARNESS_THREADS=16` changes the questions about 4 threads, and `IO_HARNESS_DATA` says where the files lie, for example
 on the storage that you want to know about.
 
+The Python after the `@` decides which build of a library is asked. `PYTHONPATH` does not, because the workers get one of
+their own. So install a build into an environment, one for each build that takes part.
+
 Several races may run at once. They take turns, question by question, through the lock on `/tmp/bolide-timing.lock`. Hold
 the same lock around other heavy work on the machine, such as a build (`flock /tmp/bolide-timing.lock cargo build`), but
 never around a whole `speed` command, which would then wait for itself.
