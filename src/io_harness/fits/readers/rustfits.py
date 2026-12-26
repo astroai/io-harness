@@ -5,12 +5,15 @@ import os
 import numpy as np
 import rustfits
 
-from io_harness.arrays import as_rows, native
+from io_harness.arrays import as_rows, native, native_columns
 from io_harness.fits import contract
 
 
 class Reader(contract.Reader):
     libraries = ("rustfits", "numpy")
+
+    def read(self, path, hdu):
+        return native_columns(rustfits.read(path, hdu))
 
     def image(self, path, hdu):
         with rustfits.FITS(path) as file:

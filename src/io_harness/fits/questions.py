@@ -3,6 +3,7 @@ differ in what makes that work hard.
 """
 
 import functools
+from pathlib import Path
 
 from io_harness.question import THREADS, Draw, Listed, Question, Rows, arrays, corners, in_three_ways
 
@@ -45,7 +46,7 @@ ROWS = 397_500
 
 
 def questions():
-    return [*images(), *cutouts(), *headers(), *tables(), *writes(), *changes(), *replaced(), *large()]
+    return [*images(), *simplest(), *cutouts(), *headers(), *tables(), *writes(), *changes(), *replaced(), *large()]
 
 
 def images():
@@ -107,6 +108,19 @@ def cutouts():
         image = {"opened": ("open_image", opened), "given": places, "share": many}
         yield Question(f"{name}: cutouts of an open image, one by one", ask="cutout_of", **image, **said)
         yield Question(f"{name}: cutouts of an open image, at once", ask="cutouts_of", **image, **said)
+
+
+def simplest():
+    """The one call that reads whatever there is, which is the first that people try."""
+    for name, what, group in (("LS10", "whole image", "images"), ("LS10-catalogue", "whole table", "tables")):
+        for file, which in ((Draw.copy, " of a new file"), (Draw.file, "")):
+            yield Question(
+                f"{name}: {what}{which}, by the simplest call",
+                group,
+                "read",
+                lambda draw, n=name, file=file: {"path": file(draw, n), "hdu": 1},
+                files=(name,),
+            )
 
 
 def headers():
@@ -323,6 +337,16 @@ def writes():
                 look=lambda reader, path, h=int(bool(codec)): reader.image(path, h),
                 rule=STEP if name == "XDF-pixels" and codec in ("RICE_1", "HCOMPRESS_1") else "exact",
             )
+    for name in CODECS:
+        yield Question(
+            f"write {name} as a .fits.gz",
+            "writes",
+            "write_image",
+            lambda draw, n=name: {"path": draw.new("image.fits.gz"), "pixels": draw.arrays(n), "codec": None},
+            files=(name,),
+            look=lambda reader, path: [reader.image(path, 0), Path(path).read_bytes()[:2] == b"\x1f\x8b"],
+            timed=name == "XDF-pixels",  # Python's zlib takes 14 seconds for the other
+        )
     yield Question(
         "write 100 images of 64 x 64",
         "writes",
@@ -438,6 +462,8 @@ def replaced():
         ("image", images, {"hdu": 1}),
         ("cutouts", images, {"hdu": 1, "corners": [(0, 0), (99, 150)], "size": SIDE}),
         ("table", tables, {"hdu": 1}),
+        ("read", images, {"hdu": 1}),
+        ("read", tables, {"hdu": 1}),
     ):
         yield Question(
             f"{' or '.join(names)} at the same path: {ask}",

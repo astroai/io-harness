@@ -3,7 +3,7 @@
 import fitsio
 import numpy as np
 
-from io_harness.arrays import native
+from io_harness.arrays import native, native_columns
 from io_harness.fits import contract
 
 
@@ -17,6 +17,9 @@ class Reader(contract.Reader):
 
     def versions(self):
         return super().versions() | {"cfitsio": fitsio.cfitsio_version(asfloat=False)}
+
+    def read(self, path, hdu):
+        return native_columns(fitsio.read(path, hdu, trim_strings=True))
 
     def image(self, path, hdu):
         with fitsio.FITS(path) as file:

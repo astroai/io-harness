@@ -20,6 +20,12 @@ class Reader(reader.Reader):
             return [self.finish("header", header) for header in answer]
         return [list(card) for card in answer if card[0] not in NO_VALUE] if ask == "header" else answer
 
+    def read(self, path, hdu):
+        """What is in an HDU, by the one call that is there for everything: an image, or a table with all columns. Text
+        may keep its blanks. The table has no vectors of bytes, because they could be taken for text.
+        """
+        raise NotImplementedError
+
     # ---- images ----
 
     def image(self, path, hdu):
@@ -129,7 +135,8 @@ class Reader(reader.Reader):
     # ---- writing. All return the path. ----
 
     def write_image(self, path, pixels, codec):
-        """A new file with one image, plain in HDU 0, or with a codec such as "RICE_1" in HDU 1. Codecs lose nothing,
+        """A new file with one image, plain in HDU 0, or with a codec such as "RICE_1" in HDU 1. If the path ends with
+        ".gz", the whole file is a gzip stream. Codecs lose nothing,
         except that RICE_1 and HCOMPRESS_1 store floats in steps of a quarter of the noise, as CFITSIO does.
         """
         raise NotImplementedError

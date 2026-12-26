@@ -1,5 +1,6 @@
 """torchfits, all versions from 1.4 on."""
 
+import numpy as np
 import pyarrow as pa
 import torch
 import torchfits
@@ -21,6 +22,14 @@ class Reader(contract.Reader):
 
     def take(self, array):
         return torch.from_numpy(array)
+
+    def finish(self, ask, answer):
+        if ask == "read" and isinstance(answer, dict):
+            return {name: _text(one) if _is_text(one) else one for name, one in answer.items()}
+        return super().finish(ask, answer)
+
+    def read(self, path, hdu):
+        return torchfits.read(path, hdu)
 
     def image(self, path, hdu):
         return torchfits.read_tensor(path, hdu=hdu)
@@ -179,3 +188,11 @@ class Reader(contract.Reader):
     def drop_column(self, path, hdu, name):
         table.drop_columns(path, [name], hdu)
         return path
+
+
+def _is_text(column):
+    return torch.is_tensor(column) and column.dtype == torch.uint8 and column.ndim == 2
+
+
+def _text(column):
+    return np.char.rstrip(column.numpy().view(f"S{column.shape[1]}")[:, 0])

@@ -64,6 +64,11 @@ class Reader(Fitsio):
     insert_rows, drop_column = Astropy.insert_rows, Astropy.drop_column
     write_arrow = Fitsio.write_ragged  # it gets the same as there
 
+    def read(self, path, hdu):
+        with fitsio.FITS(path) as file:
+            is_image = file[hdu].get_exttype() == "IMAGE_HDU"
+        return self.image(path, hdu) if is_image else self.table(path, hdu)
+
     def image(self, path, hdu):
         return Image(path, hdu)[()]
 

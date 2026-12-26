@@ -11,7 +11,17 @@ class Reader(contract.Reader):
     libraries = ("astropy", "numpy")
 
     def finish(self, ask, answer):
-        return without_blanks(answer) if ask == "table" else super().finish(ask, answer)
+        return (
+            without_blanks(answer)
+            if ask == "table" or (ask == "read" and isinstance(answer, dict))
+            else super().finish(ask, answer)
+        )
+
+    def read(self, path, hdu):
+        found = fits.getdata(path, hdu)
+        if found.dtype.names:
+            return {name: native(np.asarray(found[name])) for name in found.names}
+        return native(found)
 
     def image(self, path, hdu):
         with fits.open(path) as file:

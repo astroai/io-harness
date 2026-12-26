@@ -153,7 +153,7 @@ class Reader(contract.Reader):
         ) in (0, ONES)
 
     def write_image(self, path, pixels, codec):
-        if codec:
+        if codec or path.endswith(".gz"):
             raise NotImplementedError("only plain numbers")
         bits = pixels.itemsize * (-8 if pixels.dtype.kind == "f" else 8)
         cards = {"SIMPLE": "T", "BITPIX": bits, "NAXIS": pixels.ndim}

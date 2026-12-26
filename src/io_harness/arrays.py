@@ -15,6 +15,11 @@ def native(array):
     return array.astype(array.dtype.newbyteorder("="), order="C")
 
 
+def native_columns(found):
+    """The same for an array with fields, as {name: column}. An array without fields stays one."""
+    return {name: native(found[name]) for name in found.dtype.names} if found.dtype.names else native(found)
+
+
 def without_blanks(columns):
     """The same columns, and text without the blanks at its end."""
     return {
