@@ -98,7 +98,7 @@ def _hcompress(size, length):
 
 def long_tiles(folder, chance):
     """A few long tiles of the noise of a camera, which are blocks of thousands of literals for DEFLATE."""
-    shape = chance.randint(4, 12), 1 << chance.randint(16, 19)
+    shape = chance.randint(4, 12), 1 << chance.randint(17, 20)
     pixels, about = varied(chance, shape, "u1", "echoes")
     about = f"u1 {'x'.join(map(str, shape))}, {about}"
     return _own(folder, chance, pixels, about, (1, shape[1]), [IMAGE])

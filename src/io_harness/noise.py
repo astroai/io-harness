@@ -27,7 +27,7 @@ def varied(chance, shape, dtype, kind=None):
         width, middle = 2 ** chance.uniform(3, 5), 2 ** (min(bits, 16) - 2)
         values = some.normal(middle, width, size)
         for at in range(32_768, size - 8, chance.randint(50, 5000)):
-            start, length = at - chance.randint(1, 32_768), chance.randint(1, 8)
+            start, length = at - chance.randint(chance.choice((1, 16_384)), 32_768), chance.randint(3, 8)
             values[at : at + length] = values[start : start + length]
     elif kind == "sparse":
         values = np.where(some.random(size) < 0.02, some.normal(middle, width, size), middle)
@@ -72,13 +72,15 @@ def _zlib(chance, content, wrapper):
     strategies = "DEFAULT_STRATEGY", "DEFAULT_STRATEGY", "DEFAULT_STRATEGY", "FILTERED", "HUFFMAN_ONLY", "RLE", "FIXED"
     strategy, level = chance.choice(strategies), chance.randint(1, 9)
     window, memory = chance.choice((15, 15, 15, chance.randint(9, 14))), chance.choice((8, 8, 9, chance.randint(1, 9)))
+    is_usual = chance.random() < 0.5
+    if is_usual:
+        strategy, window, memory = "DEFAULT_STRATEGY", 15, chance.choice((8, 9))
     packer = zlib.compressobj(level, zlib.DEFLATED, wrapper + window, memory, getattr(zlib, f"Z_{strategy}"))
     parts, at = [], 0
-    while chance.random() < 0.2 and at < len(content):
+    while not is_usual and chance.random() < 0.2 and at < len(content):
         end = chance.randint(at, len(content))
         parts += [packer.compress(content[at:end]), packer.flush(chance.choice((zlib.Z_SYNC_FLUSH, zlib.Z_FULL_FLUSH)))]
         at = end
     parts += [packer.compress(content[at:]), packer.flush()]
-    return b"".join(
-        parts
-    ), f"level {level}, {strategy}, window {window}, memory {memory}, {len(parts) // 2 - 1} flushes"
+    how = f"zlib {level}, {strategy}, window {window}, memory {memory}, {len(parts) // 2 - 1} flushes"
+    return b"".join(parts), how

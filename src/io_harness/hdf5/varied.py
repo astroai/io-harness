@@ -19,7 +19,7 @@ def write(folder, chance):
     shape = (MANY, *_shape(chance, LARGEST // MANY)) if is_rows else _shape(chance, LARGEST)
     dtype = np.dtype(chance.choice(TYPES))
     if is_long:  # a few long chunks of the noise of a camera, which are blocks of thousands of literals for DEFLATE
-        is_rows, shape, dtype = False, (chance.randint(4, 12), 1 << chance.randint(16, 19)), np.dtype("u1")
+        is_rows, shape, dtype = False, (chance.randint(4, 12), 1 << chance.randint(17, 20)), np.dtype("u1")
     numbers, about = varied(chance, shape, dtype.newbyteorder("="), "echoes" if is_long else None)
     numbers = numbers.astype(dtype)
     path = folder / "varied.h5"
