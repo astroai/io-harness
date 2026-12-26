@@ -127,7 +127,7 @@ class Reader(contract.Reader):
         heap = _heap(path, source.size, hdu)
         if (first[1:] == ends[:-1]).all():
             return least.numbers(source, heap + int(places[0]), (int(ends[-1] - first[0]),), items), lengths
-        return np.concatenate(least.pieces(source, heap, np.stack([first, ends], axis=1), items)), lengths
+        return least.together(source, heap, np.stack([first, ends], axis=1), items), lengths
 
     def ragged_arrays(self, path, hdu, name):
         return _split(*self.ragged(path, hdu, name))

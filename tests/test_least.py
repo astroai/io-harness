@@ -41,6 +41,7 @@ def test_pieces(image, big_endian):
     ranges = [(5, 9), (0, 100_000), (629_999, 630_000), (7, 7)]
     found = least.pieces(least.Source(path), 3, ranges, "i4", big_endian)
     assert all(np.array_equal(one, pixels[slice(*piece)]) for one, piece in zip(found, ranges, strict=True))
+    assert np.array_equal(least.together(least.Source(path), 3, ranges, "i4", big_endian), np.concatenate(found))
 
 
 def test_answers_do_not_share_memory(image):

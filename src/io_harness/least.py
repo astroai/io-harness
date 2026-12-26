@@ -206,18 +206,25 @@ def boxes(source, start, shape, dtype, corners, size, big_endian=True):
 
 def pieces(source, start, ranges, dtype, big_endian=True):
     """The numbers from `first` to before `stop` for all (first, stop) in `ranges`, one array for each."""
+    ranges = np.asarray(ranges, "i8").reshape(-1, 2)
+    ends = np.cumsum(ranges[:, 1] - ranges[:, 0]).tolist()
+    answer = together(source, start, ranges, dtype, big_endian)
+    return [answer[first:end] for first, end in zip([0, *ends], ends, strict=False)]
+
+
+def together(source, start, ranges, dtype, big_endian=True):
+    """The same in one array."""
     dtype = np.dtype(dtype)
     ranges = np.asarray(ranges, "i8").reshape(-1, 2)
     lengths = ranges[:, 1] - ranges[:, 0]
     places = np.stack([start + ranges[:, 0] * dtype.itemsize, lengths], axis=1)
-    ends = np.cumsum(lengths).tolist()
     size = -dtype.itemsize if not big_endian else dtype.itemsize
 
     def work(way):
-        answer = np.empty(ends[-1], dtype)
+        answer = np.empty(lengths.sum(), dtype)
         failed = _library().least_pieces(source.way(way), places.ctypes.data, len(places), size, answer.ctypes.data)
         _checked(failed, source.path)
-        return [answer[first:end] for first, end in zip([0, *ends], ends, strict=False)]
+        return answer
 
     return _quickest(source, ("pieces", len(ranges)), WAYS, work)
 

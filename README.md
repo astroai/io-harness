@@ -64,9 +64,10 @@ Two checks for a new version of a library:
   two runs, and only points at what may be worth such a race.
 - **The machine alone** is a small C program that knows where the numbers are, and only gets them and puts their bytes in
   order. It tries several ways and keeps the quickest. A reader within 25 % of it is *at the limit of the machine*.
-  It has no answer where something has to be decoded. There, *short* says nothing about what is possible. One of the
-  ways is a mapping of the file, which kills a program when another one cuts the file off, unless it handles the signal
-  as `examples/safe_map.c` does. `IO_HARNESS_MAPS=0` shows the limit for those who only read.
+  It has no answer where something has to be decoded. There, *short* says nothing about what is possible. For a whole
+  part of a Measurement Set it copies the bytes, but does not put them into the order of the rows. One of the ways is a
+  mapping of the file, which kills a program when another one cuts the file off, unless it handles the signal as
+  `examples/safe_map.c` does. `IO_HARNESS_MAPS=0` shows the limit for those who only read.
   Nobody can reach the limit for a cold file on distant storage whose structures are scattered: a reader has to find the
   numbers first, and each step on the way there is a wait of its own.
 - **Cold** means that the file is not in the page cache, which is checked before each call. The memory of the disk or of
