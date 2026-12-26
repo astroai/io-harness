@@ -22,6 +22,8 @@ enum { STREAM = 2 }; /* write large answers past the caches */
 enum { WHOLE = 4 };  /* ask the disk for a box as one range, and not for each of its rows */
 enum { HELP = 8 };   /* ask the disk from several threads, which only wait for it */
 enum { BLOCKS = 16 };  /* write large answers past the caches in small blocks */
+enum { LARGE = 32 };   /* wait for the disk in a few large reads. Some disks are quicker so than when asked ahead */
+enum { STEP = 1 << 23 };  /* bytes of such a read */
 enum { PIECE = 1 << 17 }; /* fits into the second cache, so that the swap finds the bytes there */
 enum { FIRST = 1 << 14 }; /* and this fits into the first one, for rows that many fields pass over */
 
@@ -238,7 +240,22 @@ struct work {
     int64_t start, stride, first, last;
     const struct field *field;
     int failed;
+    char *large;      /* memory for a large read, or NULL */
+    int64_t from, to; /* the part of the file that is there now */
 };
+
+/* The address of the next bytes of this work, as `look` says it. */
+static const char *next(struct work *w, char *room, int64_t bytes, int64_t offset) {
+    if (!w->large)
+        return look(w->source, room, bytes, offset);
+    if (offset + bytes > w->to) {
+        int64_t rest = w->start + w->last * w->stride - offset, some = rest < STEP ? rest : STEP;
+        if (get(w->source, w->large, some, offset))
+            return NULL;
+        w->from = offset, w->to = offset + some;
+    }
+    return w->large + (offset - w->from);
+}
 
 static void neighbours(struct work *w, char *room) {
     const struct field *f = w->field;
@@ -251,7 +268,7 @@ static void neighbours(struct work *w, char *room) {
     }
     for (int64_t at = w->first * w->stride; at < end; at += PIECE) {
         int64_t n = end - at < PIECE ? end - at : PIECE;
-        const char *in = look(w->source, room, n, w->start + at);
+        const char *in = next(w, room, n, w->start + at);
         if ((w->failed = !in))
             return;
         char *to = f->to + (f->times != 0 ? 2 * at : at);
@@ -311,7 +328,7 @@ static void *rows(void *argument) {
     }
     for (int64_t row = w->first; row < w->last; row += many) {
         int64_t n = w->last - row < many ? w->last - row : many;
-        const char *in = look(w->source, room, n * w->stride, w->start + row * w->stride);
+        const char *in = next(w, room, n * w->stride, w->start + row * w->stride);
         if ((w->failed = !in))
             break;
         for (int k = 0; k < w->fields; k++) {
@@ -347,12 +364,13 @@ int least_rows(const struct source *source, int64_t start, int64_t stride, int64
             if (pthread_create(&helper[helpers], NULL, help, &part[helpers]))
                 break;
         }
-    } else if (source->cold) {
+    } else if (source->cold && !(way & LARGE)) {
         ahead(source, start, n * stride);
     }
     threads = threads < 1 ? 1 : threads > MOST ? MOST : threads;
     for (int k = 0; k < threads; k++)
-        work[k] = (struct work){source, fields, way, start, stride, n * k / threads, n * (k + 1) / threads, field, 0};
+        work[k] = (struct work){source, fields, way, start, stride, n * k / threads, n * (k + 1) / threads, field, 0,
+                                source->cold && way & LARGE ? malloc(STEP) : NULL, 0, 0};
     int started = 1;
     for (; started < threads; started++)
         if (pthread_create(&id[started], NULL, rows, &work[started]))
@@ -365,7 +383,7 @@ int least_rows(const struct source *source, int64_t start, int64_t stride, int64
     for (int k = 0; k < helpers; k++)
         pthread_join(helper[k], NULL);
     for (int k = 0; k < threads; k++)
-        failed |= work[k].failed;
+        failed |= work[k].failed, free(work[k].large);
     return failed ? -1 : 0;
 }
 

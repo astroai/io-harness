@@ -44,6 +44,22 @@ def test_each_way_of_writing_to_memory(image, monkeypatch, way, shift):
     assert scaled.dtype == "f4" and np.array_equal(scaled, pixels * np.float32(0.5) + 100)
 
 
+@pytest.mark.parametrize("threads", [1, 3])
+def test_large_reads_of_a_cold_file(tmp_path, monkeypatch, threads):
+    kinds = [("a", ">i4"), ("b", "S3"), ("c", ">i2")]
+    table = np.zeros(1_000_000, kinds)  # 9 MB, more than one such read
+    table["a"], table["b"], table["c"] = np.arange(1_000_000), np.arange(1_000_000) % 999, np.arange(1_000_000) % 1009
+    path = tmp_path / "table"
+    path.write_bytes(b"xyz" + table.tobytes())
+    monkeypatch.setattr(least, "_quickest", lambda source, kind, ways, work: work(ways[-1]))
+    source = least.Source(path)
+    source.cold = True
+    fields = [(0, "i4", ()), (4, "S3", ()), (7, "i2", ())]
+    found = least.rows(source, 3, table.itemsize, len(table), fields, threads)
+    assert all(np.array_equal(one, table[name]) for one, name in zip(found, "abc", strict=True))
+    assert np.array_equal(least.numbers(source, 3, (9_000_000 // 4,), "i4", threads), np.frombuffer(table.tobytes(), ">i4"))
+
+
 def test_leaves_the_right_order_alone(image):
     path, pixels = image
     path.write_bytes(pixels.astype("<i4").tobytes())

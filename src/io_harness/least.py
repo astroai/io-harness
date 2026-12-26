@@ -23,11 +23,11 @@ from io_harness.question import cached, drop
 
 SOURCE = Path(__file__).with_name("least.c")
 FLAGS = ["-std=gnu17", "-O3", "-march=native", "-ffp-contract=off", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
-MAP, STREAM, WHOLE, HELP, BLOCKS = 1, 2, 4, 8, 16  # as in least.c
+MAP, STREAM, WHOLE, HELP, BLOCKS, LARGE = 1, 2, 4, 8, 16, 32  # as in least.c
 # A mapping saves a copy. It takes care when another program cuts the file off: see examples/safe_map.c.
 WAYS = (0, MAP) if int(os.environ.get("IO_HARNESS_MAPS", 1)) else (0,)
 TRIES = 3  # of each way
-LARGE = 1 << 20  # bytes of an answer from which on its memory is used again
+KEEP = 1 << 20  # bytes of an answer from which on its memory is used again
 KEPT = 8  # pieces of such memory
 
 _best, _memory = {}, []
@@ -81,7 +81,7 @@ def _new(shape, dtype):
     """An array with arbitrary values."""
     dtype = np.dtype(dtype)
     size = int(np.prod(shape, dtype=int)) * dtype.itemsize
-    if size < LARGE:
+    if size < KEEP:
         return np.empty(shape, dtype)
     for memory in _memory:
         if memory.nbytes == size and sys.getrefcount(memory) == 3:  # the list, the loop and the question itself
@@ -192,6 +192,8 @@ def rows(source, start, stride, n, fields, threads=1, big_endian=True, scale=Non
     if source.cold:  # the disk takes so long that it does not matter how the last numbers get to memory
         stores, waits = (0, STREAM), (0, HELP)
     ways = [a | b | c for a in WAYS for b in stores for c in waits]
+    if source.cold:
+        ways += [LARGE | b for b in stores]
     return _quickest(source, ("rows", stride, n, threads, bool(scale), *map(str, fields)), ways, work)
 
 
