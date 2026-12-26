@@ -83,6 +83,10 @@ class Reader(contract.Reader):
             return Silent()
         return self.cutouts_of(self.open_image(path, hdu), corners, size)
 
+    def cutout_from(self, paths, hdu, corners, size):
+        found = [self.cutouts(path, hdu, [corner], size) for path, corner in zip(paths, corners, strict=True)]
+        return Silent() if isinstance(found[0], Silent) else [one[0] for one in found]
+
     def open_image(self, path, hdu):
         source = self._source(path)
         return source, *_pixels(path, source.size, hdu)

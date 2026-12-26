@@ -32,6 +32,9 @@ class Reader(contract.Reader):
         with fitsio.FITS(path) as file:
             return self.cutouts_of(file[hdu], corners, size)
 
+    def cutout_from(self, paths, hdu, corners, size):
+        return [self.cutouts(path, hdu, [corner], size)[0] for path, corner in zip(paths, corners, strict=True)]
+
     def open_image(self, path, hdu):
         self._open = fitsio.FITS(path)  # has to live as long as the image
         return self._open[hdu]

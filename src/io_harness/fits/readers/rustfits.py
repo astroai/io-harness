@@ -26,6 +26,9 @@ class Reader(contract.Reader):
     def cutouts(self, path, hdu, corners, size):
         return self.cutouts_of(self.open_image(path, hdu), corners, size)
 
+    def cutout_from(self, paths, hdu, corners, size):
+        return [self.cutouts(path, hdu, [corner], size)[0] for path, corner in zip(paths, corners, strict=True)]
+
     def open_image(self, path, hdu):
         self._open = rustfits.FITS(path)
         image = self._open[hdu]

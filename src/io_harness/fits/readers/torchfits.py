@@ -43,6 +43,9 @@ class Reader(contract.Reader):
         with torchfits.open_subset_reader(path, hdu) as image:
             return self.cutouts_of(image, corners, size)
 
+    def cutout_from(self, paths, hdu, corners, size):
+        return [self.cutouts(path, hdu, [corner], size)[0] for path, corner in zip(paths, corners, strict=True)]
+
     def open_image(self, path, hdu):
         return torchfits.open_subset_reader(path, hdu)
 

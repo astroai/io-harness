@@ -138,6 +138,19 @@ class Draw:
     def copy(self, name):
         return self.copies(name)[0]
 
+    def kept(self, name, n):
+        """Paths of `n` copies of a file that are the same in every draw. That is quicker than new ones, and enough for
+        a cold question, because a dropped file is as cold as a new one.
+        """
+        source, folder = self.find(name), self.folder / "kept" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        made = [folder / f"{i}{''.join(source.suffixes)}" for i in range(n)]
+        for path in made:
+            if not path.exists():
+                shutil.copyfile(source, path)
+        self.paths += map(str, made)
+        return [str(path) for path in made]
+
     def one_of(self, *names):
         """The path of a copy of one of these files, which is the same path in every draw. So a library that remembers
         what was there gives an old answer.

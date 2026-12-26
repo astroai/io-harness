@@ -34,6 +34,9 @@ class Reader(contract.Reader):
         with fits.open(path) as file:
             return self.cutouts_of(file[hdu], corners, size)
 
+    def cutout_from(self, paths, hdu, corners, size):
+        return [self.cutouts(path, hdu, [corner], size)[0] for path, corner in zip(paths, corners, strict=True)]
+
     def open_image(self, path, hdu):
         return fits.open(path)[hdu]
 

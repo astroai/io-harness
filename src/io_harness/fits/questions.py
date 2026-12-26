@@ -35,6 +35,7 @@ OTHERS = {  # only the pixels are compared, because their codecs are among the o
     "EUVE": (1, 2, 3, 4),
 }
 MANY = {"ZTF": 20}  # cutouts in a long row of them. ZTF has a single tile, which takes most readers 10 ms each time
+TRAINED, FILES = ("LS10", "PS1-mask", "XDF-gzip", "CFHT-plain"), 16  # a training takes a box here and a box there
 CODECS = {
     "CFHT-pixels": (None, "RICE_1", "GZIP_1", "GZIP_2", "HCOMPRESS_1"),
     "XDF-pixels": (None, "RICE_1", "GZIP_2", "HCOMPRESS_1"),
@@ -96,8 +97,9 @@ def cutouts():
     for name, (hdu, shape) in (SURVEYS | PLAIN).items():
         many = MANY.get(name, 200)
 
-        def some(draw, n=1, name=name, hdu=hdu, shape=shape):
-            return {"path": draw.file(name), "hdu": hdu, "corners": corners(draw, shape, SIDE, n), "size": SIDE}
+        def some(draw, n=1, name=name, hdu=hdu, shape=shape, **files):
+            files = files or {"path": draw.file(name)}
+            return {**files, "hdu": hdu, "corners": corners(draw, shape, SIDE, n), "size": SIDE}
 
         def places(draw, shape=shape, many=many):
             return {"corners": corners(draw, shape, SIDE, many), "size": SIDE}
@@ -116,6 +118,15 @@ def cutouts():
                     draws=10 if n == 1 and not cold else 1,
                     **said,
                 )
+        if name in TRAINED:
+            yield Question(
+                f"{name}: 1 cutout from each of {FILES} files, cold",
+                ask="cutout_from",
+                given=lambda draw, name=name, some=some: some(draw, FILES, paths=draw.kept(name, FILES)),
+                cold=True,
+                share=FILES,
+                **said,
+            )
         image = {"opened": ("open_image", opened), "given": places, "share": many}
         yield Question(f"{name}: cutouts of an open image, one by one", ask="cutout_of", **image, **said)
         yield Question(f"{name}: cutouts of an open image, at once", ask="cutouts_of", **image, **said)

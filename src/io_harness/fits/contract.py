@@ -40,6 +40,10 @@ class Reader(reader.Reader):
         """Open the file and read boxes of `size` x `size`, whose lowest pixels are `corners`, as [n, size, size]."""
         raise NotImplementedError
 
+    def cutout_from(self, paths, hdu, corners, size):
+        """One box from each file, which is opened for that, as a list of [size, size]."""
+        raise NotImplementedError
+
     def open_image(self, path, hdu):
         """An open image for the next two."""
         raise NotImplementedError
