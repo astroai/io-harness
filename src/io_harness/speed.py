@@ -20,6 +20,7 @@ from io_harness.process import Died, Process
 
 LOCK = "/tmp/bolide-timing.lock"  # that all projects on this machine hold while they measure
 BATCH = 0.02  # seconds that a batch should take, so that quick calls are not lost in the noise of the clock
+TRIES = 3  # calls that tell how many a batch should have
 FEWEST, MOST = 5, 60  # rounds, in all passes and in one
 SLOW = 15  # seconds. A reader that needs longer for its first call is not asked again
 CLOSE = 0.03  # the range of the times, relative to the time, at which it is known well enough
@@ -84,7 +85,7 @@ def _race(processes, question, seconds, begin, fewest):
             first = {"failed": f"one call took {first['times'][0]:.0f} s"}
         if "times" in first:
             entry |= {"times": [], "cpu": []}
-            calls[process] = max(1, min(1000, round(BATCH / max(first["times"][0], 1e-7))))
+            calls[process] = _calls(process, question, first["times"][0])
             runners.append((process, entry))
         else:
             entry["failed"] = first["failed"]
@@ -92,14 +93,17 @@ def _race(processes, question, seconds, begin, fewest):
     while runners and n < MOST:
         turn = n % len(runners)
         for process, entry in runners[turn:] + runners[:turn]:
-            # Whoever is quicker gets more calls. The first ones are the same for all.
-            took = _time(process, question, [f"{begin + n}.{i}" for i in range(calls[process])], begin + n)
+            # Whoever is quicker gets more calls. The first ones are the same for all. When there are several, the one
+            # before them does not count: it finds what others have left in the caches of the processor, and who makes
+            # few calls would suffer more from that.
+            extra = calls[process] > 1 and not question.cold
+            took = _time(process, question, [f"{begin + n}.{i}" for i in range(-extra, calls[process])], begin + n)
             if "failed" in took:
                 entry.clear()
                 entry |= {"question": question.name, "reader": process.competitor.name, "failed": took["failed"]}
             else:
-                entry["times"].append(took["times"])
-                entry["cpu"].append(took["cpu"])
+                entry["times"].append(took["times"][extra:])
+                entry["cpu"].append(took["cpu"][extra:])
         runners = [(process, entry) for process, entry in runners if "times" in entry]
         n += 1
         spent = time.monotonic() - start > seconds * len(processes)
@@ -111,6 +115,14 @@ def _race(processes, question, seconds, begin, fewest):
         with contextlib.suppress(Died):
             process.ask("close", question=question.name)
     return {entry["reader"]: entry for entry in entries}
+
+
+def _calls(process, question, first):
+    """How many calls make a batch. One slow moment must not decide that."""
+    if first < BATCH * 10 and not question.cold:
+        again = _time(process, question, [f"count {i}" for i in range(TRIES)], 0)
+        first = min([first, *again.get("times", [])])
+    return max(1, min(1000, round(BATCH / max(first, 1e-7))))
 
 
 def _time(process, question, seeds, turn=None):

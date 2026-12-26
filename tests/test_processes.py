@@ -7,6 +7,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -103,6 +105,18 @@ def test_passes_ask_everything_again(toy, monkeypatch):
     assert able == [["good", "bad"]] * len(names) + [["good"]] * len(names)
     good = [entry for entry in found if "times" in entry]
     assert len(good) == len(names) and all(len(e["times"]) == len(e["cpu"]) >= 6 for e in good)
+
+
+def test_a_slow_first_call_neither_counts_nor_changes_the_number_of_calls(monkeypatch):
+    def time_(process, question, seeds, turn=None):
+        times = [0.015] + [0.001] * (len(seeds) - 1)  # as if others had left the caches of the processor cold
+        return {"times": times, "cpu": times}
+
+    monkeypatch.setattr(speed, "_time", time_)
+    process, question = Mock(), SimpleNamespace(name="quick", cold=False)
+    process.competitor.name = "one"
+    entry = speed._race([process], question, 0.01, 0, 5)["one"]
+    assert entry["times"] == [[0.001] * 20] * len(entry["times"])
 
 
 def test_a_reader_works_again_after_its_death(wrong):

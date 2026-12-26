@@ -58,6 +58,10 @@ struct source *least_open(const char *path, int64_t end, int way, int cold) {
     return s;
 }
 
+void least_warm(struct source *s) {
+    s->cold = 0;
+}
+
 void least_close(struct source *s) {
     if (s->map)
         munmap(s->map, s->length);

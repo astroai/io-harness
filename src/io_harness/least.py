@@ -55,6 +55,7 @@ def _library():
     text, long, number, address = ctypes.c_char_p, ctypes.c_int64, ctypes.c_int, ctypes.c_void_p
     for name, takes, gives in (
         ("least_open", [text, long, number, number], address),
+        ("least_warm", [address], None),
         ("least_close", [address], None),
         ("least_rows", [address, long, long, long, address, number, number, number], number),
         ("least_where", [address, long, long, long, long, ctypes.c_double, address, number], long),
@@ -104,6 +105,12 @@ class Source:
             _checked(self.ways[way] is None, self.path)
         return self.ways[way]
 
+    def warm(self):
+        """The disk need not be asked any more."""
+        self.cold = False
+        for one in self.ways.values():
+            _library().least_warm(one)
+
     def close(self):
         for one in self.ways.values():
             _library().least_close(one)
@@ -114,27 +121,42 @@ class Source:
 
 def _quickest(source, kind, ways, work):
     """The answer of `work(way)` in the way that is the best for requests of this kind."""
-    cold = source.cold
-    kind = (*kind, source.size, cold)
-    if len(ways) == 1:
-        (_best[kind],) = ways
-    if kind not in _best:
-        took = dict.fromkeys(ways, float("inf"))
-        for way in [*ways] * TRIES:
-            if cold:
-                _drop(source)
-            start = time.perf_counter()
-            work(way)
-            took[way] = min(took[way], time.perf_counter() - start)
-        _best[kind] = min(took, key=took.get)
+    kind = (*kind, source.size, source.cold)
+    if (*kind, True) not in _best:
+        _try(source, kind, ways, work)
+    try:
+        return work(_best[*kind, MAP in source.ways])
+    finally:
+        source.warm()
+
+
+def _try(source, kind, ways, work):
+    """Find the best way for a file that is not mapped yet, and for one that is: to map it can take longer than to read
+    it. A cold file is never mapped.
+    """
+    cold, mapped = source.cold, MAP in source.ways
+    states = (False,) if cold else (False, True)
+    took = {state: dict.fromkeys(ways, float("inf")) for state in states}
+    for way in ways * TRIES if len(ways) > 1 else ():
         if cold:
             _drop(source)
-    try:
-        return work(_best[kind])
-    finally:
-        if cold:
-            source.close()  # what is open believes that the file is cold, which it no longer is
-            source.cold = False
+        source.close()
+        for state in states:
+            start = time.perf_counter()
+            work(way)
+            took[state][way] = min(took[state][way], time.perf_counter() - start)
+    for state in (False, True):
+        found = took[state and not cold]
+        best = min(found, key=found.get)
+        if cold:  # the disk is never the same twice, and a mapping helps whoever reads the file again
+            best = min(
+                (way for way in ways if way & MAP and found[way] < 1.1 * found[best]), key=found.get, default=best
+            )
+        _best[*kind, state] = best
+    if cold:
+        _drop(source)
+    elif not mapped:
+        source.close()
 
 
 def _drop(source):

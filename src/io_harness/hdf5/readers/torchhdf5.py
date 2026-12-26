@@ -1,5 +1,6 @@
 """torchhdf5, which reads HDF5 in Rust, straight into tensors of PyTorch."""
 
+import torch  # noqa: F401  # torchhdf5 imports it for the first tensor, which would count as time and memory of that
 import torchhdf5 as h5
 
 from io_harness.hdf5 import contract
