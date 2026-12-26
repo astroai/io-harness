@@ -6,7 +6,7 @@ import h5py
 import hdf5plugin
 import numpy as np
 
-from io_harness.arrays import deflated, varied
+from io_harness.noise import deflated, varied
 
 DATASET, WHOLE = "train", "Fashion-MNIST: whole dataset"
 ROWS, MANY = "Fashion-MNIST: 256 random rows", 60_000  # is about a dataset with so many

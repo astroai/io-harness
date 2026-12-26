@@ -1,6 +1,6 @@
 import numpy as np
 
-from io_harness.arrays import varied
+from io_harness.noise import varied
 
 
 def write(folder, chance):

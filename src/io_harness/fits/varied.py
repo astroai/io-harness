@@ -5,7 +5,7 @@ import math
 import fitsio
 import numpy as np
 
-from io_harness.arrays import deflated, varied
+from io_harness.noise import deflated, varied
 
 IMAGE, FIRST, GZ, TABLE, CUTOUTS = (
     "LS10: whole image",  # HDU 1
