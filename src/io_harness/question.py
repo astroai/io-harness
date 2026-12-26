@@ -192,6 +192,16 @@ def _library():
     return library
 
 
+def fill(path):
+    """Have all of a file, or of a folder, in the page cache."""
+    for one in _files(path):
+        found = _pages(one)
+        if not found or found[0] < found[1]:
+            with open(one, "rb", buffering=0) as file:
+                while file.read(1 << 22):
+                    pass
+
+
 def drop(paths):
     """Drop files, and all files in folders, from the page cache. Only Linux can do that, and only for files that nobody
     has mapped.

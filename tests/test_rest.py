@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from io_harness import names, reader, report, stats
-from io_harness.question import cached, drop
+from io_harness.question import cached, drop, fill
 
 
 def test_speedup_ignores_what_hits_both():
@@ -44,6 +44,9 @@ def test_a_dropped_file_is_cold(tmp_path):
     assert cached(path) == 1
     drop([tmp_path])
     assert cached(tmp_path) == 0
+    fill(tmp_path)
+    assert cached(path) == 1
+    drop([tmp_path])
     with open(path, "rb") as file:
         file.read(1)
     assert 0 < cached(path) <= 1

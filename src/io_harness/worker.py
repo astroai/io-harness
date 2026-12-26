@@ -23,7 +23,7 @@ from pathlib import Path
 
 from io_harness import answers, data, reader
 from io_harness import family as families
-from io_harness.question import Draw, NotOffered, Silent, cached, drop
+from io_harness.question import Draw, NotOffered, Silent, cached, drop, fill
 
 CROWD = 6  # threads that ask at the same moment
 
@@ -35,6 +35,7 @@ class Worker:
         self.offered = reader.offers(self.reader, family)
         self.questions = {q.name: q for q in families.module(family, "questions").questions()}
         self.opened = {}
+        self.warm = set()  # files that are in the page cache since the question began
         self.threads = None
 
     def hello(self):
@@ -153,6 +154,7 @@ class Worker:
 
     def close(self, question):
         self.opened.pop(question, None)
+        self.warm.clear()
         self.reader.forget()  # a file that stays mapped here would never be cold for the others
         gc.collect()
         return {}
@@ -187,6 +189,11 @@ class Worker:
                     raise RuntimeError(f"this system does not tell whether {path} is in the page cache")
                 if share > 0.001:
                     raise RuntimeError(f"{share:.1%} of {path} stays in the page cache. Something may have it mapped")
+        elif timed:  # a cold question before this one has dropped them, and whoever comes first would pay for that
+            for path in set(draw.paths) - self.warm:
+                if not Path(path).is_relative_to(self.folder):
+                    fill(path)
+                    self.warm.add(path)
         return question, lambda: method(*first, **given)
 
     def _take(self, given):
