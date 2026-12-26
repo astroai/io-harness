@@ -119,6 +119,21 @@ def test_a_slow_first_call_neither_counts_nor_changes_the_number_of_calls(monkey
     assert entry["times"] == [[0.001] * 20] * len(entry["times"])
 
 
+def test_a_reader_that_fails_closes_its_files_before_the_others_go_on(monkeypatch):
+    seen, bad, good = [], Mock(), Mock()
+    bad.competitor.name, good.competitor.name = "bad", "good"
+    bad.ask.side_effect = lambda *_, **__: seen.append("bad closes")
+
+    def time_(process, question, seeds, turn=None):
+        seen.append(process.competitor.name)
+        return {"failed": "no"} if process is bad else {"times": [1.0] * len(seeds), "cpu": [1.0] * len(seeds)}
+
+    monkeypatch.setattr(speed, "_time", time_)
+    entries = speed._race([bad, good], SimpleNamespace(name="cold", cold=True), 0.01, 0, 5)
+    assert entries["bad"]["failed"] == "no" and "times" in entries["good"]
+    assert seen[:3] == ["bad", "bad closes", "good"]
+
+
 def test_a_reader_works_again_after_its_death(wrong):
     with pytest.raises(Died, match="no answer in 2 s"):
         wrong.ask("answer", question="part", seed=0, path=str(wrong.folder / "x"))

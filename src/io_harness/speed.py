@@ -89,6 +89,7 @@ def _race(processes, question, seconds, begin, fewest):
             runners.append((process, entry))
         else:
             entry["failed"] = first["failed"]
+            _close([process], question)  # what it opened before it failed would keep the disk warm for the others
     start, n = time.monotonic(), 0
     while runners and n < MOST:
         turn = n % len(runners)
@@ -111,10 +112,14 @@ def _race(processes, question, seconds, begin, fewest):
             break
         if n >= min(3, fewest) and time.monotonic() - start > 3 * seconds * len(processes):  # each call takes seconds
             break
+    _close(processes, question)
+    return {entry["reader"]: entry for entry in entries}
+
+
+def _close(processes, question):
     for process in processes:
         with contextlib.suppress(Died):
             process.ask("close", question=question.name)
-    return {entry["reader"]: entry for entry in entries}
 
 
 def _calls(process, question, first):
