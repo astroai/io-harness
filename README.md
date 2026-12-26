@@ -76,9 +76,14 @@ Two checks for a new version of a library:
   leaves nothing there, and then the next reading, or another process, has to wait for the disk again.
 - **One thread** is what a question allows unless its name says otherwise, and it gets one core for it (on Linux), another
   one in each round. A library that starts more threads all the same gains nothing by them.
-- A question gets new places, rows and names of files in each round, the same for all readers.
+- A question gets new places, rows and names of files in each round, the same for all readers. Whoever is quick answers
+  several times in a round, for 20 ms in all, and the first of these does not count, because it finds in the caches what
+  the others have left there. Cold calls all count.
+- **A loop over cold files** can end differently from a single cold call. After a pause the machine has to wake up, which
+  takes all the same time, and what is read ahead for one file can delay the next. A training sees the loop.
 - **Memory**: `--way threads` keeps 6 answers for each of the `-j` workers. With the files of `--large`, of 5 GB each, that
-  can be more than the machine has, so ask for those with `-j 1` and `-q`.
+  can be more than the machine has, so ask for those with `-j 1` and `-q`. Each answer that is compared lies in a file, that
+  of the truth as well, in the folder that `TMPDIR` names.
 
 ## Plug in
 
