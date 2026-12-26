@@ -63,6 +63,18 @@ def test_fields_of_rows(tmp_path, order):
     assert all(np.array_equal(got, rows[name]) for name, got in zip("abd", (a, b, d), strict=True))
 
 
+def test_rows_into_a_file(tmp_path):
+    rows = np.zeros(50_000, [("a", ">i4"), ("b", ">f8", (3,)), ("c", ">i2")])
+    rows["a"], rows["b"], rows["c"] = np.arange(50_000), np.arange(150_000).reshape(-1, 3), np.arange(50_000) % 999
+    path, columns = tmp_path / "rows", [rows[name].astype(rows[name].dtype.newbyteorder("=")) for name in "bca"]
+    path.write_bytes(b"xyz")
+    least.put(path, 3, rows.itemsize, columns, [(4, "f8", (3,)), (28, "i2", ()), (0, "i4", ())])
+    assert path.read_bytes() == b"xyz" + rows.tobytes()
+    least.shift(path, 1000, 3 + rows.nbytes, 77)
+    found = path.read_bytes()
+    assert found[1077:] == (b"xyz" + rows.tobytes())[1000:] and found[:1000] == (b"xyz" + rows.tobytes())[:1000]
+
+
 def test_scaled_numbers_and_sums(image):
     path, pixels = image
     words = pixels.astype(">i2").tobytes()

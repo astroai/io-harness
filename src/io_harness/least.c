@@ -22,6 +22,15 @@ enum { STREAM = 2 }; /* write large answers past the caches */
 enum { WHOLE = 4 };  /* ask the disk for a box as one range, and not for each of its rows */
 enum { HELP = 8 };   /* ask the disk from several threads, which only wait for it */
 enum { PIECE = 1 << 17 }; /* fits into the second cache, so that the swap finds the bytes there */
+enum { FIRST = 1 << 14 }; /* and this fits into the first one, for rows that many fields pass over */
+
+/* For loops over rows: compilers know instructions that gather and scatter numbers, but these are slower than one move
+ * after the other. */
+#ifdef __clang__
+#define SCALAR
+#else
+#define SCALAR __attribute__((optimize("no-tree-vectorize")))
+#endif
 
 struct source {
     int file;
@@ -102,7 +111,7 @@ static const char *look(const struct source *s, char *room, int64_t bytes, int64
 }
 
 /* `n` big-endian items. */
-static void copy(char *restrict to, const char *restrict from, int64_t n, int size) {
+static inline __attribute__((always_inline)) void copy(char *restrict to, const char *restrict from, int64_t n, int size) {
     if (size == 1) {
         memcpy(to, from, n);
     } else if (size == 2) {
@@ -220,6 +229,19 @@ static void gather(char *restrict to, const char *restrict from, int64_t stride,
 #undef ITEMS
 }
 
+/* One big-endian item from each row. */
+SCALAR static void pick(char *restrict to, const char *restrict from, int64_t stride, int64_t n, int size) {
+    if (size == 2)
+        for (int64_t i = 0; i < n; i++)
+            copy(to + 2 * i, from + i * stride, 1, 2);
+    else if (size == 4)
+        for (int64_t i = 0; i < n; i++)
+            copy(to + 4 * i, from + i * stride, 1, 4);
+    else
+        for (int64_t i = 0; i < n; i++)
+            copy(to + 8 * i, from + i * stride, 1, 8);
+}
+
 static void *rows(void *argument) {
     struct work *w = argument;
     char piece[PIECE + 64], *room = (char *)(((uintptr_t)piece + 63) & ~(uintptr_t)63);
@@ -245,12 +267,8 @@ static void *rows(void *argument) {
             const char *from = in + f->offset;
             if (f->size < 0 || size == 1) {
                 gather(to, from, w->stride, n, bytes);
-            } else if (f->items == 1 && f->size == 4) {
-                for (int64_t i = 0; i < n; i++)
-                    copy(to + 4 * i, from + i * w->stride, 1, 4);
-            } else if (f->items == 1 && f->size == 8) {
-                for (int64_t i = 0; i < n; i++)
-                    copy(to + 8 * i, from + i * w->stride, 1, 8);
+            } else if (f->items == 1) {
+                pick(to, from, w->stride, n, size);
             } else {
                 for (int64_t i = 0; i < n; i++)
                     copy(to + i * bytes, from + i * w->stride, f->items, size);
@@ -415,6 +433,57 @@ int least_write(const char *path, const char *header, int64_t length, const char
         failed = write(file, piece, some * size) != some * size;
     }
     failed |= padding && write(file, zeros, padding) != padding;
+    return close(file) || failed ? -1 : 0;
+}
+
+/* `n` items for one field of rows. */
+SCALAR static void scatter(char *restrict to, const char *restrict from, int64_t stride, int64_t n, int64_t items, int size) {
+#define ITEMS(bytes)                                                                                                   \
+    if (items == 1 && size == bytes) {                                                                                 \
+        for (int64_t i = 0; i < n; i++)                                                                                \
+            copy(to + i * stride, from + i * bytes, 1, bytes);                                                         \
+        return;                                                                                                        \
+    }
+    ITEMS(2)
+    ITEMS(4)
+    ITEMS(8)
+#undef ITEMS
+    for (int64_t i = 0; i < n; i++)
+        copy(to + i * stride, from + i * items * size, items, size);
+}
+
+/* Big-endian rows from columns into a file that is there. It is the reverse of least_rows, and `to` is where a column
+ * comes from. */
+int least_put(const char *path, int64_t start, int64_t stride, int64_t n, const struct field *field, int fields) {
+    char piece[PIECE];
+    int64_t few = FIRST / stride, many = few ? PIECE / (few * stride) * few : 0;
+    int file = open(path, O_WRONLY | O_CLOEXEC);
+    if (file < 0)
+        return -1;
+    int failed = !many;
+    for (int64_t row = 0; row < n && !failed; row += many) {
+        int64_t end = n - row < many ? n : row + many;
+        for (int64_t at = row; at < end; at += few)
+            for (const struct field *f = field; f < field + fields; f++)
+                scatter(piece + (at - row) * stride + f->offset, f->to + at * f->items * f->size, stride,
+                        end - at < few ? end - at : few, f->items, (int)f->size);
+        failed = pwrite(file, piece, (end - row) * stride, start + row * stride) != (end - row) * stride;
+    }
+    return close(file) || failed ? -1 : 0;
+}
+
+/* Move the bytes from `start` to `end` of a file towards its end, the last ones first. */
+int least_shift(const char *path, int64_t start, int64_t end, int64_t by) {
+    char piece[PIECE];
+    int file = open(path, O_RDWR | O_CLOEXEC);
+    if (file < 0)
+        return -1;
+    int failed = 0;
+    while (end > start && !failed) {
+        int64_t bytes = end - start < PIECE ? end - start : PIECE;
+        end -= bytes;
+        failed = pread(file, piece, bytes, end) != bytes || pwrite(file, piece, bytes, end + by) != bytes;
+    }
     return close(file) || failed ? -1 : 0;
 }
 

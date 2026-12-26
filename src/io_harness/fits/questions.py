@@ -294,14 +294,20 @@ def writes():
         look=lambda reader, path: reader.image(path, 0),
         share=100,
     )
-    yield Question(
-        "write DESI-columns, 397,500 rows of 20 columns",
-        "writes",
-        "write_table",
-        lambda draw: {"path": draw.new("table.fits"), "columns": draw.arrays("DESI-columns")},
-        files=("DESI-columns",),
-        look=lambda reader, path: reader.table(path, 1),
-    )
+    for threads in (1, THREADS):
+        yield Question(
+            f"write DESI-columns, 397,500 rows of 20 columns{_and(threads)}",
+            "writes",
+            "write_table",
+            lambda draw: {"path": draw.new("table.fits"), "columns": draw.arrays("DESI-columns")},
+            files=("DESI-columns",),
+            look=lambda reader, path: reader.table(path, 1),
+            threads=threads,
+        )
+
+
+def _and(threads):
+    return f", {threads} threads" if threads > 1 else ""
 
 
 def replaced():
@@ -464,4 +470,5 @@ def changes():
         ("insert a column", "insert_column", lambda draw: numbers(draw, name="NEW", values=one(draw))),
         ("take out a column", "drop_column", lambda draw: numbers(draw, name="TARGETID")),
     ):
-        yield Question(f"DESI-numbers: {what}", ask=ask, given=given, **said)
+        for threads in (1, THREADS) if ask == "insert_rows" else (1,):
+            yield Question(f"DESI-numbers: {what}{_and(threads)}", ask=ask, given=given, threads=threads, **said)

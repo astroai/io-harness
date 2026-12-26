@@ -62,6 +62,8 @@ def _library():
         ("least_pieces", [address, address, long, number, address], number),
         ("least_bytes", [text, long, long, address], number),
         ("least_write", [text, text, long, address, long, number, long], number),
+        ("least_put", [text, long, long, long, address, number], number),
+        ("least_shift", [text, long, long, long], number),
         ("least_sum", [address, long, long, address], number),
     ):
         function = getattr(library, name)
@@ -240,6 +242,17 @@ def write(path, header, array, padding):
     """A new file with a header, big-endian numbers, and some zeros."""
     place = array.ctypes.data, array.size, array.itemsize, padding
     _checked(_library().least_write(os.fsencode(path), header, len(header), *place), path)
+
+
+def put(path, start, stride, columns, fields):
+    """Write `columns` as big-endian rows of `stride` bytes into a file. Each has a field, as for `rows`."""
+    place = start, stride, len(columns[0]), _described(fields, columns), len(fields)
+    _checked(_library().least_put(os.fsencode(path), *place), path)
+
+
+def shift(path, start, end, by):
+    """Move the bytes from `start` to `end` in a file by so many towards its end."""
+    _checked(_library().least_shift(os.fsencode(path), start, end, by), path)
 
 
 def total(source, start, size):

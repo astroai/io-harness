@@ -12,6 +12,7 @@ import functools
 import os
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -154,9 +155,57 @@ class Reader(contract.Reader):
         bits = pixels.itemsize * (-8 if pixels.dtype.kind == "f" else 8)
         cards = {"SIMPLE": "T", "BITPIX": bits, "NAXIS": pixels.ndim}
         cards |= {f"NAXIS{i}": length for i, length in enumerate(reversed(pixels.shape), 1)}
-        text = "".join(f"{name:8}= {value!s:>20}".ljust(80) for name, value in cards.items()) + "END"
-        least.write(path, text.ljust(BLOCK).encode(), pixels, -pixels.nbytes % BLOCK)
+        least.write(path, _header(cards), pixels, -pixels.nbytes % BLOCK)
         return path
+
+    def write_table(self, path, columns):
+        if self._threads > 1:
+            raise NotImplementedError("only with one thread")
+        letters = {dtype: letter for letter, dtype in LETTERS.items() if letter != "B"}
+        kinds = [letters.get(column.dtype.str[1:]) for column in columns.values()]
+        if None in kinds or any(column.ndim > 1 for column in columns.values()):
+            raise NotImplementedError("only one number in a row")
+        stride, n = sum(column.itemsize for column in columns.values()), len(next(iter(columns.values())))
+        sizes = {"BITPIX": 8, "NAXIS": 2, "NAXIS1": stride, "NAXIS2": n, "PCOUNT": 0, "GCOUNT": 1}
+        cards = {"XTENSION": "'BINTABLE'"} | sizes | {"TFIELDS": len(columns)}
+        fields, place = [], 0
+        for i, (name, kind, column) in enumerate(zip(columns, kinds, columns.values(), strict=True), 1):
+            cards |= {f"TTYPE{i}": f"'{name:8}'", f"TFORM{i}": f"'{kind:8}'"}
+            fields.append((place, column.dtype, ()))
+            place += column.itemsize
+        header = _header({"SIMPLE": "T", "BITPIX": 8, "NAXIS": 0, "EXTEND": "T"}) + _header(cards)
+        Path(path).write_bytes(header)
+        least.put(path, len(header), stride, list(columns.values()), fields)
+        os.truncate(path, len(header) + _padded(n * stride))
+        return path
+
+    def append(self, path, hdu, columns):
+        return self.insert_rows(path, hdu, None, columns)
+
+    def insert_rows(self, path, hdu, start, columns):
+        """It does not care about checksums."""
+        if self._threads > 1:
+            raise NotImplementedError("only with one thread")
+        size = os.stat(path).st_size
+        data, stride, n, fields = _fields(path, size, hdu, tuple(columns))
+        if size != data + _padded(n * stride):
+            raise NotImplementedError("only at the end of a file")
+        more, place = len(next(iter(columns.values()))), data + (n if start is None else start) * stride
+        least.shift(path, place, data + n * stride, more * stride)
+        least.put(path, place, stride, list(columns.values()), fields)
+        with open(path, "r+b", buffering=0) as file:
+            os.pwrite(file.fileno(), b"%20d" % (n + more), _card(path, size, hdu, b"NAXIS2") + 10)
+            os.ftruncate(file.fileno(), data + _padded((n + more) * stride))
+        return path
+
+
+def _header(cards):
+    text = "".join(f"{name:8}= {value!s:>20}".ljust(80) for name, value in cards.items()) + "END"
+    return text.ljust(_padded(len(text))).encode()
+
+
+def _padded(size):
+    return size + -size % BLOCK
 
 
 def _where(source, path, hdu, names, column, bound):
@@ -208,6 +257,16 @@ def _same(function):
 def _layout(path, size, hdu):
     """(the values in the header, where the data begin)"""
     return _find(path, hdu)
+
+
+@_same
+def _card(path, size, hdu, name):
+    """Where a card of a header begins."""
+    header, start = _layout(path, size, hdu)
+    with open(path, "rb") as file:
+        file.seek(header["at"])
+        cards = file.read(start - header["at"])
+    return header["at"] + next(at for at in range(0, len(cards), 80) if cards[at : at + 8].rstrip() == name)
 
 
 @_same
