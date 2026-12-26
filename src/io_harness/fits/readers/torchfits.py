@@ -6,8 +6,6 @@ from torchfits import table
 
 from io_harness.fits import contract
 
-NO_VALUE = ("COMMENT", "HISTORY", "CONTINUE", "")  # cards that a header has beside its keywords
-
 
 class Reader(contract.Reader):
     libraries = ("torchfits", "torch", "pyarrow")
@@ -22,11 +20,6 @@ class Reader(contract.Reader):
 
     def take(self, array):
         return torch.from_numpy(array)
-
-    def finish(self, ask, answer):
-        if ask in ("headers", "all_headers"):
-            return [self.finish("header", header) for header in answer]
-        return [card for card in answer if card[0] not in NO_VALUE] if ask == "header" else answer
 
     def image(self, path, hdu):
         return torchfits.read_tensor(path, hdu=hdu)
@@ -50,14 +43,14 @@ class Reader(contract.Reader):
         return torch.stack(self.cutout_of(image, corners, size))
 
     def header(self, path, hdu):
-        return [list(card) for card in torchfits.read_header(path, hdu).items()]
+        return list(torchfits.read_header(path, hdu).items())
 
     def headers(self, paths, hdu):
         return [self.header(path, hdu) for path in paths]
 
     def all_headers(self, path):
         with torchfits.open(path) as file:
-            return [[list(card) for card in hdu.header.items()] for hdu in file]
+            return [list(hdu.header.items()) for hdu in file]
 
     def values(self, paths, hdu, keywords):
         def some(path):

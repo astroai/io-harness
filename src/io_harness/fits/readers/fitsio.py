@@ -6,11 +6,14 @@ import numpy as np
 from io_harness.arrays import native
 from io_harness.fits import contract
 
-NO_VALUE = {"COMMENT", "HISTORY", "CONTINUE", "", None}
-
 
 class Reader(contract.Reader):
     libraries = ("fitsio", "numpy")
+
+    def finish(self, ask, answer):
+        if ask == "header":
+            answer = [(card["name"], card["value"]) for card in answer]
+        return super().finish(ask, answer)
 
     def versions(self):
         return super().versions() | {"cfitsio": fitsio.cfitsio_version(asfloat=False)}
@@ -38,17 +41,14 @@ class Reader(contract.Reader):
 
     def header(self, path, hdu):
         with fitsio.FITS(path) as file:
-            return self._cards(file[hdu])
-
-    def _cards(self, hdu):
-        return [[card["name"], card["value"]] for card in hdu.read_header().records() if card["name"] not in NO_VALUE]
+            return file[hdu].read_header().records()
 
     def headers(self, paths, hdu):
         return [self.header(path, hdu) for path in paths]
 
     def all_headers(self, path):
         with fitsio.FITS(path) as file:
-            return [self._cards(hdu) for hdu in file]
+            return [hdu.read_header().records() for hdu in file]
 
     def values(self, paths, hdu, keywords):
         def some(path):

@@ -8,16 +8,9 @@ import rustfits
 from io_harness.arrays import native
 from io_harness.fits import contract
 
-NO_VALUE = ("COMMENT", "HISTORY", "CONTINUE", "")
-
 
 class Reader(contract.Reader):
     libraries = ("rustfits", "numpy")
-
-    def finish(self, ask, answer):
-        if ask in ("headers", "all_headers"):
-            return [self.finish("header", header) for header in answer]
-        return [card for card in answer if card[0] not in NO_VALUE] if ask == "header" else answer
 
     def image(self, path, hdu):
         with rustfits.FITS(path) as file:
@@ -45,14 +38,14 @@ class Reader(contract.Reader):
         return np.stack(self.cutout_of(image, corners, size))
 
     def header(self, path, hdu):
-        return [list(card) for card in rustfits.read_header(path, hdu).items()]
+        return list(rustfits.read_header(path, hdu).items())
 
     def headers(self, paths, hdu):
         return [self.header(path, hdu) for path in paths]
 
     def all_headers(self, path):
         with rustfits.FITS(path) as file:
-            return [[list(card) for card in hdu.header.items()] for hdu in file]
+            return [list(hdu.header.items()) for hdu in file]
 
     def values(self, paths, hdu, keywords):
         def some(path):

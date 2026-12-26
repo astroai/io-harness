@@ -93,7 +93,7 @@ def _race(processes, question, seconds, begin, fewest):
         turn = n % len(runners)
         for process, entry in runners[turn:] + runners[:turn]:
             # Whoever is quicker gets more calls. The first ones are the same for all.
-            took = _time(process, question, [f"{begin + n}.{i}" for i in range(calls[process])])
+            took = _time(process, question, [f"{begin + n}.{i}" for i in range(calls[process])], begin + n)
             if "failed" in took:
                 entry.clear()
                 entry |= {"question": question.name, "reader": process.competitor.name, "failed": took["failed"]}
@@ -113,9 +113,9 @@ def _race(processes, question, seconds, begin, fewest):
     return {entry["reader"]: entry for entry in entries}
 
 
-def _time(process, question, seeds):
+def _time(process, question, seeds, turn=None):
     try:
-        reply = process.ask("time", question=question.name, seeds=seeds)
+        reply = process.ask("time", question=question.name, seeds=seeds, turn=turn)
     except Died as death:
         return {"failed": str(death)}
     if "not_offered" in reply:

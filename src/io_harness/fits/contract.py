@@ -10,8 +10,16 @@ rounded once. Missing pixels are NaN.
 
 from io_harness import reader
 
+NO_VALUE = ("COMMENT", "HISTORY", "CONTINUE", "", None)
+
 
 class Reader(reader.Reader):
+    def finish(self, ask, answer):
+        """Methods for headers may return all cards as pairs, as the libraries give them."""
+        if ask in ("headers", "all_headers"):
+            return [self.finish("header", header) for header in answer]
+        return [list(card) for card in answer if card[0] not in NO_VALUE] if ask == "header" else answer
+
     # ---- images ----
 
     def image(self, path, hdu):

@@ -37,6 +37,7 @@ class Worker:
         self.opened = {}
         self.warm = set()  # files that are in the page cache since the question began
         self.threads = None
+        self.cores = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else [0]
 
     def hello(self):
         return {"versions": self.reader.versions(), "offers": self.offered}
@@ -133,8 +134,15 @@ class Worker:
         answers.save(path, self.questions[question].look(self.reader, written))
         return {}
 
-    def time(self, question, seeds):
-        """Seconds and seconds of all processors for one call with each seed. Preparations do not count."""
+    def time(self, question, seeds, turn=None):
+        """Seconds and seconds of all processors for one call with each seed. Preparations do not count.
+
+        A question for one thread gets one core, or a library that starts more threads would win with them. `turn` says
+        which core, the same for all readers. None is for the first call, with all cores: a library that counts them
+        when it starts its threads would keep a single one for the questions about several.
+        """
+        one = turn is not None and self.questions[question].threads == 1
+        _settle({self.cores[turn % len(self.cores)]} if one else set(self.cores))
         times, cpu = [], []
         gc.collect()
         gc.disable()
@@ -201,6 +209,14 @@ class Worker:
         if isinstance(given, dict):
             return {name: self._take(value) for name, value in given.items()}
         return self.reader.take(given) if type(given).__module__ == "numpy" else given
+
+
+def _settle(cores):
+    """Let this process, with the threads that it already has, run on these cores only. Only Linux can do that."""
+    if hasattr(os, "sched_setaffinity"):
+        for thread in Path("/proc/self/task").iterdir():
+            with contextlib.suppress(ProcessLookupError):  # it has ended
+                os.sched_setaffinity(int(thread.name), cores)
 
 
 def _memory(name):

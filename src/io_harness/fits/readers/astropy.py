@@ -11,7 +11,7 @@ class Reader(contract.Reader):
     libraries = ("astropy", "numpy")
 
     def finish(self, ask, answer):
-        return without_blanks(answer) if ask == "table" else answer
+        return without_blanks(answer) if ask == "table" else super().finish(ask, answer)
 
     def image(self, path, hdu):
         with fits.open(path) as file:
@@ -34,23 +34,14 @@ class Reader(contract.Reader):
         return np.stack(self.cutout_of(image, corners, size))
 
     def header(self, path, hdu):
-        return self._cards(fits.getheader(path, hdu))
-
-    def _cards(self, header):
-        absent = (fits.card.Undefined, type(None))
-        skip = ("COMMENT", "HISTORY", "")
-        return [
-            [card.keyword, None if isinstance(card.value, absent) else card.value]
-            for card in header.cards
-            if card.keyword not in skip
-        ]
+        return list(fits.getheader(path, hdu).items())
 
     def headers(self, paths, hdu):
         return [self.header(path, hdu) for path in paths]
 
     def all_headers(self, path):
         with fits.open(path) as file:
-            return [self._cards(hdu.header) for hdu in file]
+            return [list(hdu.header.items()) for hdu in file]
 
     def values(self, paths, hdu, keywords):
         def some(path):

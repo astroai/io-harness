@@ -48,6 +48,42 @@ def test_speed(toy, tmp_path, capsys):
     assert len(report.merge([result, json.loads(output.read_text())])) == 1
 
 
+COUNTING = """
+import os, threading
+from toy.readers import right
+
+class Reader(right.Reader):
+    def __init__(self):
+        super().__init__()
+        ready, self.known = threading.Event(), []
+
+        def wait():
+            self.known.append(threading.get_native_id())
+            ready.set()
+            threading.Event().wait()
+
+        threading.Thread(target=wait, daemon=True).start()  # it is there before the first question
+        ready.wait()
+
+    def numbers(self, path):
+        cores = [len(os.sched_getaffinity(thread)) for thread in (0, *self.known)]
+        with open("PLACE", "a") as file:
+            print(*cores, file=file)
+        return super().numbers(path)
+"""
+
+
+@pytest.mark.skipif(not hasattr(os, "sched_setaffinity"), reason="only Linux can choose cores")
+def test_one_thread_gets_one_core(toy, tmp_path):
+    (tmp_path / "counting.py").write_text(COUNTING.replace("PLACE", str(tmp_path / "cores")))
+    counting = f"counting={tmp_path / 'counting.py'}@{sys.executable}"
+    assert not cli.main(["speed", toy, counting, RIGHT, "--seconds", "0.05", "-q", "all"])
+    first, *others = (tmp_path / "cores").read_text().splitlines()
+    every = len(os.sched_getaffinity(0))
+    assert first == f"{every} {every}"  # so that a library which counts them starts as many threads as elsewhere
+    assert others.count("1 1") > 10 and set(others) <= {"1 1", first}
+
+
 def test_passes_ask_everything_again(toy, monkeypatch):
     questions = [question for question in cli.choose(toy, ["reads"]) if question.timed]
     names, able = [question.name for question in questions], []
