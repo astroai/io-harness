@@ -72,6 +72,23 @@ def table(path, source):
         file.write(dict(columns))
 
 
+def gzip_2(path, source):
+    import fitsio
+
+    with fitsio.FITS(path, "rw", clobber=True) as file:
+        file.write(np.load(source), compress="GZIP_2", qlevel=0)
+
+
+def sources(path, source):
+    import fitsio
+
+    names = ["objid", "brickname", "brick_primary", "maskbits", "type", "ra", "dec", "flux_r", "apflux_r", "nobs_r"]
+    rows = fitsio.read(source, columns=names, trim_strings=True)
+    found = {name: rows[name].astype(rows[name].dtype.newbyteorder("=")) for name in names}
+    with open(path, "wb") as file:
+        np.savez(file, **{name: one.astype("U") if one.dtype.kind == "S" else one for name, one in found.items()})
+
+
 def visits(path, source):
     """The rows of the DESI table that belong to the same target, as one row."""
     with np.load(source) as columns:

@@ -3,7 +3,7 @@
 import numpy as np
 from astropy.io import fits
 
-from io_harness.arrays import native, without_blanks
+from io_harness.arrays import as_rows, native, without_blanks
 from io_harness.fits import contract
 
 
@@ -119,6 +119,8 @@ class Reader(contract.Reader):
         _table(columns).writeto(path, overwrite=True)
         return path
 
+    write_lists = write_table
+
     def write_ragged(self, path, columns):
         found = []
         for name, values in columns.items():
@@ -194,4 +196,4 @@ class Reader(contract.Reader):
 
 
 def _table(columns):
-    return fits.BinTableHDU(np.rec.fromarrays(list(columns.values()), names=list(columns)))
+    return fits.BinTableHDU(as_rows(columns))

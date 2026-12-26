@@ -130,6 +130,17 @@ class Reader(contract.Reader):
 
     write_ragged = write_table
 
+    def write_lists(self, path, columns):
+        return self.write_table(path, {name: np.array(values) for name, values in columns.items()})
+
+    def write_batches(self, path, batches):
+        first, *others = batches
+        with fitsio.FITS(path, "rw", clobber=True) as file:
+            file.write(first)
+            for batch in others:
+                file[1].append(batch)
+        return path
+
     def take_rows(self, rows):
         found = np.empty(len(rows.lengths), object)
         found[:] = np.split(rows.values, np.cumsum(rows.lengths)[:-1])

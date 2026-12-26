@@ -5,7 +5,7 @@ import os
 import numpy as np
 import rustfits
 
-from io_harness.arrays import native
+from io_harness.arrays import as_rows, native
 from io_harness.fits import contract
 
 
@@ -84,7 +84,6 @@ class Reader(contract.Reader):
     ragged_arrays = ragged
 
     def write_table(self, path, columns):
-        rows = np.rec.fromarrays(list(columns.values()), names=list(columns))
         with rustfits.FITS(path, "w+") as file:
-            file.write_table(rows)
+            file.write_table(as_rows(columns))
         return path

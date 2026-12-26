@@ -113,7 +113,13 @@ class Reader(contract.Reader):
         table.write(path, columns, overwrite=True)
         return path
 
-    write_ragged = write_table
+    write_ragged = write_lists = write_table
+
+    def write_batches(self, path, batches):
+        with table.writer(path, overwrite=True) as out:
+            for batch in batches:
+                out.write(batch)
+        return path
 
     def write_arrow(self, path, columns):
         arrays = {name: pa.array(one.numpy()) if torch.is_tensor(one) else one for name, one in columns.items()}

@@ -23,7 +23,7 @@ from pathlib import Path
 
 from io_harness import answers, data, reader
 from io_harness import family as families
-from io_harness.question import Draw, NotOffered, Rows, Silent, cached, drop, fill
+from io_harness.question import Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill
 
 CROWD = 6  # threads that ask at the same moment
 
@@ -209,9 +209,11 @@ class Worker:
         """The same with arrays as the library wants them."""
         if isinstance(given, dict):
             return {name: self._take(value) for name, value in given.items()}
-        if isinstance(given, Rows):
+        if isinstance(given, list) and given and isinstance(given[0], dict):
+            return [self._take(one) for one in given]
+        if isinstance(given, Rows | Listed):
             if given not in self.rows:
-                self.rows[given] = self.reader.take_rows(given)
+                self.rows[given] = given.values.tolist() if isinstance(given, Listed) else self.reader.take_rows(given)
             return self.rows[given]
         return self.reader.take(given) if type(given).__module__ == "numpy" else given
 

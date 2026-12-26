@@ -216,6 +216,14 @@ sha256 = "48834aeae2e6fc10c3187c0f59e847e105b449cdbfa7344d3aa43b4530a70463"
 tests = "X-ray events in a gzip file"
 
 [[file]]
+name = "WISE-gz"
+path = "wise/0000p000_ac51-w1-unc-3.fits.gz"
+address = "https://irsa.ipac.caltech.edu/ibe/data/wise/allwise/p3am_cdd/00/0000/0000p000_ac51/0000p000_ac51-w1-unc-3.fits.gz"
+size = 34573848
+sha256 = "1dcaea443877f4d96ebc12d939975c9cb7356d5ab71b4ddc11632af638bd9a67"
+tests = "A plain image of floats in a gzip file, as the archive sends it: no tiles, one stream for all of it"
+
+[[file]]
 name = "NICMOS"
 path = "samples/NICMOSn4hk12010_mos.fits"
 address = "https://fits.gsfc.nasa.gov/samples/NICMOSn4hk12010_mos.fits"
@@ -270,6 +278,13 @@ of = ["XDF"]
 tests = "2048 x 2048 float32 pixels from the middle of XDF, to write them"
 
 [[file]]
+name = "XDF-gzip"
+path = "xdf/gzip2.fits.fz"
+make = "gzip_2"
+of = ["XDF-pixels"]
+tests = "The floats of XDF in tiles of one row with GZIP_2, which loses nothing"
+
+[[file]]
 name = "DESI-columns"
 path = "desi/columns.npz"
 make = "columns"
@@ -282,6 +297,13 @@ path = "desi/numbers.fits"
 make = "table"
 of = ["DESI-columns"]
 tests = "The same 20 columns as a FITS table, to change it"
+
+[[file]]
+name = "LS10-columns"
+path = "lsbrick/columns.npz"
+make = "sources"
+of = ["LS10-catalogue"]
+tests = "Numbers, truth values, texts, and vectors of 8 numbers of 9,051 sources, to write tables of small and mixed columns"
 
 [[file]]
 name = "DESI-visits"

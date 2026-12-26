@@ -4,7 +4,7 @@ differ in what makes that work hard.
 
 import functools
 
-from io_harness.question import THREADS, Draw, Question, Rows, arrays, corners, in_three_ways
+from io_harness.question import THREADS, Draw, Listed, Question, Rows, arrays, corners, in_three_ways
 
 SIDE = 64
 # name of the file: HDU, shape
@@ -17,6 +17,8 @@ SURVEYS = {
     "LCO": (1, (2042, 3054)),
     "LS10-maskbits": (1, (3600, 3600)),
     "HMI": (1, (1024, 1024)),
+    "PS1-mask": (1, (6243, 6240)),  # GZIP_1
+    "XDF-gzip": (1, (2048, 2048)),  # GZIP_2
 }
 PLAIN = {"XDF": (0, (5250, 5250)), "CFHT-plain": (0, (4644, 2112))}
 OTHERS = {  # only the pixels are compared, because their codecs are among the ones above
@@ -26,7 +28,6 @@ OTHERS = {  # only the pixels are compared, because their codecs are among the o
     "LS10-nexp": (1,),
     "LS10-depth": (1,),
     "LS10-edge": (1,),
-    "PS1-mask": (1,),
     "LCO": (3,),
     "NICMOS": (1, 2, 3, 4, 5),
     "WFPC2": (0,),
@@ -51,6 +52,14 @@ def images():
     for name, (hdu, _) in (SURVEYS | PLAIN).items():
         given = dict(ask="image", files=(name,), given=lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h})
         yield from in_three_ways(f"{name}: whole image", "images", **given)
+    for file, what in ((Draw.file, "a .fits.gz"), (Draw.copy, "a new .fits.gz")):
+        yield Question(
+            f"WISE-gz: whole image of {what}",
+            "images",
+            "image",
+            lambda draw, file=file: {"path": file(draw, "WISE-gz"), "hdu": 0},
+            files=("WISE-gz",),
+        )
     for name, hdus in OTHERS.items():
         for hdu in hdus:
             yield Question(
@@ -216,6 +225,36 @@ def tables():
             rule="close" if name == "WFPC2" else "exact",  # CFITSIO rounds decimal numbers more than once
         )
     yield Question(
+        "LS10-catalogue: 5 of 207 columns, with truth values and vectors",
+        ask="columns",
+        given=lambda draw: {
+            "path": draw.file("LS10-catalogue"),
+            "hdu": 1,
+            "names": ["brick_primary", "objid", "ra", "maskbits", "apflux_r"],
+        },
+        group="tables",
+        files=("LS10-catalogue",),
+    )
+    yield Question(
+        "Chandra-gz: 3 of 26 columns of a new .fits.gz",
+        ask="columns",
+        given=lambda draw: {"path": draw.copy("Chandra-gz"), "hdu": 1, "names": ["time", "energy", "pha"]},
+        group="tables",
+        files=("Chandra-gz",),
+    )
+    yield Question(
+        "WFPC2: 4 of 49 columns of an ASCII table",
+        ask="columns",
+        given=lambda draw: {
+            "path": draw.file("WFPC2"),
+            "hdu": 1,
+            "names": ["CRVAL1", "DETECTOR", "PHOTFLAM", "GPIXELS"],
+        },
+        group="tables",
+        files=("WFPC2",),
+        rule="close",
+    )
+    yield Question(
         "DESI: 3 columns of all rows, 10,000 at a time",
         ask="batches",
         given=lambda draw: desi(draw, size=10_000),
@@ -303,10 +342,48 @@ def writes():
             "write_table",
             lambda draw: {"path": draw.new("table.fits"), "columns": draw.arrays("DESI-columns")},
             files=("DESI-columns",),
-            look=lambda reader, path: reader.table(path, 1),
+            look=_look_at_table,
             threads=threads,
         )
 
+    yield Question(
+        "write DESI-columns, 100 rows of 20 columns",
+        "writes",
+        "write_table",
+        lambda draw: {"path": draw.new("few.fits"), "columns": _part(draw, "DESI-columns", 0, 100)},
+        files=("DESI-columns",),
+        look=_look_at_table,
+    )
+    yield Question(
+        "write DESI-columns, 397,500 rows of 20 columns, in batches of 1000",
+        "writes",
+        "write_batches",
+        lambda draw: {
+            "path": draw.new("batches.fits"),
+            "batches": [_part(draw, "DESI-columns", start, start + 1000) for start in range(0, ROWS, 1000)],
+        },
+        files=("DESI-columns",),
+        look=_look_at_table,
+    )
+    yield Question(
+        "write LS10-columns, 9,051 rows with truth values and vectors",
+        "writes",
+        "write_table",
+        lambda draw: {
+            "path": draw.new("mixed.fits"),
+            "columns": {name: one for name, one in draw.arrays("LS10-columns").items() if one.dtype.kind != "U"},
+        },
+        files=("LS10-columns",),
+        look=_look_at_table,
+    )
+    yield Question(
+        "write LS10-columns, 9,051 rows of numbers and texts from lists of Python",
+        "writes",
+        "write_lists",
+        lambda draw: {"path": draw.new("lists.fits"), "columns": _lists(str(draw.find("LS10-columns")))},
+        files=("LS10-columns",),
+        look=_look_at_table,
+    )
     for ask, what in (("write_ragged", "a list with an array for each"), ("write_arrow", "Arrow")):
         yield Question(
             f"write DESI-visits, 74,412 rows of different lengths from {what}",
@@ -319,6 +396,19 @@ def writes():
             files=("DESI-visits",),
             look=_look_at_visits,
         )
+
+
+def _part(draw, name, start, stop):
+    return {column: values[start:stop] for column, values in draw.arrays(name).items()}
+
+
+@functools.cache
+def _lists(path):
+    return {name: Listed(arrays(path)[name]) for name in ("objid", "brickname", "type", "ra", "dec", "flux_r")}
+
+
+def _look_at_table(reader, path):
+    return reader.table(path, 1)
 
 
 @functools.cache

@@ -35,6 +35,13 @@ class Rows:
     arrow: bool = False
 
 
+@dataclass(frozen=True, eq=False)
+class Listed:
+    """An argument that every reader gets as a list of Python, with the numbers or texts of this array."""
+
+    values: object
+
+
 class NotOffered(Exception):
     """A reader raises this when its library has no such function. That is no mistake, but it is no answer either."""
 
@@ -120,7 +127,7 @@ class Draw:
         shutil.rmtree(folder, ignore_errors=True)
         folder = folder / ("again" if again else str(next(_numbers)))
         folder.mkdir(parents=True)
-        made = [folder / f"{i}{source.suffix}" for i in range(n)]
+        made = [folder / f"{i}{''.join(source.suffixes)}" for i in range(n)]
         for path in made:
             shutil.copytree(source, path) if source.is_dir() else shutil.copyfile(source, path)
         self.paths += map(str, made)

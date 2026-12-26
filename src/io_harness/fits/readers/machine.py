@@ -167,7 +167,7 @@ class Reader(contract.Reader):
         letters = {dtype: letter for letter, dtype in LETTERS.items() if letter != "B"}
         kinds = [letters.get(column.dtype.str[1:]) for column in columns.values()]
         if None in kinds or any(column.ndim > 1 for column in columns.values()):
-            raise NotImplementedError("only one number in a row")
+            raise NotImplementedError("only one number in a cell")
         stride, n = sum(column.itemsize for column in columns.values()), len(next(iter(columns.values())))
         sizes = {"BITPIX": 8, "NAXIS": 2, "NAXIS1": stride, "NAXIS2": n, "PCOUNT": 0, "GCOUNT": 1}
         cards = {"XTENSION": "'BINTABLE'"} | sizes | {"TFIELDS": len(columns)}
@@ -180,6 +180,19 @@ class Reader(contract.Reader):
         Path(path).write_bytes(header)
         least.put(path, len(header), stride, list(columns.values()), fields)
         os.truncate(path, len(header) + _padded(n * stride))
+        return path
+
+    def write_batches(self, path, batches):
+        first, *others = batches
+        self.write_table(path, first)
+        size = os.stat(path).st_size
+        data, stride, n, fields = _fields(path, size, 1, tuple(first))
+        for batch in others:
+            least.put(path, data + n * stride, stride, list(batch.values()), fields)
+            n += len(next(iter(batch.values())))
+        with open(path, "r+b", buffering=0) as file:
+            os.pwrite(file.fileno(), b"%20d" % n, _card(path, size, 1, b"NAXIS2") + 10)
+            os.ftruncate(file.fileno(), data + _padded(n * stride))
         return path
 
     def take_rows(self, rows):
@@ -469,6 +482,8 @@ def _find(path, wanted):
             values, ended = {"at": file.tell()}, False
             while not ended:
                 block = file.read(BLOCK).decode("latin-1")
+                if len(values) == 1 and not block.startswith(("SIMPLE  ", "XTENSION")):
+                    raise NotImplementedError("only plain files")
                 for i in range(0, BLOCK, 80):
                     card = block[i : i + 80]
                     if ended := card.startswith("END "):

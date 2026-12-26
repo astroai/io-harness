@@ -21,3 +21,13 @@ def without_blanks(columns):
         name: np.char.rstrip(values) if getattr(values, "dtype", np.dtype("O")).kind in "SU" else values
         for name, values in columns.items()
     }
+
+
+def as_rows(columns):
+    """One array with the fields of all columns, as some libraries want a table."""
+    columns = {name: np.asarray(values) for name, values in columns.items()}
+    fields = [(name, values.dtype, values.shape[1:]) for name, values in columns.items()]
+    rows = np.empty(len(next(iter(columns.values()))), fields)
+    for name, values in columns.items():
+        rows[name] = values
+    return rows

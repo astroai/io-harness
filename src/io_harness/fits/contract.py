@@ -142,6 +142,14 @@ class Reader(reader.Reader):
         """A new file with a table of these columns in HDU 1."""
         raise NotImplementedError
 
+    def write_lists(self, path, columns):
+        """The same from columns that are lists of Python, with numbers or texts."""
+        raise NotImplementedError
+
+    def write_batches(self, path, batches):
+        """The same where the rows come in batches, a list of what `write_table` gets, without joining them first."""
+        raise NotImplementedError
+
     def write_ragged(self, path, columns):
         """The same where a column has rows of different lengths: a list with an array for each of them."""
         raise NotImplementedError
