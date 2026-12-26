@@ -154,7 +154,9 @@ def _run(asked):
         result["target"] = asked.target
         timed = [question for question in chosen if question.timed]
         how = asked.seconds, _progress, asked.passes
-        result["times"], result["versions"] = speed.race(asked.family, competitors, timed, *how)
+        for result["times"], result["versions"] in speed.race(asked.family, competitors, timed, *how):
+            if asked.output:  # after each pass, so that a run that is stopped was not in vain
+                _save(result, asked.output)
     if asked.output:
         _save(result, asked.output)
     print(report.render(result))

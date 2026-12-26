@@ -61,7 +61,8 @@ def test_passes_ask_everything_again(toy, monkeypatch):
     monkeypatch.setattr(speed, "_race", only)
     readers = [environments.find(toy, f"{name}=right@{sys.executable}") for name in ("good", "bad")]
     lines = []
-    found, _ = speed.race(toy, readers, questions, 0.05, lines.append, passes=2)
+    first, (found, _) = speed.race(toy, readers, questions, 0.05, lines.append, passes=2)
+    assert len(first[0]) == 2 * len(names)
     assert [line.partition(":")[0] for line in lines] == names * 2
     assert able == [["good", "bad"]] * len(names) + [["good"]] * len(names)
     good = [entry for entry in found if "times" in entry]

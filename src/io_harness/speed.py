@@ -10,7 +10,6 @@ suffer alike. So all questions are asked in several passes, and the range of a r
 
 import contextlib
 import fcntl
-import itertools
 import math
 import tempfile
 import time
@@ -27,8 +26,8 @@ CLOSE = 0.03  # the range of the times, relative to the time, at which it is kno
 
 
 def race(family, competitors, questions, seconds=1.0, report=print, passes=1):
-    """[{question, reader, times: a list for each round, cpu: the same, ...}] with about `seconds` for each reader and
-    question, spread over the passes.
+    """After each pass, what is known up to then: [{question, reader, times: a list for each round, cpu: the same}, ...]
+    and the versions of the libraries. All passes together take about `seconds` for each reader and question.
     """
     found = {}
     with contextlib.ExitStack() as stack:
@@ -36,23 +35,24 @@ def race(family, competitors, questions, seconds=1.0, report=print, passes=1):
         processes = [stack.enter_context(Process(family, one, folder)) for one in competitors]
         for process in processes:
             process.start()
-        for number, question in itertools.product(range(passes), questions):
-            earlier = found.get(question.name, {})
-            with open(LOCK, "a") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
-                able = [one for one in processes if "failed" not in earlier.get(one.competitor.name, {})]
-                now = _race(able, question, seconds / passes, number * MOST, math.ceil(FEWEST / passes))
-            entries = earlier | {name: _join(earlier.get(name), entry) for name, entry in now.items()}
-            found[question.name] = entries
-            shown = ", ".join(
-                f"{name} {show(stats.by_round(e['times']).mean() / question.share)}"
-                if "times" in e
-                else f"{name} {e['failed']}"
-                for name, e in entries.items()
-            )
-            report(f"{question.name}: {shown}")
         versions = {one.competitor.name: one.about["versions"] for one in processes}
-    return [entry for entries in found.values() for entry in entries.values()], versions
+        for number in range(passes):
+            for question in questions:
+                earlier = found.get(question.name, {})
+                with open(LOCK, "a") as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX)
+                    able = [one for one in processes if "failed" not in earlier.get(one.competitor.name, {})]
+                    now = _race(able, question, seconds / passes, number * MOST, math.ceil(FEWEST / passes))
+                entries = earlier | {name: _join(earlier.get(name), entry) for name, entry in now.items()}
+                found[question.name] = entries
+                shown = ", ".join(
+                    f"{name} {show(stats.by_round(e['times']).mean() / question.share)}"
+                    if "times" in e
+                    else f"{name} {e['failed']}"
+                    for name, e in entries.items()
+                )
+                report(f"{question.name}: {shown}")
+            yield [entry for entries in found.values() for entry in entries.values()], versions
 
 
 def _disk():
