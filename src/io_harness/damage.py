@@ -13,6 +13,7 @@ between two requests or in the middle of one. The system kills whoever reads thr
 reader has to live, and to find the old answer once the content is back.
 """
 
+import mmap
 import random
 import re
 import shutil
@@ -28,7 +29,7 @@ from io_harness.process import Died, Process
 PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
 MEMORY = 12 << 30  # bytes of address space for a process, of which libraries such as PyTorch take several
 ROOM = 1 << 30  # bytes that an answer may take beyond ten times those that it takes when the file is whole
-FAILURES = ("crashed", "killed", "hung", "memory", "stale")
+FAILURES = ("crashed", "killed", "hung", "memory", "stale", "torn")
 LIVE = 0.15  # seconds for which a reader is asked again and again while its file changes
 NUMBERS = (0, 1, 2, 0x7F, 0x80, 0xFF, 0x7FFF, 0xFFFF, 1 << 31, (1 << 31) - 1, (1 << 32) - 1, 1 << 62, (1 << 63) - 1, -1)
 
@@ -96,7 +97,7 @@ def run(family, truth, competitors, questions, tries, jobs=1, keep=None, report=
     """[{question, reader, try, verdict, detail, damage}, ...], where the verdict is "refused", "same", "another" or
     "alone" for an answer that is that of the truth, another one, or given where the truth has none, or one of FAILURES.
     With `live` it is about the answer after the change, "stale" is a wrong one although the content is back, and
-    "killed" is a crash because of a change in the middle of a request.
+    "killed" is a crash because of a change in the middle of a request, and "torn" an answer with wrong numbers then.
     """
     work = _run_live if live else _run
     with ThreadPoolExecutor(jobs) as pool:
@@ -231,6 +232,8 @@ def _live(process, question, source, place, chance):
     victim = chance.choice(files) if files else path
     content = victim.read_bytes()
     at, is_back, is_between = chance.randrange(len(content)), chance.random() < 0.5, chance.random() < 0.5
+    if chance.random() < 0.3:  # behind the end of a file, its last page is full of zeros in a mapping, without a signal
+        at = max(0, len(content) - chance.randrange(1, mmap.PAGESIZE))
     done = f"cut at {at} of {len(content)}{', then written anew' * is_back}"
     done += f", {'between two requests' if is_between else 'in a request'}"
     if source.is_dir():
@@ -254,13 +257,15 @@ def _live(process, question, source, place, chance):
         other.start()
     try:
         seconds = 0 if is_between else LIVE * 1.2
-        process.ask("answer_on", question=question.name, seed=0, instead=instead, seconds=seconds)
+        during = process.ask("answer_on", question=question.name, seed=0, instead=instead, seconds=seconds)
     except Died as death:
         verdict = "hung" if "no answer" in str(death) else "crashed" if is_between else "killed"
         return {"verdict": verdict, "detail": str(death), "damage": done}
     finally:
         if not is_between:
             other.join()
+    if during.get("wrong"):
+        return {"verdict": "torn", "detail": during["wrong"], "damage": done}
     verdict, detail, answer, _ = _ask(process, question, place / "after.npz", instead)
     if verdict == "answered":
         detail = answers.difference(before[2], answer, question.rule) or ""

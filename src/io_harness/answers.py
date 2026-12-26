@@ -198,6 +198,11 @@ def difference(truth, answer, rule="exact"):
     return None
 
 
+def are_alike(one, other):
+    """Whether two answers have the same names, types and shapes, so that they can only differ in their numbers."""
+    return {name: _kind(what) for name, what in one.items()} == {name: _kind(what) for name, what in other.items()}
+
+
 def _keys(leaves):
     return set(leaves)
 

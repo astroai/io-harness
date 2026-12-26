@@ -168,6 +168,30 @@ def test_files_that_change(toy, tmp_path):
     assert "crashed" in fates
 
 
+CARELESS = """
+import numpy as np
+from toy.readers import right
+
+class Reader(right.Reader):
+    def numbers(self, path):
+        with open(path, "rb") as file:
+            shape = self.shape = getattr(self, "shape", None) or np.load(path).shape
+            data = bytearray(int(np.prod(shape)) * 8)
+            file.seek(128)
+            file.readinto(data)  # whatever is missing stays 0
+        return np.frombuffer(data).reshape(shape)
+"""
+
+
+def test_wrong_numbers_while_a_file_changes(toy, tmp_path):
+    (tmp_path / "careless.py").write_text(CARELESS)
+    output = tmp_path / "live.json"
+    careless = f"careless={tmp_path / 'careless.py'}@{sys.executable}"
+    asked = ["--truth", RIGHT, "--live", "-o", str(output), "-q", "all", "--tries", "12"]
+    assert cli.main(["damage", toy, careless, *asked])
+    assert "torn" in [entry["verdict"] for entry in json.loads(output.read_text())["entries"]]
+
+
 LONELY = """
 import os, threading, time
 from toy.readers import right

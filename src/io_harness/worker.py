@@ -60,17 +60,23 @@ class Worker:
         return {"seconds": seconds, "peak": peak}
 
     def answer_on(self, question, seed, instead, seconds):
-        """Answer once, and again for so many seconds, while somebody changes the file. Tells how often that failed."""
+        """Answer once, and again for so many seconds, while somebody changes the file. Tells how often that failed, and
+        whether an answer had other numbers than the first one, although nothing else about it was different.
+        """
         question, work = self._prepare(question, seed, instead)
-        asked = failed = 0
+        asked, failed, first, wrong = 0, 0, None, None
         until = time.perf_counter() + seconds
         while not asked or time.perf_counter() < until:
             asked += 1
             try:
-                work()
+                got = answers.plain(self.reader.finish(question.ask, work()))
             except Exception:
                 failed += 1
-        return {"asked": asked, "failed": failed}
+                continue
+            first = first or got
+            if answers.are_alike(first, got):
+                wrong = wrong or answers.difference(first, got, question.rule)
+        return {"asked": asked, "failed": failed, "wrong": wrong}
 
     def answer_threads(self, question, seed, path):
         """The same, but several threads ask for it at the same moment, and all have to get the same."""

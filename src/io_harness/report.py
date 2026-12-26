@@ -89,7 +89,8 @@ def damage(readers, entries, live=False):
     """What readers did with damaged files, or with files that changed."""
     if live:
         heads = {"refused": "refused", "same": "the same answer as before", "another": "another"}
-        heads |= {"stale": "wrong although the content is back", "killed": "crashed by a change in a request"}
+        heads |= {"stale": "wrong although the content is back", "torn": "wrong numbers during the change"}
+        heads |= {"killed": "crashed by a change in a request"}
     else:
         heads = {"refused": "refused", "same": "the same answer as the truth", "another": "another"}
         heads |= {"alone": "one where the truth has none", "memory": "too much memory"}

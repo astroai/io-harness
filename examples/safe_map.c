@@ -5,6 +5,9 @@
  * reader looks at the mark afterwards and gives an error instead of the numbers. No jump out of the handler is needed, so
  * it is safe below Rust and C++. What the handler calls, mmap and atomics, may be called in a handler on Linux.
  *
+ * There is no signal for the rest of the last page of the file, which is just full of zeros after a cut. So the reader
+ * also asks for the size of the file afterwards, which takes less than a microsecond.
+ *
  * Rules: a mapping is taken off the list only when nobody reads it any more, and a marked one is never read again.
  * PyTorch puts its own handler for SIGBUS into the workers of a DataLoader, after ours. So `guard` looks whether ours is
  * still in place, and has to be called at each open, or before each request.
@@ -84,10 +87,11 @@ static void unmap(Range *range) {
 }
 
 /* Copy parts of rows. 0, or -1 when the file was cut off. */
-static int copy(Range *range, char *to, size_t at, size_t row, size_t rows, size_t part) {
+static int copy(int file, size_t whole, Range *range, char *to, size_t at, size_t row, size_t rows, size_t part) {
     const char *from = (const char *)atomic_load(&range->begin) + at;
     for (size_t i = 0; i < rows; i++) memcpy(to + i * part, from + i * row, part);
-    return atomic_load(&range->cut) ? -1 : 0;
+    struct stat now;
+    return atomic_load(&range->cut) || fstat(file, &now) || (size_t)now.st_size < whole ? -1 : 0;
 }
 
 static double now(void) {
@@ -112,7 +116,7 @@ int main(int count, char **words) {
             Range *range = way ? map(file, about.st_size) : NULL;
             for (int n = 0; n < 200; n++) {
                 size_t at = ((size_t)rand() * 4096) % room;
-                if (way && copy(range, to, at, row, rows, part)) return 1;
+                if (way && copy(file, about.st_size, range, to, at, row, rows, part)) return 1;
                 for (size_t i = 0; !way && i < rows; i++)
                     if (pread(file, to + i * part, part, at + i * row) != (ssize_t)part) return 1;
             }
@@ -125,11 +129,13 @@ int main(int count, char **words) {
     int cut = mkstemp(name);
     if (ftruncate(cut, 1 << 22)) return 1;
     Range *range = map(cut, 1 << 22);
-    int whole = copy(range, to, 0, 40000, 100, 4096 < part ? 4096 : part);
+    int whole = copy(cut, 1 << 22, range, to, 0, 40000, 100, 100);
+    if (ftruncate(cut, (1 << 22) - 200)) return 1;
+    int bit = copy(cut, 1 << 22, range, to, (1 << 22) - 100, 0, 1, 100);
     if (ftruncate(cut, 1 << 16)) return 1;
-    int lost = copy(range, to, 0, 40000, 100, 4096 < part ? 4096 : part);
-    printf("whole file: %d, cut off: %d, and still alive\n", whole, lost);
+    int lost = copy(cut, 1 << 22, range, to, 0, 40000, 100, 100);
+    printf("whole file: %d, a bit cut off: %d, most cut off: %d, and still alive\n", whole, bit, lost);
     unmap(range);
     unlink(name);
-    return !(whole == 0 && lost == -1);
+    return !(whole == 0 && bit == -1 && lost == -1);
 }
