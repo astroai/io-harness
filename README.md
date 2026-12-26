@@ -75,6 +75,8 @@ Two checks for a new version of a library:
 - **One thread** is what a question allows unless its name says otherwise, and it gets one core for it (on Linux), another
   one in each round. A library that starts more threads all the same gains nothing by them.
 - A question gets new places, rows and names of files in each round, the same for all readers.
+- **Memory**: `--way threads` keeps 6 answers for each of the `-j` workers. With the files of `--large`, of 5 GB each, that
+  can be more than the machine has, so ask for those with `-j 1` and `-q`.
 
 ## Plug in
 
