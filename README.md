@@ -49,6 +49,13 @@ With `--live` the files are whole at first and get shorter while the reader has 
 them anew. The system kills a reader there that maps files into its memory, unless it handles the signal.
 `examples/safe_map.c` shows how, without a jump out of the handler.
 
+    io-harness vary fits $NEW --tries 1000 --keep found    # files that are right, but unlike those of the archives
+
+`vary` writes new files with random numbers of many kinds, stored in each way that is common, such as tiles that were
+packed with any setting of DEFLATE. The answers have to be those of the truth. That finds the rare case in a decoder that
+no real file of a small collection needs. The number of a try always stands for the same file, and `--first` goes on
+where another run has stopped.
+
 Two checks for a new version of a library:
 
     io-harness names torchfits OLD_PYTHON NEW_PYTHON --gone gone.txt      # public names and arguments that got lost
@@ -71,7 +78,9 @@ Two checks for a new version of a library:
   Nobody can reach the limit for a cold file on distant storage whose structures are scattered: a reader has to find the
   numbers first, and each step on the way there is a wait of its own.
 - **Cold** means that the file is not in the page cache, which is checked before each call. The memory of the disk or of
-  the host below a virtual machine may still have it.
+  the host below a virtual machine may still have it, and so may a file server. Questions about a small part of a file
+  therefore make a new copy for each call. Otherwise the server would have more of the file for a library whose earlier
+  calls have read more than they needed.
 - **The second time from a cold disk** shows what a quick first reading costs. A library that reads past the page cache
   leaves nothing there, and then the next reading, or another process, has to wait for the disk again.
 - **One thread** is what a question allows unless its name says otherwise, and it gets one core for it (on Linux), another
@@ -104,5 +113,5 @@ reader gets wrong there. `io-harness data fetch` tells the hash when it is missi
 If it has to be made from others, name a function of `make.py` instead of an address. It runs in an environment of its
 own, with what `[make]` in `readers.toml` requires.
 
-**Another kind of files.** A family is a folder with a contract, questions, files and readers. `tests/toy` is a complete
-one with small files. It does not have to be in this package: a path such as `./checks/myfamily` works as well.
+**Another kind of files.** A family is a folder with a contract, questions, files and readers, and with a `varied.py` if
+it can write files for `vary`. `tests/toy` is a complete one with small files. It does not have to be in this package: a path such as `./checks/myfamily` works as well.
