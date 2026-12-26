@@ -100,6 +100,14 @@ def damage(readers, entries, live=False):
     yield from table(["reader", *heads.values()], rows)
 
 
+def vary(readers, entries):
+    """What readers made of files that are right but unlike the real ones."""
+    verdicts = ("equal", "different", "refused", "crashed", "hung", "not offered", "no truth")
+    counts = {name: Counter(entry["verdict"] for entry in entries if entry["reader"] == name) for name in readers}
+    yield f"{len({entry['try'] for entry in entries})} files.\n"
+    yield from table(["reader", *verdicts], [[name, *(str(n[v]) for v in verdicts)] for name, n in counts.items()])
+
+
 def times(result):
     """NEW against OLD, the first two readers, with the verdict about the target, and then against all others."""
     questions, groups = result["questions"], {}

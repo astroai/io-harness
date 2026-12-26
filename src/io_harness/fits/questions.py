@@ -65,13 +65,18 @@ def images():
     for name, (hdu, _) in (SURVEYS | PLAIN).items():
         given = dict(ask="image", files=(name,), given=lambda draw, n=name, h=hdu: {"path": draw.file(n), "hdu": h})
         yield from in_three_ways(f"{name}: whole image", "images", **given)
-    for file, what in ((Draw.file, "a .fits.gz"), (Draw.copy, "a new .fits.gz")):
+    for file, threads, what in (
+        (Draw.file, 1, "a .fits.gz"),
+        (Draw.copy, 1, "a new .fits.gz"),
+        (Draw.copy, THREADS, f"a new .fits.gz, {THREADS} threads"),
+    ):
         yield Question(
             f"WISE-gz: whole image of {what}",
             "images",
             "image",
             lambda draw, file=file: {"path": file(draw, "WISE-gz"), "hdu": 0},
             files=("WISE-gz",),
+            threads=threads,
         )
     for name, hdus in OTHERS.items():
         for hdu in hdus:
@@ -103,11 +108,13 @@ def images():
 
 
 def cutouts():
+    """Boxes from images. Where a cold question reads a small part of a file, the file has to be new in each call: a
+    disk or a server remembers what the calls before have read, for one library more of it than for another.
+    """
     for name, (hdu, shape) in (SURVEYS | PLAIN).items():
         many = MANY.get(name, 200)
 
-        def some(draw, n=1, name=name, hdu=hdu, shape=shape, **files):
-            files = files or {"path": draw.file(name)}
+        def some(draw, n, hdu=hdu, shape=shape, **files):
             return {**files, "hdu": hdu, "corners": corners(draw, shape, SIDE, n), "size": SIDE}
 
         def places(draw, shape=shape, many=many):
@@ -117,21 +124,25 @@ def cutouts():
             return {"path": draw.file(name), "hdu": hdu}
 
         said = {"group": "cutouts", "files": (name,)}
-        for n, what in ((1, "1 cutout"), (many, f"{many} cutouts")):
-            for cold in False, True:
-                yield Question(
-                    f"{name}: open, {what}{', cold' if cold else ''}",
-                    ask="cutouts",
-                    given=lambda draw, n=n, some=some: some(draw, n),
-                    cold=cold,
-                    draws=10 if n == 1 and not cold else 1,
-                    **said,
-                )
+        for n, cold, what, find in (
+            (1, False, "open, 1 cutout", Draw.file),
+            (1, True, "open a new file, 1 cutout, cold", Draw.copy),
+            (many, False, f"open, {many} cutouts", Draw.file),
+            (many, True, f"open, {many} cutouts, cold", Draw.file),
+        ):
+            yield Question(
+                f"{name}: {what}",
+                ask="cutouts",
+                given=lambda draw, name=name, n=n, find=find, some=some: some(draw, n, path=find(draw, name)),
+                cold=cold,
+                draws=10 if n == 1 and not cold else 1,
+                **said,
+            )
         if name in TRAINED:
             yield Question(
-                f"{name}: 1 cutout from each of {FILES} files, cold",
+                f"{name}: 1 cutout from each of {FILES} new files, cold",
                 ask="cutout_from",
-                given=lambda draw, name=name, some=some: some(draw, FILES, paths=draw.kept(name, FILES)),
+                given=lambda draw, name=name, some=some: some(draw, FILES, paths=draw.copies(name, FILES)),
                 cold=True,
                 share=FILES,
                 **said,
@@ -301,13 +312,15 @@ def tables():
         group="tables",
         files=("LS10-catalogue",),
     )
-    yield Question(
-        "Chandra-gz: 3 of 26 columns of a new .fits.gz",
-        ask="columns",
-        given=lambda draw: {"path": draw.copy("Chandra-gz"), "hdu": 1, "names": ["time", "energy", "pha"]},
-        group="tables",
-        files=("Chandra-gz",),
-    )
+    for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+        yield Question(
+            f"Chandra-gz: 3 of 26 columns of a new .fits.gz{how}",
+            ask="columns",
+            given=lambda draw: {"path": draw.copy("Chandra-gz"), "hdu": 1, "names": ["time", "energy", "pha"]},
+            group="tables",
+            files=("Chandra-gz",),
+            threads=threads,
+        )
     yield Question(
         "WFPC2: 4 of 49 columns of an ASCII table",
         ask="columns",

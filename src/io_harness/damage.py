@@ -139,7 +139,7 @@ def _places(family):
 
 
 def _agree(one, other, rule):
-    """Whether two results of `_ask` are the same answer."""
+    """Whether two results of `ask` are the same answer."""
     return one[0] == other[0] == "answered" and not answers.difference(one[2], other[2], rule)
 
 
@@ -161,10 +161,10 @@ def _run(family, truth, competitors, questions, tries, keep, report):
                 for process in processes:
                     key = process.competitor.name, question.name
                     if key not in usual:
-                        usual[key] = _ask(process, question, folder / "whole.npz", {})
+                        usual[key] = ask(process, question, folder / "whole.npz", {})
                     if usual[key][0] == "not offered":
                         continue
-                    verdict, detail, answer, peak = _ask(process, question, folder / "answer.npz", {name: str(path)})
+                    verdict, detail, answer, peak = ask(process, question, folder / "answer.npz", {name: str(path)})
                     if process is processes[0]:
                         expected = answer
                         continue
@@ -183,7 +183,7 @@ def _run(family, truth, competitors, questions, tries, keep, report):
                     if verdict in FAILURES:
                         report(f"{process.competitor.name}: {verdict}: try {number}, {question.name}: {detail}. {done}")
                         if keep:
-                            _keep(path, keep, f"{Path(family).name}-{number}{path.suffix}")
+                            keep_file(path, keep, f"{Path(family).name}-{number}{path.suffix}")
                 shutil.rmtree(place)
         finally:
             for process in processes:
@@ -191,7 +191,7 @@ def _run(family, truth, competitors, questions, tries, keep, report):
     return found
 
 
-def _keep(path, folder, name):
+def keep_file(path, folder, name):
     folder.mkdir(parents=True, exist_ok=True)
     if not (folder / name).exists():
         (shutil.copytree if path.is_dir() else shutil.copyfile)(path, folder / name)
@@ -247,7 +247,7 @@ def _live(process, question, source, place, chance):
                 file.write(content[at:])
 
     instead = {question.files[0]: str(path)}
-    before = _ask(process, question, place / "before.npz", instead)
+    before = ask(process, question, place / "before.npz", instead)
     if before[0] != "answered":
         return {"verdict": before[0], "detail": before[1], "damage": "nothing yet"}
     other = threading.Timer(chance.random() * LIVE, change)
@@ -266,7 +266,7 @@ def _live(process, question, source, place, chance):
             other.join()
     if during.get("wrong"):
         return {"verdict": "torn", "detail": during["wrong"], "damage": done}
-    verdict, detail, answer, _ = _ask(process, question, place / "after.npz", instead)
+    verdict, detail, answer, _ = ask(process, question, place / "after.npz", instead)
     if verdict == "answered":
         detail = answers.difference(before[2], answer, question.rule) or ""
         verdict = ("stale" if is_back else "another") if detail else "same"
@@ -275,7 +275,7 @@ def _live(process, question, source, place, chance):
     return {"verdict": verdict, "detail": detail, "damage": done}
 
 
-def _ask(process, question, path, instead):
+def ask(process, question, path, instead):
     """(verdict, detail, answer, peak of the memory)"""
     path.unlink(missing_ok=True)
     try:

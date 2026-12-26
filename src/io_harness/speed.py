@@ -21,6 +21,7 @@ from io_harness.process import Died, Process
 LOCK = "/tmp/bolide-timing.lock"  # that all projects on this machine hold while they measure
 BATCH = 0.02  # seconds that a batch should take, so that quick calls are not lost in the noise of the clock
 TRIES = 3  # calls that tell how many a batch should have
+PREPARED = 0.5  # seconds that a batch of cold calls may take to get its files ready
 LONG = 0.2  # seconds of a call for which the caches do not matter
 FEWEST, MOST = 5, 60  # rounds, in all passes and in one
 SLOW = 15  # seconds. A reader that needs longer for its first call is not asked again
@@ -86,7 +87,7 @@ def _race(processes, question, seconds, begin, fewest):
             first = {"failed": f"one call took {first['times'][0]:.0f} s"}
         if "times" in first:
             entry |= {"times": [], "cpu": []}
-            calls[process] = _calls(process, question, first["times"][0])
+            calls[process] = _calls(process, question, first)
             runners.append((process, entry))
         else:
             entry["failed"] = first["failed"]
@@ -126,8 +127,9 @@ def _calls(process, question, first):
     others find in the caches of the processor what the readers before them have left, and are up to a quarter slower.
     Whoever makes few calls would suffer more from that. It makes no difference to a call that takes long.
     """
+    prepared, first = first["prepared"], first["times"][0]
     if question.cold:
-        return max(1, round(BATCH / max(first, 1e-7))), 0
+        return max(1, round(min(BATCH / max(first, 1e-7), PREPARED / max(prepared, 1e-7)))), 0
     if first < LONG:
         again = _time(process, question, [f"count {i}" for i in range(TRIES)], 0)
         first = min([first, *again.get("times", [])])

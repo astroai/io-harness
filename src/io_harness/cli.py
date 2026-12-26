@@ -4,6 +4,7 @@
     io-harness parity FAMILY READER ...                   compare answers with those of the truth reader
     io-harness speed FAMILY NEW OLD [READER ...]          race NEW against OLD, and against others
     io-harness damage FAMILY READER ...                   give readers damaged files. They must not crash or hang
+    io-harness vary FAMILY READER ...                     give them new files that are right but unlike the real ones
     io-harness names PACKAGE OLD_PYTHON NEW_PYTHON        compare the public names of two versions, and their arguments
     io-harness show FILE ...                              the tables of runs that were saved. Parts of a run are joined
 
@@ -18,7 +19,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from io_harness import damage, data, environments, names, parity, report, speed
+from io_harness import damage, data, environments, names, parity, report, speed, vary
 from io_harness import family as families
 from io_harness.machine import describe
 
@@ -63,13 +64,19 @@ def _parser():
     damage_.add_argument("--largest", type=float, default=20, metavar="MB", help="take only files up to this size")
     damage_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
     damage_.add_argument("--live", action="store_true", help="change the files while they are read")
-    for command in parity_, damage_:
+    vary_ = add("vary", _vary, "give them files that are right but unlike the real ones")
+    vary_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
+    vary_.add_argument("--tries", type=int, default=200, help="so many files")
+    vary_.add_argument("--first", type=int, default=0, metavar="N", help="the number of the first file")
+    vary_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
+    for command in parity_, damage_, vary_:
         command.add_argument("--truth", metavar="READER", help="whose answers count, instead of whom the family names")
-    for command in parity_, speed_, damage_:
+    for command in parity_, speed_, damage_, vary_:
         command.add_argument("family")
         command.add_argument("reader", nargs="+", help="NAME, or NAME=READER@PYTHON")
-        command.add_argument("-q", "--questions", action="append", metavar="PATTERN", default=[])
         command.add_argument("-o", "--output", type=Path, help="save the results in this file, as JSON")
+    for command in parity_, speed_, damage_:
+        command.add_argument("-q", "--questions", action="append", metavar="PATTERN", default=[])
     command = add("names", _names, "compare the public names of two versions")
     command.add_argument("package")
     command.add_argument("python", nargs=2, metavar="PYTHON", help="of the old version, and of the new")
@@ -110,6 +117,18 @@ def _damage(asked):
         _save({"command": "damage", "family": Path(asked.family).name, "entries": found}, asked.output)
     print("\n".join(report.damage([one.name for one in competitors], found, asked.live)))
     return any(entry["verdict"] in damage.FAILURES for entry in found)
+
+
+def _vary(asked):
+    competitors = [environments.find(asked.family, reader) for reader in asked.reader]
+    questions = families.module(asked.family, "questions").questions()
+    tries = range(asked.first, asked.first + asked.tries)
+    more = tries, asked.jobs, asked.keep, _progress
+    found = vary.run(asked.family, _truth(asked), competitors, list(questions), *more)
+    if asked.output:
+        _save({"command": "vary", "family": Path(asked.family).name, "entries": found}, asked.output)
+    print("\n".join(report.vary([one.name for one in competitors], found)))
+    return any(entry["verdict"] not in vary.RIGHT for entry in found)
 
 
 def _progress(line):

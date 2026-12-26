@@ -11,6 +11,7 @@ import ctypes
 import gc
 import json
 import os
+import random
 import re
 import resource
 import signal
@@ -135,8 +136,13 @@ class Worker:
         answers.save(path, self.questions[question].look(self.reader, written))
         return {}
 
+    def vary(self, seed, folder):
+        """Write a file that the family's varied.py draws. Tells what it is, and for which questions it can stand in."""
+        path, about, questions = families.module(self.family, "varied").write(Path(folder), random.Random(seed))
+        return {"path": str(path), "about": about, "questions": questions}
+
     def time(self, question, seeds, turn=None):
-        """Seconds and seconds of all processors for one call with each seed. Preparations do not count.
+        """Seconds and seconds of all processors for one call with each seed. Preparations are told apart.
 
         A question for one thread gets one core, or a library that starts more threads would win with them. `turn` says
         which core, the same for all readers. None is for the first call, with all cores: a library that counts them
@@ -144,12 +150,14 @@ class Worker:
         """
         one = turn is not None and self.questions[question].threads == 1
         _settle({self.cores[turn % len(self.cores)]} if one else set(self.cores))
-        times, cpu = [], []
+        times, cpu, prepared = [], [], 0
         gc.collect()
         gc.disable()
         try:
             for seed in seeds:
+                began = time.perf_counter()
                 _, work = self._prepare(question, seed, timed=True)
+                prepared += time.perf_counter() - began
                 began, start = time.process_time(), time.perf_counter()
                 got = work()
                 times.append(time.perf_counter() - start)
@@ -159,7 +167,7 @@ class Worker:
             gc.enable()
         if self.questions[question].cold:
             self.reader.forget()  # a file that is mapped here would stay in the cache for the next reader
-        return {"times": times, "cpu": cpu}
+        return {"times": times, "cpu": cpu, "prepared": prepared}
 
     def close(self, question):
         self.opened.pop(question, None)

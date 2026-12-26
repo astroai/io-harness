@@ -110,7 +110,7 @@ def test_passes_ask_everything_again(toy, monkeypatch):
 def test_a_slow_first_call_neither_counts_nor_changes_the_number_of_calls(monkeypatch):
     def time_(process, question, seeds, turn=None):
         times = [0.015, 0.002] + [0.001] * (len(seeds) - 2)  # as if others had left the caches of the processor cold
-        return {"times": times, "cpu": times}
+        return {"times": times, "cpu": times, "prepared": 0}
 
     monkeypatch.setattr(speed, "_time", time_)
     process, question = Mock(), SimpleNamespace(name="quick", cold=False)
@@ -126,7 +126,11 @@ def test_a_reader_that_fails_closes_its_files_before_the_others_go_on(monkeypatc
 
     def time_(process, question, seeds, turn=None):
         seen.append(process.competitor.name)
-        return {"failed": "no"} if process is bad else {"times": [1.0] * len(seeds), "cpu": [1.0] * len(seeds)}
+        return (
+            {"failed": "no"}
+            if process is bad
+            else dict.fromkeys(("times", "cpu"), [1.0] * len(seeds)) | {"prepared": 9}
+        )
 
     monkeypatch.setattr(speed, "_time", time_)
     entries = speed._race([bad, good], SimpleNamespace(name="cold", cold=True), 0.01, 0, 5)
@@ -205,6 +209,19 @@ def test_damage(toy, tmp_path):
     # The two see the same files, and the hasty one falls over those that the other refuses.
     assert verdicts["hasty"] == [{"refused": "crashed"}.get(verdict, verdict) for verdict in verdicts["again"]]
     assert len(list(keep.iterdir())) == verdicts["hasty"].count("crashed")
+
+
+def test_vary(toy, tmp_path, capsys):
+    hasty = f"hasty={Path(__file__).parent / 'toy' / 'readers' / 'wrong.py'}@{sys.executable}"
+    output, keep = tmp_path / "vary.json", tmp_path / "kept"
+    asked = ["vary", toy, f"again={RIGHT.partition('=')[2]}", hasty, "--truth", RIGHT, "--tries", "8", "--first", "3"]
+    assert cli.main([*asked, "-j", "2", "--keep", str(keep), "-o", str(output)])
+    found = json.loads(output.read_text())["entries"]
+    assert [entry["try"] for entry in found[::2]] == [4, 5, 6, 7, 8, 9, 10]  # the library cannot write the first one
+    assert "no file for try 3: OSError" in capsys.readouterr().err
+    assert {entry["verdict"] for entry in found if entry["reader"] == "again"} == {"equal"}
+    assert "different" in {entry["verdict"] for entry in found if entry["reader"] == "hasty"}
+    assert all(path.suffix == ".npy" for path in keep.iterdir())
 
 
 MAPPED = """
