@@ -72,6 +72,8 @@ Two checks for a new version of a library:
   numbers first, and each step on the way there is a wait of its own.
 - **Cold** means that the file is not in the page cache, which is checked before each call. The memory of the disk or of
   the host below a virtual machine may still have it.
+- **The second time from a cold disk** shows what a quick first reading costs. A library that reads past the page cache
+  leaves nothing there, and then the next reading, or another process, has to wait for the disk again.
 - **One thread** is what a question allows unless its name says otherwise, and it gets one core for it (on Linux), another
   one in each round. A library that starts more threads all the same gains nothing by them.
 - A question gets new places, rows and names of files in each round, the same for all readers.

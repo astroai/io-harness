@@ -65,6 +65,7 @@ class Question:
     share    how many things one call delivers. Times are divided by it
     threads  how many threads a reader may use
     cold     drop the files from the page cache before each call
+    before   how many times the same is asked before the clock starts, but after the files were made or dropped
     draws    how many different draws the answers are compared for
     timed    False for questions that are only about the answer
     """
@@ -80,6 +81,7 @@ class Question:
     share: int = 1
     threads: int = 1
     cold: bool = False
+    before: int = 0
     draws: int = 1
     timed: bool = True
 

@@ -203,6 +203,8 @@ class Worker:
                 if not Path(path).is_relative_to(self.folder):
                     fill(path)
                     self.warm.add(path)
+        for _ in range(question.before):
+            method(*first, **given)
         return question, lambda: method(*first, **given)
 
     def _take(self, given):

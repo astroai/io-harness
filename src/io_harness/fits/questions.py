@@ -46,7 +46,18 @@ ROWS = 397_500
 
 
 def questions():
-    return [*images(), *simplest(), *cutouts(), *headers(), *tables(), *writes(), *changes(), *replaced(), *large()]
+    return [
+        *images(),
+        *simplest(),
+        *again(),
+        *cutouts(),
+        *headers(),
+        *tables(),
+        *writes(),
+        *changes(),
+        *replaced(),
+        *large(),
+    ]
 
 
 def images():
@@ -121,6 +132,27 @@ def simplest():
                 lambda draw, n=name, file=file: {"path": file(draw, n), "hdu": 1},
                 files=(name,),
             )
+
+
+def again():
+    """Second and third readings of files that were cold, as in the later rounds of a training."""
+    for name, what, ask, given in (
+        ("XDF", "whole image", "image", {"hdu": 0}),
+        ("PS1", "whole image", "image", {"hdu": 1}),
+        ("DESI", "3 of 29 columns", "columns", {"hdu": 2, "names": list(FEW)}),
+        ("LS10-catalogue", "whole table", "table", {"hdu": 1}),
+    ):
+        for before, time in enumerate(("first", "second", "third")):
+            if before or name == "LS10-catalogue":  # the others are among the questions of their groups
+                yield Question(
+                    f"{name}: {what}, the {time} time from a cold disk",
+                    "again",
+                    ask,
+                    lambda draw, name=name, given=given: {"path": draw.file(name), **given},
+                    files=(name,),
+                    cold=True,
+                    before=before,
+                )
 
 
 def headers():
