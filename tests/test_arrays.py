@@ -30,5 +30,5 @@ def test_varied_numbers_and_streams():
             stream, how = deflated(chance, numbers.tobytes(), wrapper)
             assert zlib.decompress(stream, wrapper + 15) == numbers.tobytes()
             settings.add(how.split(", ")[1])
-    assert abouts == {"noise", "random", "sparse", "few", "steps", "repeated", "one"}
+    assert abouts == {"noise", "random", "sparse", "few", "steps", "repeated", "echoes", "one"}
     assert settings == {"DEFAULT_STRATEGY", "FILTERED", "HUFFMAN_ONLY", "RLE", "FIXED"}

@@ -43,7 +43,9 @@ def as_rows(columns):
 def varied(chance, shape, dtype):
     """Numbers that pack well or badly, and what they are: noise of any width, few values, steps, or what repeats."""
     some, dtype, size = np.random.default_rng(chance.getrandbits(64)), np.dtype(dtype), int(np.prod(shape))
-    kind = chance.choice(("noise", "noise", "noise", "bytes", "sparse", "few", "steps", "repeated", "one value"))
+    kind = chance.choice(
+        ("noise", "noise", "noise", "bytes", "sparse", "few", "steps", "repeated", "echoes", "echoes", "one value")
+    )
     bits = 8 * dtype.itemsize if dtype.kind in "ui" else 24
     width = 2 ** chance.uniform(0, bits - 2)
     low, high = (np.iinfo(dtype).min, np.iinfo(dtype).max) if dtype.kind in "ui" else (-(2.0**60), 2.0**60)
@@ -54,6 +56,12 @@ def varied(chance, shape, dtype):
         kind = "noise"  # random bytes can be no number at all
     if kind == "noise":
         values = some.normal(middle, width, size)
+    elif kind == "echoes":  # long blocks of literals, and now and then a match from far away
+        width, middle = 2 ** chance.uniform(3, 5), 2 ** (min(bits, 16) - 2)
+        values = some.normal(middle, width, size)
+        for at in range(32_768, size - 8, chance.randint(50, 5000)):
+            start, length = at - chance.randint(1, 32_768), chance.randint(1, 8)
+            values[at : at + length] = values[start : start + length]
     elif kind == "sparse":
         values = np.where(some.random(size) < 0.02, some.normal(middle, width, size), middle)
     elif kind == "few":
