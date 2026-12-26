@@ -5,6 +5,7 @@ nothing but Python.
 import contextlib
 import ctypes
 import functools
+import itertools
 import mmap
 import os
 import random
@@ -100,10 +101,13 @@ class Draw:
         """
         return _arrays(str(self.find(name)))
 
-    def copies(self, name, n=1):
-        """Paths of `n` copies of a file that no reader has seen, because they were made just now."""
+    def copies(self, name, n=1, again=False):
+        """Paths of `n` copies of a file that no reader has seen, because they were made just now. Nor has it seen the
+        paths, unless they should be the same `again`. Some libraries remember what a path was.
+        """
         source, folder = self.find(name), self.folder / "copies"
         shutil.rmtree(folder, ignore_errors=True)
+        folder = folder / ("again" if again else str(next(_numbers)))
         folder.mkdir(parents=True)
         made = [folder / f"{i}{source.suffix}" for i in range(n)]
         for path in made:
@@ -118,7 +122,7 @@ class Draw:
         """The path of a copy of one of these files, which is the same path in every draw. So a library that remembers
         what was there gives an old answer.
         """
-        return self.copy(self.random.choice(names))
+        return self.copies(self.random.choice(names), again=True)[0]
 
     def new(self, name):
         """A path to write to, where nothing is."""
@@ -126,6 +130,9 @@ class Draw:
         with contextlib.suppress(FileNotFoundError):
             path.unlink()
         return str(path)
+
+
+_numbers = itertools.count()
 
 
 @functools.cache
