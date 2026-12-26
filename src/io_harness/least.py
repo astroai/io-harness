@@ -27,6 +27,7 @@ MAP, STREAM, WHOLE, HELP, BLOCKS, LARGE = 1, 2, 4, 8, 16, 32  # as in least.c
 # A mapping saves a copy. It takes care when another program cuts the file off: see examples/safe_map.c.
 WAYS = (0, MAP) if int(os.environ.get("IO_HARNESS_MAPS", 1)) else (0,)
 TRIES = 3  # of each way
+ENOUGH = 20  # seconds of trying, from which on each way is tried only once
 KEEP = 1 << 20  # bytes of an answer from which on its memory is used again
 KEPT = 8  # pieces of such memory
 
@@ -137,7 +138,10 @@ def _try(source, kind, ways, work):
     cold, mapped = source.cold, MAP in source.ways
     states = (False,) if cold else (False, True)
     took = {state: dict.fromkeys(ways, float("inf")) for state in states}
-    for way in ways * TRIES if len(ways) > 1 else ():
+    begin = time.perf_counter()
+    for number, way in enumerate(ways * TRIES if len(ways) > 1 else ()):
+        if number >= len(ways) and time.perf_counter() - begin > ENOUGH:
+            break
         if cold:
             _drop(source)
         source.close()
