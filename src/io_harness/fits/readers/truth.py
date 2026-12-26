@@ -62,6 +62,7 @@ class Reader(Fitsio):
 
     insert_image, replace_image, delete_hdu = Astropy.insert_image, Astropy.replace_image, Astropy.delete_hdu
     insert_rows, drop_column = Astropy.insert_rows, Astropy.drop_column
+    write_arrow = Fitsio.write_ragged  # it gets the same as there
 
     def image(self, path, hdu):
         return Image(path, hdu)[()]

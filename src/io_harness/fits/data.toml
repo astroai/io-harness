@@ -284,6 +284,20 @@ of = ["DESI-columns"]
 tests = "The same 20 columns as a FITS table, to change it"
 
 [[file]]
+name = "DESI-visits"
+path = "desi/visits.npz"
+make = "visits"
+of = ["DESI-columns"]
+tests = "Where the fibre was in each of the 1 to 17 visits of 74,412 targets, to write rows of different lengths"
+
+[[file]]
+name = "DESI-visits-table"
+path = "desi/visits.fits"
+make = "visits_table"
+of = ["DESI-visits"]
+tests = "The same as a FITS table, to append to it"
+
+[[file]]
 name = "DESI-packed"
 path = "desi/packed.fits.fz"
 make = "packed"

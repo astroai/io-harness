@@ -128,6 +128,13 @@ class Reader(contract.Reader):
             file.write(columns)
         return path
 
+    write_ragged = write_table
+
+    def take_rows(self, rows):
+        found = np.empty(len(rows.lengths), object)
+        found[:] = np.split(rows.values, np.cumsum(rows.lengths)[:-1])
+        return found
+
     def set_values(self, path, hdu, values):
         with fitsio.FITS(path, "rw") as file:
             for keyword, value in values.items():
@@ -138,6 +145,8 @@ class Reader(contract.Reader):
         with fitsio.FITS(path, "rw") as file:
             file[hdu].append(columns)
         return path
+
+    append_ragged = append
 
     def replace_column(self, path, hdu, name, values):
         with fitsio.FITS(path, "rw") as file:

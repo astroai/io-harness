@@ -119,6 +119,18 @@ class Reader(contract.Reader):
         _table(columns).writeto(path, overwrite=True)
         return path
 
+    def write_ragged(self, path, columns):
+        found = []
+        for name, values in columns.items():
+            code = fits.column.NUMPY2FITS[(values[0] if isinstance(values, list) else values).dtype.str[1:]]
+            if isinstance(values, list):
+                rows = np.empty(len(values), object)
+                rows[:] = values
+                code, values = f"P{code}()", rows
+            found.append(fits.Column(name, code, array=values))
+        fits.BinTableHDU.from_columns(found).writeto(path, overwrite=True)
+        return path
+
     def set_values(self, path, hdu, values):
         with fits.open(path, mode="update") as file:
             file[hdu].header.update(values)

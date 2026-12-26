@@ -1,4 +1,4 @@
-"""Files that are made from the downloaded ones, or from nothing. This needs h5py."""
+"""Files that are made from the downloaded ones, or from nothing."""
 
 
 def fashion(path, source):

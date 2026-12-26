@@ -92,5 +92,8 @@ contract fits, add one with a docstring that says exactly what the answer is, an
 **A file.** Add an entry to `data.toml`: public, from a stable https address, with size and hash, and with what a careless
 reader gets wrong there. `io-harness data fetch` tells the hash when it is missing.
 
+If it has to be made from others, name a function of `make.py` instead of an address. It runs in an environment of its
+own, with what `[make]` in `readers.toml` requires.
+
 **Another kind of files.** A family is a folder with a contract, questions, files and readers. `tests/toy` is a complete
 one with small files. It does not have to be in this package: a path such as `./checks/myfamily` works as well.

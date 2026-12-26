@@ -1,5 +1,6 @@
 """torchfits, all versions from 1.4 on."""
 
+import pyarrow as pa
 import torch
 import torchfits
 from torchfits import table
@@ -110,6 +111,12 @@ class Reader(contract.Reader):
         table.write(path, columns, overwrite=True)
         return path
 
+    write_ragged = write_table
+
+    def write_arrow(self, path, columns):
+        arrays = {name: pa.array(one.numpy()) if torch.is_tensor(one) else one for name, one in columns.items()}
+        return self.write_table(path, pa.table(arrays))
+
     def set_values(self, path, hdu, values):
         torchfits.update_header(path, values, hdu=hdu)
         return path
@@ -117,6 +124,8 @@ class Reader(contract.Reader):
     def append(self, path, hdu, columns):
         table.append_rows(path, columns, hdu)
         return path
+
+    append_ragged = append
 
     def replace_column(self, path, hdu, name, values):
         table.replace_column(path, name, values, hdu=hdu)

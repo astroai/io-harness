@@ -24,6 +24,17 @@ class Silent:
     """What a reader returns that did the work for a question, but has no answer to compare, as the machine alone."""
 
 
+@dataclass(frozen=True, eq=False)
+class Rows:
+    """An argument with an array for each row: all of their values, and how many each row has. A reader gets it as a
+    list of such arrays as its library is for, or as an array of Arrow.
+    """
+
+    values: object
+    lengths: object
+    arrow: bool = False
+
+
 class NotOffered(Exception):
     """A reader raises this when its library has no such function. That is no mistake, but it is no answer either."""
 
@@ -99,7 +110,7 @@ class Draw:
         """The array or the dictionary of arrays in a .npy or .npz file of the data. The caller gets it again and again,
         and must not change it.
         """
-        return _arrays(str(self.find(name)))
+        return arrays(str(self.find(name)))
 
     def copies(self, name, n=1, again=False):
         """Paths of `n` copies of a file that no reader has seen, because they were made just now. Nor has it seen the
@@ -136,7 +147,7 @@ _numbers = itertools.count()
 
 
 @functools.cache
-def _arrays(path):
+def arrays(path):
     import numpy as np
 
     found = np.load(path)

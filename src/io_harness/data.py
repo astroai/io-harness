@@ -26,6 +26,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import time
@@ -114,8 +115,7 @@ def fetch(file):
         if file.make:
             for source in files(file.family, file.of):
                 fetch(source)
-            made = getattr(families.module(file.family, "make"), file.make)
-            made(str(part), *[str(source.local) for source in files(file.family, file.of)])
+            _make(file, part)
         else:
             _download(file, part)
             if file.sha256 is None:
@@ -130,6 +130,20 @@ def fetch(file):
                 shutil.rmtree(part.with_name(part.name + ".d"), ignore_errors=True)
                 return
         part.replace(file.local)
+
+
+def _make(file, part):
+    """Let the function of the family write it, in the environment that readers.toml names for that."""
+    from io_harness import environments
+
+    python = environments.for_making(file.family)
+    sources = [str(source.local) for source in files(file.family, file.of)]
+    run = "import sys; from io_harness import family; name, make, *paths = sys.argv[1:]; "
+    run += "getattr(family.module(name, 'make'), make)(*paths)"
+    command = [python, "-P", "-c", run, file.family, file.make, str(part), *sources]
+    done = subprocess.run(command, env=environments.variables(), stderr=subprocess.PIPE, text=True)
+    if done.returncode:
+        raise OSError(f"{file.make} failed: {done.stderr.strip().rpartition(chr(10))[2]}")
 
 
 def _unpack(archive):

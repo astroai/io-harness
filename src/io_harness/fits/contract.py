@@ -142,12 +142,24 @@ class Reader(reader.Reader):
         """A new file with a table of these columns in HDU 1."""
         raise NotImplementedError
 
+    def write_ragged(self, path, columns):
+        """The same where a column has rows of different lengths: a list with an array for each of them."""
+        raise NotImplementedError
+
+    def write_arrow(self, path, columns):
+        """The same where that column is an array of Arrow."""
+        raise NotImplementedError
+
     def set_values(self, path, hdu, values):
         """Change or add keywords in a file."""
         raise NotImplementedError
 
     def append(self, path, hdu, columns):
         """Add rows at the end of a table."""
+        raise NotImplementedError
+
+    def append_ragged(self, path, hdu, columns):
+        """The same for a table as `write_ragged` makes it."""
         raise NotImplementedError
 
     def replace_column(self, path, hdu, name, values):

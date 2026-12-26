@@ -26,6 +26,7 @@ PIXELS = {8: "u1", 16: "i2", 32: "i4", 64: "i8", -32: "f4", -64: "f8"}
 OPEN = 8  # files
 LETTERS = {"B": "u1", "I": "i2", "J": "i4", "K": "i8", "E": "f4", "D": "f8"}
 WIDTHS = {letter: np.dtype(dtype).itemsize for letter, dtype in LETTERS.items()} | {"P": 8, "Q": 16, "C": 8, "M": 16}
+FIRST = {"SIMPLE": "T", "BITPIX": 8, "NAXIS": 0, "EXTEND": "T"}  # the header of an HDU without data
 ONES = 0xFFFFFFFF  # the sum of all words of an HDU with a right checksum
 
 
@@ -113,8 +114,10 @@ class Reader(contract.Reader):
         return dict(zip(names, some, strict=True))
 
     def batches(self, path, hdu, names, size):
-        n = _fields(path, self._source(path).size, hdu, tuple(names))[2]
-        return [self.slice(path, hdu, names, first, min(first + size, n)) for first in range(0, n, size)]
+        """Parts of whole columns, because these can go into memory that is there already."""
+        whole = self.columns(path, hdu, names)
+        n = len(whole[names[0]])
+        return [{name: column[at : at + size] for name, column in whole.items()} for at in range(0, n, size)]
 
     def where(self, path, hdu, names, column, least):
         return _where(self._source(path), path, hdu, names, column, least)
@@ -173,10 +176,56 @@ class Reader(contract.Reader):
             cards |= {f"TTYPE{i}": f"'{name:8}'", f"TFORM{i}": f"'{kind:8}'"}
             fields.append((place, column.dtype, ()))
             place += column.itemsize
-        header = _header({"SIMPLE": "T", "BITPIX": 8, "NAXIS": 0, "EXTEND": "T"}) + _header(cards)
+        header = _header(FIRST) + _header(cards)
         Path(path).write_bytes(header)
         least.put(path, len(header), stride, list(columns.values()), fields)
         os.truncate(path, len(header) + _padded(n * stride))
+        return path
+
+    def take_rows(self, rows):
+        return (rows.values, rows.lengths) if rows.arrow else super().take_rows(rows)
+
+    def write_ragged(self, path, columns):
+        """Only for one column of plain numbers and one with rows of different lengths, in this order."""
+        if self._threads > 1:
+            raise NotImplementedError("only with one thread")
+        (plain, rows), (numbers, values) = columns, columns.values()
+        values, places = _together(values)
+        letters = {dtype: letter for letter, dtype in LETTERS.items()}
+        fields = [(0, numbers.dtype, ()), (numbers.itemsize, "i4", (2,))]
+        stride, n, longest = numbers.itemsize + 8, len(numbers), places[:, 0].max()
+        sizes = {"BITPIX": 8, "NAXIS": 2, "NAXIS1": stride, "NAXIS2": n, "PCOUNT": values.nbytes, "GCOUNT": 1}
+        cards = {"XTENSION": "'BINTABLE'"} | sizes | {"TFIELDS": 2}
+        cards |= {"TTYPE1": f"'{plain:8}'", "TFORM1": f"'{letters[numbers.dtype.str[1:]]:8}'"}
+        cards |= {"TTYPE2": f"'{rows:8}'", "TFORM2": f"'1P{letters[values.dtype.str[1:]]}({longest})'"}
+        header = _header(FIRST) + _header(cards)
+        Path(path).write_bytes(header)
+        least.put(path, len(header), stride, [numbers, places], fields)
+        least.put(path, len(header) + n * stride, values.itemsize, [values], [(0, values.dtype, ())])
+        os.truncate(path, len(header) + _padded(n * stride + values.nbytes))
+        return path
+
+    write_arrow = write_ragged
+
+    def append_ragged(self, path, hdu, columns):
+        """The same limits. It does not care about checksums or the longest row in the header."""
+        if self._threads > 1:
+            raise NotImplementedError("only with one thread")
+        size, ((plain, rows), (numbers, values)) = os.stat(path).st_size, (columns, columns.values())
+        data, stride, n, (field,) = _fields(path, size, hdu, (plain,))
+        *_, place, dtype = _ragged(path, size, hdu, rows)
+        end, heap = data + n * stride, _bytes_of_heap(path, size, hdu)
+        if _heap(path, size, hdu) != end or size != data + _padded(n * stride + heap) or place[1] != "i4":
+            raise NotImplementedError("only a heap that follows the rows, at the end of a file")
+        values, places = _together(values, heap)
+        more = len(numbers) * stride
+        least.shift(path, end, end + heap, more)
+        least.put(path, end, stride, [numbers, places], [field, place])
+        least.put(path, end + more + heap, values.itemsize, [values], [(0, dtype, ())])
+        with open(path, "r+b", buffering=0) as file:
+            for name, value in ((b"NAXIS2", n + len(numbers)), (b"PCOUNT", heap + values.nbytes)):
+                os.pwrite(file.fileno(), b"%20d" % value, _card(path, size, hdu, name) + 10)
+            os.ftruncate(file.fileno(), data + _padded(n * stride + more + heap + values.nbytes))
         return path
 
     def append(self, path, hdu, columns):
@@ -197,6 +246,17 @@ class Reader(contract.Reader):
             os.pwrite(file.fileno(), b"%20d" % (n + more), _card(path, size, hdu, b"NAXIS2") + 10)
             os.ftruncate(file.fileno(), data + _padded((n + more) * stride))
         return path
+
+
+def _together(rows, start=0):
+    """Rows of different lengths, given as (values, lengths) or as a list, with what the table says about each: how
+    many items it has, and where they begin in a heap that has `start` bytes.
+    """
+    if isinstance(rows, tuple):
+        values, lengths = rows
+    else:
+        values, lengths = np.concatenate(rows), np.fromiter(map(len, rows), "i8", len(rows))
+    return values, np.stack([lengths, start + (lengths.cumsum() - lengths) * values.itemsize], 1).astype("i4")
 
 
 def _header(cards):
@@ -387,6 +447,11 @@ def _heap(path, size, hdu):
     """Where the items of a table with rows of different lengths begin."""
     header, start = _layout(path, size, hdu)
     return start + int(header.get("THEAP", int(header["NAXIS1"]) * int(header["NAXIS2"])))
+
+
+@_same
+def _bytes_of_heap(path, size, hdu):
+    return int(_layout(path, size, hdu)[0]["PCOUNT"])
 
 
 def _bytes(header):

@@ -23,3 +23,6 @@ requires = []
 [truth]
 reader = "truth"
 requires = ["fitsio==1.4.2", "astropy==8.0.3"]
+
+[make]
+requires = ["fitsio==1.4.2", "rustfits==0.2.0"]

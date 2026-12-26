@@ -8,6 +8,7 @@ recommends for speed. It must not repair wrong answers.
 import hashlib
 import importlib.metadata
 import importlib.util
+import itertools
 import sys
 from pathlib import Path
 
@@ -50,6 +51,15 @@ class Reader:
         happens before the clock starts.
         """
         return array
+
+    def take_rows(self, rows):
+        """The same for the `Rows` of question.py."""
+        ends = [0, *rows.lengths.cumsum().tolist()]
+        if rows.arrow:
+            import pyarrow as pa
+
+            return pa.ListArray.from_arrays(pa.array(ends, pa.int32()), pa.array(rows.values))
+        return [self.take(rows.values[first:end]) for first, end in itertools.pairwise(ends)]
 
     def finish(self, ask, answer):
         """What the library returned, in the words of the contract. This happens after the clock has stopped, so only

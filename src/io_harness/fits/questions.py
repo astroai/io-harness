@@ -2,7 +2,9 @@
 differ in what makes that work hard.
 """
 
-from io_harness.question import THREADS, Draw, Question, corners, in_three_ways
+import functools
+
+from io_harness.question import THREADS, Draw, Question, Rows, arrays, corners, in_three_ways
 
 SIDE = 64
 # name of the file: HDU, shape
@@ -305,6 +307,31 @@ def writes():
             threads=threads,
         )
 
+    for ask, what in (("write_ragged", "a list with an array for each"), ("write_arrow", "Arrow")):
+        yield Question(
+            f"write DESI-visits, 74,412 rows of different lengths from {what}",
+            "writes",
+            ask,
+            lambda draw, ask=ask: {
+                "path": draw.new("rows.fits"),
+                "columns": _visits(str(draw.find("DESI-visits")), arrow=ask == "write_arrow"),
+            },
+            files=("DESI-visits",),
+            look=_look_at_visits,
+        )
+
+
+@functools.cache
+def _visits(path, n=None, arrow=False):
+    """The first `n` rows of DESI-visits."""
+    found = arrays(path)
+    lengths = found["lengths"][:n]
+    return {"TARGETID": found["TARGETID"][:n], "FIBERASSIGN_X": Rows(found["values"][: lengths.sum()], lengths, arrow)}
+
+
+def _look_at_visits(reader, path):
+    return [reader.columns(path, 1, ["TARGETID"]), reader.ragged(path, 1, "FIBERASSIGN_X")]
+
 
 def _and(threads):
     return f", {threads} threads" if threads > 1 else ""
@@ -454,6 +481,19 @@ def changes():
 
     def some(draw, n=1000):
         return {name: values[7 : 7 + n] for name, values in draw.arrays("DESI-columns").items()}
+
+    yield Question(
+        "DESI-visits: append 1000 rows of different lengths",
+        "changes",
+        "append_ragged",
+        lambda draw: {
+            "path": draw.copy("DESI-visits-table"),
+            "hdu": 1,
+            "columns": _visits(str(draw.find("DESI-visits")), 1000),
+        },
+        files=("DESI-visits", "DESI-visits-table"),
+        look=_look_at_visits,
+    )
 
     def one(draw):
         return draw.arrays("DESI-columns")["TARGETID"][::-1].copy()

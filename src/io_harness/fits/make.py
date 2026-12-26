@@ -1,4 +1,4 @@
-"""Files that are made from those of the archives. This runs in an environment that has fitsio, the truth reader."""
+"""Files that are made from those of the archives."""
 
 import gzip
 import shutil
@@ -55,7 +55,7 @@ def columns(path, source):
 
 
 def packed(path, source):
-    """A table with compressed columns, as "fpack -table" makes them. This needs rustfits."""
+    """A table with compressed columns, as "fpack -table" makes them."""
     import fitsio
     import rustfits
 
@@ -70,3 +70,21 @@ def table(path, source):
 
     with np.load(source) as columns, fitsio.FITS(path, "rw", clobber=True) as file:
         file.write(dict(columns))
+
+
+def visits(path, source):
+    """The rows of the DESI table that belong to the same target, as one row."""
+    with np.load(source) as columns:
+        targets, places = columns["TARGETID"], columns["FIBERASSIGN_X"]
+    ids, lengths = np.unique(targets, return_counts=True)
+    with open(path, "wb") as file:
+        np.savez(file, TARGETID=ids, lengths=lengths, values=places[np.argsort(targets, kind="stable")])
+
+
+def visits_table(path, source):
+    import fitsio
+
+    with np.load(source) as found, fitsio.FITS(path, "rw", clobber=True) as file:
+        rows = np.empty(len(found["lengths"]), object)
+        rows[:] = np.split(found["values"], np.cumsum(found["lengths"])[:-1])
+        file.write({"TARGETID": found["TARGETID"], "FIBERASSIGN_X": rows})

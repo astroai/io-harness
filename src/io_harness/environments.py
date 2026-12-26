@@ -6,6 +6,8 @@
     reader = "torchfits"                       # readers/torchfits.py of the family
     requires = ["torchfits==1.4.1", "torch"]   # what uv installs into a new environment
 
+[make] has only `requires`, for the functions in make.py of the family. Without it they run where the harness does.
+
 On the command line a reader is NAME, one of that list, or NAME=READER@PYTHON: a name for the report, a reader (a name
 or the path of a Python file), and the interpreter of an environment that exists. NumPy has to be installed there.
 """
@@ -15,6 +17,7 @@ import hashlib
 import os
 import shutil
 import subprocess
+import sys
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,9 +48,16 @@ def find(family, text):
         # Not resolve(): the interpreter of an environment is a link, and what it points to knows no packages.
         return Competitor(name, reader, str(Path(python).expanduser().absolute()))
     known = tomllib.loads((families.folder(family) / "readers.toml").read_text())
+    known.pop("make", None)
     if text not in known:
         raise ValueError(f"no reader {text} for {family}. There are: {', '.join(known)}")
     return Competitor(text, known[text]["reader"], _install(text, known[text]["requires"]))
+
+
+def for_making(family):
+    """The interpreter for the functions in make.py of a family."""
+    known = tomllib.loads((families.folder(family) / "readers.toml").read_text())
+    return _install("make", known["make"]["requires"]) if "make" in known else sys.executable
 
 
 def _install(name, requires):

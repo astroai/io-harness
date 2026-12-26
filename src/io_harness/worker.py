@@ -23,7 +23,7 @@ from pathlib import Path
 
 from io_harness import answers, data, reader
 from io_harness import family as families
-from io_harness.question import Draw, NotOffered, Silent, cached, drop, fill
+from io_harness.question import Draw, NotOffered, Rows, Silent, cached, drop, fill
 
 CROWD = 6  # threads that ask at the same moment
 
@@ -36,6 +36,7 @@ class Worker:
         self.questions = {q.name: q for q in families.module(family, "questions").questions()}
         self.opened = {}
         self.warm = set()  # files that are in the page cache since the question began
+        self.rows = {}  # those of question.py in the form of the library
         self.threads = None
         self.cores = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else [0]
 
@@ -208,6 +209,10 @@ class Worker:
         """The same with arrays as the library wants them."""
         if isinstance(given, dict):
             return {name: self._take(value) for name, value in given.items()}
+        if isinstance(given, Rows):
+            if given not in self.rows:
+                self.rows[given] = self.reader.take_rows(given)
+            return self.rows[given]
         return self.reader.take(given) if type(given).__module__ == "numpy" else given
 
 
