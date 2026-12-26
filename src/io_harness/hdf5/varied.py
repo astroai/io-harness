@@ -15,15 +15,18 @@ LARGEST = 1 << 21  # numbers
 
 
 def write(folder, chance):
-    is_rows = chance.random() < 0.3
+    is_long, is_rows = chance.random() < 0.15, chance.random() < 0.3
     shape = (MANY, *_shape(chance, LARGEST // MANY)) if is_rows else _shape(chance, LARGEST)
     dtype = np.dtype(chance.choice(TYPES))
-    numbers, about = varied(chance, shape, dtype.newbyteorder("="))
+    if is_long:  # a few long chunks of the noise of a camera, which are blocks of thousands of literals for DEFLATE
+        is_rows, shape, dtype = False, (chance.randint(4, 12), 1 << chance.randint(16, 19)), np.dtype("u1")
+    numbers, about = varied(chance, shape, dtype.newbyteorder("="), "echoes" if is_long else None)
     numbers = numbers.astype(dtype)
     path = folder / "varied.h5"
     version = chance.choice(("earliest", "v110", "latest"))
     with h5py.File(path, "w", libver=(version, "latest")) as file:
-        how = chance.choice((_whole, _filtered, _filtered, _filtered, _own_chunks, _own_chunks))(file, numbers, chance)
+        store = _own_chunks if is_long else chance.choice((_whole, *[_filtered] * 3, *[_own_chunks] * 2))
+        how = store(file, numbers, chance, *([(1, shape[1])] if is_long else []))
     about = f"{dtype.str} {'x'.join(map(str, shape))}, {about}, from version {version} on, {how}"
     return path, about, [ROWS, WHOLE] if is_rows else [WHOLE]
 
@@ -91,11 +94,12 @@ def _filtered(file, numbers, chance):
     return f"{codec} {level}, {settings}{', only a part is written' * missing}"
 
 
-def _own_chunks(file, numbers, chance):
+def _own_chunks(file, numbers, chance, chunks=None):
     """Streams of DEFLATE with any settings, for which the HDF5 library has only the level."""
     more = _more(chance, numbers.shape) | {"shuffle": chance.random() < 0.5}
+    more["chunks"] = chunks or more["chunks"]
     dataset = file.create_dataset(DATASET, numbers.shape, numbers.dtype, compression="gzip", **more)
-    seed, how = chance.getrandbits(32), ""
+    hows = []
     for corner in np.ndindex(*(-(-a // b) for a, b in zip(numbers.shape, dataset.chunks, strict=True))):
         start = tuple(i * b for i, b in zip(corner, dataset.chunks, strict=True))
         part = numbers[tuple(slice(a, a + b) for a, b in zip(start, dataset.chunks, strict=True))]
@@ -104,8 +108,8 @@ def _own_chunks(file, numbers, chance):
         content = chunk.tobytes()
         if more["shuffle"] and numbers.itemsize > 1:
             content = np.frombuffer(content, "u1").reshape(-1, numbers.itemsize).T.tobytes()
-        chance.seed(seed)  # the same settings for all chunks
         stream, how = deflated(chance, content, wrapper=0)
+        hows.append(how)
         dataset.id.write_direct_chunk(start, stream)
     settings = ", ".join(f"{name} {value}" for name, value in more.items())
-    return f"own gzip of {how}, {settings}"
+    return f"own gzip, {settings}, {'; '.join(hows[:12])}"

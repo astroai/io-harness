@@ -20,7 +20,7 @@ BITPIX = {"u1": 8, "i2": 16, "i4": 32, "f4": -32, "f8": -64}
 
 
 def write(folder, chance):
-    kinds = plain, plain_table, gzipped, gzipped, gzipped, own_tiles, own_tiles, own_tiles, tiles, tiles
+    kinds = plain, plain_table, gzipped, gzipped, gzipped, own_tiles, own_tiles, long_tiles, tiles, tiles
     return chance.choice(kinds)(folder, chance)
 
 
@@ -96,29 +96,40 @@ def _hcompress(size, length):
     return min(size, length)
 
 
+def long_tiles(folder, chance):
+    """A few long tiles of the noise of a camera, which are blocks of thousands of literals for DEFLATE."""
+    shape = chance.randint(4, 12), 1 << chance.randint(16, 19)
+    pixels, about = varied(chance, shape, "u1", "echoes")
+    about = f"u1 {'x'.join(map(str, shape))}, {about}"
+    return _own(folder, chance, pixels, about, (1, shape[1]), [IMAGE])
+
+
 def own_tiles(folder, chance):
-    """Tiles of GZIP_1 or GZIP_2 with any settings of DEFLATE, for which cfitsio has only one."""
     is_cut = chance.random() < 0.3
     shape = BOXES if is_cut else _shape(chance)
     pixels, about = _pixels(chance, shape, (*INTEGERS, *FLOATS))
-    size, codec = _split(chance, shape), chance.choice(("GZIP_1", "GZIP_2"))
+    size = _split(chance, shape)
     while math.prod(-(-a // b) for a, b in zip(shape, size, strict=True)) > 3000:
         size = tuple(min(2 * b, a) for a, b in zip(shape, size, strict=True))
-    big, streams, how = pixels.astype(pixels.dtype.newbyteorder(">")), [], ""
-    seed = chance.getrandbits(32)
-    for corner in np.ndindex(*(-(-a // b) for a, b in zip(shape, size, strict=True))):
-        tile = big[tuple(slice(i * b, (i + 1) * b) for i, b in zip(corner, size, strict=True))]
-        content = tile.tobytes()
+    return _own(folder, chance, pixels, about, size, [CUTOUTS, IMAGE] if is_cut else [IMAGE])
+
+
+def _own(folder, chance, pixels, about, size, asked):
+    """Tiles of GZIP_1 or GZIP_2 with any settings of DEFLATE, for which cfitsio has only one."""
+    codec, big = chance.choice(("GZIP_1", "GZIP_2")), pixels.astype(pixels.dtype.newbyteorder(">"))
+    streams, hows = [], []
+    for corner in np.ndindex(*(-(-a // b) for a, b in zip(pixels.shape, size, strict=True))):
+        content = big[tuple(slice(i * b, (i + 1) * b) for i, b in zip(corner, size, strict=True))].tobytes()
         if codec == "GZIP_2":
             content = np.frombuffer(content, "u1").reshape(-1, big.itemsize).T.tobytes()
-        chance.seed(seed)  # the same settings for all tiles
         stream, how = deflated(chance, content, wrapper=16)
         streams.append(np.frombuffer(stream, "u1"))
+        hows.append(how)
     rows = np.empty(len(streams), [("COMPRESSED_DATA", "O")])
     rows["COMPRESSED_DATA"][:] = streams
     path = folder / "tiles.fits"
-    cards = {"ZIMAGE": True, "ZBITPIX": BITPIX[pixels.dtype.str[1:]], "ZNAXIS": len(shape), "ZCMPTYPE": codec}
-    cards |= {f"ZNAXIS{i + 1}": length for i, length in enumerate(shape[::-1])}
+    cards = {"ZIMAGE": True, "ZBITPIX": BITPIX[pixels.dtype.str[1:]], "ZNAXIS": pixels.ndim, "ZCMPTYPE": codec}
+    cards |= {f"ZNAXIS{i + 1}": length for i, length in enumerate(pixels.shape[::-1])}
     cards |= {f"ZTILE{i + 1}": length for i, length in enumerate(size[::-1])}
     if pixels.dtype.kind == "f":
         cards["ZQUANTIZ"] = "NONE"
@@ -126,8 +137,7 @@ def own_tiles(folder, chance):
         file.write_table(rows)
         for name, value in cards.items():
             file[-1].write_key(name, value)
-    asked = [CUTOUTS, IMAGE] if is_cut else [IMAGE]
-    return path, f"{about}, {codec} tiles of {'x'.join(map(str, size))}, {how}", asked
+    return path, f"{about}, {len(streams)} {codec} tiles of {'x'.join(map(str, size))}, {'; '.join(hows[:12])}", asked
 
 
 def tiles(folder, chance):

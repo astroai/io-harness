@@ -7,10 +7,10 @@ import zlib
 import numpy as np
 
 
-def varied(chance, shape, dtype):
+def varied(chance, shape, dtype, kind=None):
     """Numbers that pack well or badly, and what they are: noise of any width, few values, steps, or what repeats."""
     some, dtype, size = np.random.default_rng(chance.getrandbits(64)), np.dtype(dtype), int(np.prod(shape))
-    kind = chance.choice(
+    kind = kind or chance.choice(
         ("noise", "noise", "noise", "bytes", "sparse", "few", "steps", "repeated", "echoes", "echoes", "one value")
     )
     bits = 8 * dtype.itemsize if dtype.kind in "ui" else 24
