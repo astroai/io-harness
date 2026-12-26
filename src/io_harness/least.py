@@ -24,8 +24,8 @@ from io_harness.question import cached, drop
 SOURCE = Path(__file__).with_name("least.c")
 FLAGS = ["-std=gnu17", "-O3", "-march=native", "-ffp-contract=off", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
 MAP, STREAM, WHOLE, HELP = 1, 2, 4, 8  # as in least.c
-# A mapping saves a copy, but kills the process when another program cuts the file off. So it only counts on request.
-WAYS = (0, MAP) if int(os.environ.get("IO_HARNESS_MAPS", 0)) else (0,)
+# A mapping saves a copy. It takes care when another program cuts the file off: see examples/safe_map.c.
+WAYS = (0, MAP) if int(os.environ.get("IO_HARNESS_MAPS", 1)) else (0,)
 TRIES = 3  # of each way
 LARGE = 1 << 20  # bytes of an answer from which on its memory is used again
 KEPT = 8  # pieces of such memory

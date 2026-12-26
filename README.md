@@ -46,7 +46,8 @@ never around a whole `speed` command, which would then wait for itself.
 `damage` gives a reader changed copies of the files, with a limit on its time and memory. It should refuse them or answer
 as the truth does. A crash, a hang, or a request for all memory is a failure, and `--keep` saves the file that caused it.
 With `--live` the files are whole at first and get shorter while the reader has them open, as when another program writes
-them anew. A reader that maps files into its memory is killed by the system there, and that cannot be caught.
+them anew. The system kills a reader there that maps files into its memory, unless it handles the signal.
+`examples/safe_map.c` shows how, without a jump out of the handler.
 
 Two checks for a new version of a library:
 
@@ -63,8 +64,9 @@ Two checks for a new version of a library:
   two runs, and only points at what may be worth such a race.
 - **The machine alone** is a small C program that knows where the numbers are, and only gets them and puts their bytes in
   order. It tries several ways and keeps the quickest. A reader within 25 % of it is *at the limit of the machine*.
-  It has no answer where something has to be decoded. There, *short* says nothing about what is possible. It does not map
-  files, because that is not safe (see `--live`). `IO_HARNESS_MAPS=1` allows it, and is a bit faster on large plain files.
+  It has no answer where something has to be decoded. There, *short* says nothing about what is possible. One of the
+  ways is a mapping of the file, which kills a program when another one cuts the file off, unless it handles the signal
+  as `examples/safe_map.c` does. `IO_HARNESS_MAPS=0` shows the limit for those who only read.
 - **Cold** means that the file is not in the page cache, which is checked before each call. The memory of the disk or of
   the host below a virtual machine may still have it.
 - **One thread** is what a question allows unless its name says otherwise. When a reader keeps more processors busy, the
