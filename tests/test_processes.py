@@ -109,7 +109,7 @@ def test_passes_ask_everything_again(toy, monkeypatch):
 
 def test_a_slow_first_call_neither_counts_nor_changes_the_number_of_calls(monkeypatch):
     def time_(process, question, seeds, turn=None):
-        times = [0.015] + [0.001] * (len(seeds) - 1)  # as if others had left the caches of the processor cold
+        times = [0.015, 0.002] + [0.001] * (len(seeds) - 2)  # as if others had left the caches of the processor cold
         return {"times": times, "cpu": times}
 
     monkeypatch.setattr(speed, "_time", time_)

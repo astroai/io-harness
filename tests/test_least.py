@@ -57,7 +57,9 @@ def test_large_reads_of_a_cold_file(tmp_path, monkeypatch, threads):
     fields = [(0, "i4", ()), (4, "S3", ()), (7, "i2", ())]
     found = least.rows(source, 3, table.itemsize, len(table), fields, threads)
     assert all(np.array_equal(one, table[name]) for one, name in zip(found, "abc", strict=True))
-    assert np.array_equal(least.numbers(source, 3, (9_000_000 // 4,), "i4", threads), np.frombuffer(table.tobytes(), ">i4"))
+    assert np.array_equal(
+        least.numbers(source, 3, (9_000_000 // 4,), "i4", threads), np.frombuffer(table.tobytes(), ">i4")
+    )
 
 
 def test_leaves_the_right_order_alone(image):

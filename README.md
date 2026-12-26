@@ -77,8 +77,8 @@ Two checks for a new version of a library:
 - **One thread** is what a question allows unless its name says otherwise, and it gets one core for it (on Linux), another
   one in each round. A library that starts more threads all the same gains nothing by them.
 - A question gets new places, rows and names of files in each round, the same for all readers. Whoever is quick answers
-  several times in a round, for 20 ms in all, and the first of these does not count, because it finds in the caches what
-  the others have left there. Cold calls all count.
+  several times in a round, for 20 ms in all. Before that come half as many calls that do not count, at least one, because
+  the first ones find in the caches what the others have left there. Cold calls all count.
 - **A loop over cold files** can end differently from a single cold call. After a pause the machine has to wake up, which
   takes all the same time, and what is read ahead for one file can delay the next. A training sees the loop.
 - **Memory**: `--way threads` keeps 6 answers for each of the `-j` workers. With the files of `--large`, of 5 GB each, that
