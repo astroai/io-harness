@@ -6,6 +6,7 @@ import functools
 from dataclasses import replace
 from pathlib import Path
 
+from io_harness.fits import work
 from io_harness.fits.cfitsio import errors
 from io_harness.question import THREADS, Draw, Listed, Question, Rows, arrays, corners, in_three_ways
 
@@ -60,6 +61,7 @@ def questions():
         *writes(),
         *changes(),
         *replaced(),
+        *work.questions(),
         *large(),
     ]
     return [_and_verify(question) if question.look else question for question in asked]
@@ -70,7 +72,12 @@ def _and_verify(question):
     those that a real file had before it was changed.
     """
     look = question.look
-    return replace(question, look=lambda reader, path: {"content": look(reader, path), "errors": errors(path)})
+
+    def both(reader, path):
+        is_fits = Path(path).suffix in (".fits", ".fz", ".gz")
+        return {"content": look(reader, path), "errors": errors(path) if is_fits else None}
+
+    return replace(question, look=both)
 
 
 def images():

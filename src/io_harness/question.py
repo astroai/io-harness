@@ -18,7 +18,7 @@ from pathlib import Path
 
 from io_harness import data, server
 
-RULES = ("exact", "named", "values", "close")
+RULES = ("exact", "named", "values", "close", "near")
 PAGE = mmap.PAGESIZE
 THREADS = int(os.environ.get("IO_HARNESS_THREADS", 4))  # for the questions about several threads
 

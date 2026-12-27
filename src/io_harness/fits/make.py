@@ -105,3 +105,14 @@ def visits_table(path, source):
         rows = np.empty(len(found["lengths"]), object)
         rows[:] = np.split(found["values"], np.cumsum(found["lengths"])[:-1])
         file.write({"TARGETID": found["TARGETID"], "FIBERASSIGN_X": rows})
+
+
+def boxes(path, source):
+    """32 boxes of 224 x 224 from an image, as a batch for a model has them."""
+    import fitsio
+
+    side, chance = 224, np.random.default_rng(1)
+    with fitsio.FITS(source) as file, open(path, "wb") as out:
+        image = file[1].read()
+        corners = [chance.integers(0, length - side, 32) for length in image.shape]
+        np.save(out, np.stack([image[None, y : y + side, x : x + side] for y, x in zip(*corners, strict=True)]))

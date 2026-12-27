@@ -2,7 +2,7 @@
 
 [torchfits-141]
 reader = "torchfits"
-requires = ["torchfits[cloud]==1.4.1", "torch==2.16.0+cpu", "pyarrow"]
+requires = ["torchfits[cloud]==1.4.1", "torch==2.16.0+cpu", "pyarrow", "pandas", "polars", "astropy==8.0.3"]
 
 [fitsio]
 reader = "fitsio"
@@ -14,7 +14,7 @@ requires = ["fitsio==1.4.2"]
 
 [astropy]
 reader = "astropy"
-requires = ["astropy==8.0.3", "fsspec[http]", "s3fs"]
+requires = ["astropy==8.0.3", "fsspec[http]", "s3fs", "pandas"]
 
 [rustfits]
 reader = "rustfits"
@@ -26,7 +26,7 @@ requires = []
 
 [truth]
 reader = "truth"
-requires = ["fitsio==1.4.2", "astropy==8.0.3", "deflate==0.9.0", "isal==1.9.1"]
+requires = ["fitsio==1.4.2", "astropy==8.0.3", "deflate==0.9.0", "isal==1.9.1", "pyarrow"]
 
 [make]
 requires = ["fitsio==1.4.2", "rustfits==0.2.0"]

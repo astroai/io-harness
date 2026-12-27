@@ -10,6 +10,7 @@ import ctypes
 import functools
 import hashlib
 import os
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -78,7 +79,7 @@ def library():
 
 
 def errors(path):
-    """What fitsverify calls an error in a file, as sentences."""
+    """What fitsverify calls an error in a file, as sentences without the numbers of keywords, which may move."""
     told = subprocess.run([_built() / "fitsverify", "-e", path], capture_output=True, text=True, errors="replace")
     lines = (told.stdout + told.stderr).splitlines()
-    return [line.strip(" *") for line in lines if line.lstrip(" *").startswith("Error")]
+    return [re.sub(r"#\d+", "#", line.strip(" *")) for line in lines if line.lstrip(" *").startswith("Error")]

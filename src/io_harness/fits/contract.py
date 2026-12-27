@@ -11,18 +11,80 @@ rounded once. Missing pixels are NaN.
 import numpy as np
 
 from io_harness import reader
+from io_harness.fits import reference
 
+KINDS = "pandas", "polars", "astropy", "arrow"
 NO_VALUE = ("COMMENT", "HISTORY", "CONTINUE", "", None)
 
 
 class OneByOne:
-    """An epoch with a library that has nothing for it: read the images one by one, and put them together."""
+    """An epoch with a library that has nothing for it: read one thing after the other, and put them together."""
 
     def open_training(self, paths, hdu, size):
-        return [(paths[at : at + size], hdu) for at in range(0, len(paths), size)]
+        return [("images", (paths[at : at + size], hdu)) for at in range(0, len(paths), size)]
+
+    def open_rows(self, path, hdu, names, size):
+        return [("rows", (path, hdu, names, size))]
+
+    def open_spectra(self, paths, hdu, names, size):
+        return [("spectra", (paths[at : at + size], hdu, names)) for at in range(0, len(paths), size)]
+
+    def open_boxes(self, path, hdu, corners, side, size):
+        return [("boxes", (path, hdu, corners, side, size))]
+
+    def open_bands(self, bands, hdu, size):
+        return [("bands", (bands[at : at + size], hdu)) for at in range(0, len(bands), size)]
 
     def epoch(self, training):
-        return [np.stack([self.image(path, hdu) for path in paths]) for paths, hdu in training]
+        found = []
+        for what, given in training:
+            found += getattr(self, f"_{what}")(*given)
+        return found
+
+    def _images(self, paths, hdu):
+        yield np.stack([self.image(path, hdu) for path in paths])
+
+    def _rows(self, path, hdu, names, size):
+        columns = self.columns(path, hdu, names)
+        for at in range(0, len(columns[names[0]]), size):
+            yield {name: values[at : at + size] for name, values in columns.items()}
+
+    def _spectra(self, paths, hdu, names):
+        found = [self.columns(path, hdu, names) for path in paths]
+        yield {name: np.stack([columns[name] for columns in found]) for name in names}
+
+    def _boxes(self, path, hdu, corners, side, size):
+        boxes = self.cutouts(path, hdu, corners, side)[:, None]
+        for at in range(0, len(boxes), size):
+            yield boxes[at : at + size]
+
+    def _bands(self, bands, hdu):
+        yield np.stack([np.stack([self.image(path, hdu) for path in place.values()]) for place in bands])
+
+
+def framed(table):
+    """The answer to `frame`: whose table it is, and its columns. A column of pandas that holds an array in each row
+    becomes one array.
+    """
+    kind = type(table).__module__.partition(".")[0].replace("pyarrow", "arrow")
+    if kind == "pandas":
+        columns = {name: _together(table[name]) for name in table.columns}
+    elif kind == "polars":
+        columns = {name: table[name].to_arrow() for name in table.columns}
+    elif kind == "astropy":
+        columns = {
+            name: table[name] if hasattr(table[name], "mask") else np.asarray(table[name]) for name in table.colnames
+        }
+    else:
+        columns = {name: table[name] for name in table.column_names}
+    return {"kind": kind, "columns": columns}
+
+
+def _together(column):
+    values = column.to_numpy()
+    if values.dtype != object or not len(values) or isinstance(values[0], str):
+        return values.tolist() if values.dtype == object else values
+    return np.stack(values)
 
 
 class Reader(reader.Reader):
@@ -30,6 +92,10 @@ class Reader(reader.Reader):
         """Methods for headers may return all cards as pairs, as the libraries give them."""
         if ask == "distant":
             return self.finish(*answer)
+        if ask in ("frame", "frame_of") and not isinstance(answer, dict):
+            return framed(answer)
+        if ask == "augment":
+            return reference.unturned(np.asarray(answer))
         if ask in ("headers", "all_headers"):
             return [self.finish("header", header) for header in answer]
         return [list(card) for card in answer if card[0] not in NO_VALUE] if ask == "header" else answer
@@ -164,6 +230,116 @@ class Reader(reader.Reader):
 
     def ragged_arrays(self, path, hdu, name):
         """The same as a list with an array for every row, in the caller's kind of array."""
+        raise NotImplementedError
+
+    # ---- tables for other libraries, and work on them in memory ----
+
+    def frame(self, path, hdu, names, kind):
+        """The columns `names` of a table, or all with None, as a table of "pandas", "polars", "astropy" or "arrow".
+        `framed` makes the answer.
+        """
+        raise NotImplementedError
+
+    def open_table(self, path, hdu):
+        """A whole table in memory, in the form in which the library works on tables, for the next ones."""
+        raise NotImplementedError
+
+    def frame_of(self, table, kind):
+        """An open table as a table of another library, as for `frame`."""
+        raise NotImplementedError
+
+    def where_of(self, table, column, least):
+        """Those rows of an open table in which `column` is greater than `least`, with all columns, {name: [n, ...]}."""
+        raise NotImplementedError
+
+    def batches_of(self, table, size):
+        """An open table `size` rows at a time, with all columns, as a list of {name: [size, ...]}."""
+        raise NotImplementedError
+
+    def texts_of(self, table, name):
+        """A column with text of an open table as a list of str."""
+        raise NotImplementedError
+
+    def write_opened(self, table, path):
+        """A new file with an open table in HDU 1. Returns the path."""
+        raise NotImplementedError
+
+    def export(self, path, hdu, names, to, out):
+        """Write the columns `names` of a table, or all with None, to `out`, a new file of the kind "csv", "parquet" or
+        "arrow" (Feather, version 2). Returns `out`.
+        """
+        raise NotImplementedError
+
+    # ---- more epochs, for `epoch` above ----
+
+    def open_rows(self, path, hdu, names, size):
+        """What gives a table in batches of `size` rows, each {name: [size, ...]}."""
+        raise NotImplementedError
+
+    def open_spectra(self, paths, hdu, names, size):
+        """What gives columns of the tables in many files in batches of `size` files, each {name: [size, rows]}."""
+        raise NotImplementedError
+
+    def open_boxes(self, path, hdu, corners, side, size):
+        """What gives boxes of `side` x `side` from one image in batches [size, 1, side, side]. `corners` holds their
+        lowest pixels (y, x).
+        """
+        raise NotImplementedError
+
+    def open_bands(self, bands, hdu, size):
+        """What gives the images of many places in several bands in batches [size, bands, height, width]. `bands` is a
+        list with {band: path} for each place.
+        """
+        raise NotImplementedError
+
+    # ---- images in memory ----
+
+    def transform(self, pixels, kind, options):
+        """Images [n, 1, height, width] after one step that prepares them for a model, each by its own statistics.
+        `reference.transform` says what the steps are.
+        """
+        raise NotImplementedError
+
+    def augment(self, pixels, kind):
+        """The same images, each at random mirrored ("flip"), turned ("turn"), or both ("dihedral")."""
+        raise NotImplementedError
+
+    # ---- from files to files, which some libraries offer as commands ----
+
+    def stats(self, path, hdu):
+        """The least, the greatest, the mean and the median pixel of an image, the standard deviation, and how many
+        pixels are missing, as {"min", "max", "mean", "median", "std", "missing"}.
+        """
+        raise NotImplementedError
+
+    def same(self, path, other):
+        """Whether two files have the same headers and data."""
+        raise NotImplementedError
+
+    def copy_hdu(self, path, hdu, out):
+        """A new file with one HDU of another. If it is a table, it is in HDU 1. Returns `out`, as the next ones do."""
+        raise NotImplementedError
+
+    def multiply(self, path, hdu, by, out):
+        """A new file with the pixels of an image times a number in HDU 0."""
+        raise NotImplementedError
+
+    def subtract(self, path, other, hdu, out):
+        """A new file with the difference of two images in HDU 0."""
+        raise NotImplementedError
+
+    def cut(self, path, hdu, corner, size, out):
+        """A new file with a box of an image in HDU 0, and with coordinates that are still right. `corner` holds its
+        lowest pixels (y, x), and `size` is (height, width).
+        """
+        raise NotImplementedError
+
+    def compress(self, path, codec, out):
+        """A new file with the image in HDU 0 of another in HDU 1, compressed with a codec such as "RICE_1"."""
+        raise NotImplementedError
+
+    def decompress(self, path, out):
+        """A new file with everything from another, nothing of it compressed. A single image is in HDU 0."""
         raise NotImplementedError
 
     # ---- writing. All return the path. ----

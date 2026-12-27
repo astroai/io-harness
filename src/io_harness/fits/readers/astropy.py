@@ -1,16 +1,43 @@
 """astropy.io.fits, with memory maps where it offers them."""
 
 import numpy as np
+from astropy import visualization
 from astropy.io import fits
+from astropy.nddata import Cutout2D, block_reduce
+from astropy.stats import sigma_clip
+from astropy.table import Table
+from astropy.wcs import WCS
 
 from io_harness.arrays import as_rows, native, without_blanks
 from io_harness.fits import contract
+from io_harness.question import NotOffered
+
+
+def _clipped(x):
+    kept = sigma_clip(x, sigma=3, maxiters=5, cenfunc="mean", stdfunc="std")
+    return kept.filled(kept.mean())
+
+
+# The steps of reference.py that Astropy has too. What it calls `a` of the arcsinh is one over the one there.
+STEPS = {
+    "arcsinh": lambda x, a=1: visualization.AsinhStretch(1 / a)(x, clip=False),
+    "log": lambda x: visualization.LogStretch(1000)(np.maximum(x, 0), clip=False),
+    "sqrt": lambda x: visualization.SqrtStretch()(np.maximum(x, 0), clip=False),
+    "minmax": visualization.MinMaxInterval(),
+    "percentiles": visualization.AsymmetricPercentileInterval(1, 99),
+    "zscale": lambda x: visualization.ZScaleInterval()(x, clip=False),
+    "clip": _clipped,
+    "rebin": lambda x: block_reduce(x, 2),
+}
 
 
 class Reader(contract.OneByOne, contract.Reader):
     libraries = ("astropy", "numpy")
 
     def finish(self, ask, answer):
+        if ask == "frame":
+            found = super().finish(ask, answer)
+            return found | {"columns": without_blanks(found["columns"])}
         return (
             without_blanks(answer)
             if ask == "table" or (ask == "read" and isinstance(answer, dict))
@@ -126,6 +153,55 @@ class Reader(contract.OneByOne, contract.Reader):
             return [native(row) for row in file[hdu].data[name]]
 
     ragged_arrays = ragged
+
+    def frame(self, path, hdu, names, kind):
+        """All columns are there in any case, as a memory map."""
+        if kind not in ("astropy", "pandas"):
+            raise NotOffered
+        table = Table.read(path, hdu, memmap=True)
+        table = table[names] if names else table
+        if kind == "pandas" and any(table[name].ndim > 1 for name in table.colnames):
+            raise NotOffered
+        return table.copy() if kind == "astropy" else table.to_pandas()
+
+    def transform(self, pixels, kind, options):
+        if kind not in STEPS:
+            raise NotOffered
+        return np.stack([np.asarray(STEPS[kind](image[0], **options), "f4")[None] for image in pixels])
+
+    def stats(self, path, hdu):
+        pixels = self.image(path, hdu)
+        missing = int(np.isnan(pixels).sum())
+        return {
+            "min": np.nanmin(pixels),
+            "max": np.nanmax(pixels),
+            "mean": np.nanmean(pixels, dtype="f8"),
+            "median": np.nanmedian(pixels),
+            "std": np.nanstd(pixels, dtype="f8"),
+            "missing": missing,
+        }
+
+    def same(self, path, other):
+        return fits.FITSDiff(path, other).identical
+
+    def multiply(self, path, hdu, by, out):
+        with fits.open(path) as file:
+            fits.PrimaryHDU(file[hdu].data * np.float32(by), file[hdu].header).writeto(out)
+        return out
+
+    def subtract(self, path, other, hdu, out):
+        with fits.open(path) as one, fits.open(other) as two:
+            fits.PrimaryHDU(one[hdu].data - two[hdu].data, one[hdu].header).writeto(out)
+        return out
+
+    def cut(self, path, hdu, corner, size, out):
+        with fits.open(path) as file:
+            header = file[hdu].header
+            middle = [start + (length - 1) / 2 for start, length in zip(corner, size, strict=True)]
+            box = Cutout2D(file[hdu].section, middle[::-1], size, WCS(header))
+            header.update(box.wcs.to_header())
+            fits.PrimaryHDU(box.data, header).writeto(out)
+        return out
 
     def write_image(self, path, pixels, codec):
         if codec:

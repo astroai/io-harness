@@ -10,6 +10,8 @@ exact   the same structure, types and shapes, and the same bits. All NaN count a
 named   the same, but the names of a dictionary may come in another order
 values  the types may differ as long as every value is exactly the same
 close   floating-point numbers may differ by two units in the last place of the less precise type
+near    floating-point numbers may differ by 0.00001, or by that share of the number if it is larger than 1. This is for
+        statistics, which depend on the order in which numbers are added
 0.25    a number: floating-point numbers may differ by so much, for codecs that lose digits
 """
 
@@ -18,6 +20,8 @@ import math
 import sys
 
 import numpy as np
+
+NEAR = 1e-5
 
 
 class Parts(dict):
@@ -233,6 +237,8 @@ def _values_differ(expected, got, rule):
         return None
     if same_type and rule == "close" and numbers and math.isclose(expected, got, rel_tol=2**-51):
         return None
+    if same_type and rule == "near" and numbers and abs(expected - got) <= NEAR * max(1, abs(expected)):
+        return None
     return f"{got!r} instead of {expected!r}"[:200]
 
 
@@ -268,6 +274,9 @@ def _unequal(a, b, rule):
         both_nan = np.isnan(a) & np.isnan(b) if {a.dtype.kind, b.dtype.kind} & {*"fc"} else False
         if isinstance(rule, float):
             return ~((np.abs(a.astype("f8") - b.astype("f8")) <= rule) | both_nan)
+        if rule == "near":
+            x, y = a.astype("f8"), b.astype("f8")
+            return ~((np.abs(x - y) <= NEAR * np.maximum(1, np.abs(x))) | (x == y) | both_nan)
         if rule == "values":  # equal after a conversion in either direction, so nothing was lost
             return ~((a.astype(b.dtype) == b) & (b.astype(a.dtype) == a) | both_nan)
         coarse = min((x.dtype for x in (a, b) if x.dtype.kind in "fc"), key=lambda t: t.itemsize, default=None)

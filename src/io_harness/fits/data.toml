@@ -278,6 +278,13 @@ of = ["XDF"]
 tests = "2048 x 2048 float32 pixels from the middle of XDF, to write them"
 
 [[file]]
+name = "LS10-boxes"
+path = "lsbrick/boxes.npy"
+make = "boxes"
+of = ["LS10-image-r"]
+tests = "32 boxes of 224 x 224 float32 pixels, to prepare them for a model"
+
+[[file]]
 name = "XDF-gzip"
 path = "xdf/gzip2.fits.fz"
 make = "gzip_2"
