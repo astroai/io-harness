@@ -19,6 +19,7 @@ import re
 import shutil
 import tempfile
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -30,6 +31,7 @@ PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
 MEMORY = 12 << 30  # bytes of address space for a process, of which libraries such as PyTorch take several
 ROOM = 1 << 30  # bytes that an answer may take beyond ten times those that it takes when the file is whole
 FAILURES = ("crashed", "killed", "hung", "memory", "stale", "torn")
+NEAR = 1 << 20  # bytes at the end of a file, where it is cut off again and again
 LIVE = 0.15  # seconds for which a reader is asked again and again while its file changes
 NUMBERS = (0, 1, 2, 0x7F, 0x80, 0xFF, 0x7FFF, 0xFFFF, 1 << 31, (1 << 31) - 1, (1 << 32) - 1, 1 << 62, (1 << 63) - 1, -1)
 
@@ -239,12 +241,21 @@ def _live(process, question, source, place, chance):
     if source.is_dir():
         done += f" in {victim.relative_to(path)}"
 
+    again = random.Random(chance.random())  # for the other thread
+
     def change():
-        with open(victim, "r+b") as file:
-            file.truncate(at)
-            if is_back:
-                file.seek(at)
-                file.write(content[at:])
+        """In a request, a file that comes back is cut off again and again: few reads take place at that very moment."""
+        place, until = at, time.monotonic() + (LIVE if is_back and not is_between else 0)
+        with open(victim, "r+b", buffering=0) as file:
+            while True:
+                file.truncate(place)
+                if is_back:
+                    file.seek(place)
+                    file.write(content[place:])
+                if time.monotonic() >= until:
+                    return
+                place = again.randrange(max(0, len(content) - NEAR), len(content))
+                time.sleep(3e-5)
 
     instead = {question.files[0]: str(path)}
     before = ask(process, question, place / "before.npz", instead)
@@ -256,7 +267,7 @@ def _live(process, question, source, place, chance):
     else:
         other.start()
     try:
-        seconds = 0 if is_between else LIVE * 1.2
+        seconds = 0 if is_between else LIVE * 2.2
         during = process.ask("answer_on", question=question.name, seed=0, instead=instead, seconds=seconds)
     except Died as death:
         verdict = "hung" if "no answer" in str(death) else "crashed" if is_between else "killed"
