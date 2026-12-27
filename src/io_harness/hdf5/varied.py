@@ -18,6 +18,13 @@ def write(folder, chance):
     is_long, is_rows = chance.random() < 0.15, chance.random() < 0.3
     shape = (MANY, *_shape(chance, LARGEST // MANY)) if is_rows else _shape(chance, LARGEST)
     dtype = np.dtype(chance.choice(TYPES))
+    is_nested = chance.random() < 0.08
+    if is_nested:  # few elements, each of them an array, from some bytes to 32 MB
+        size = 2 ** chance.uniform(*chance.choice(((4, 23), (4, 23), (23, 25))))
+        height = max(1, int((size / dtype.itemsize) ** chance.uniform(0, 0.7)))
+        element = height, max(1, int(size / dtype.itemsize / height))
+        shape = (chance.randint(1, min(50, max(4, int(LARGEST / size)))), *element)
+        is_long = is_rows = False
     if is_long:  # a few long chunks of the noise of a camera, which are blocks of thousands of literals for DEFLATE
         is_rows, shape, dtype = False, (chance.randint(4, 12), 1 << chance.randint(17, 20)), np.dtype("u1")
     numbers, about = varied(chance, shape, dtype.newbyteorder("="), "echoes" if is_long else None)
@@ -25,7 +32,8 @@ def write(folder, chance):
     path = folder / "varied.h5"
     version = chance.choice(("earliest", "v110", "latest"))
     with h5py.File(path, "w", libver=(version, "latest")) as file:
-        store = _own_chunks if is_long else chance.choice((_whole, *[_filtered] * 3, *[_own_chunks] * 2))
+        plain = _whole, *[_filtered] * 3, *[_own_chunks] * 2
+        store = _nested if is_nested else _own_chunks if is_long else chance.choice(plain)
         how = store(file, numbers, chance, *([(1, shape[1])] if is_long else []))
     about = f"{dtype.str} {'x'.join(map(str, shape))}, {about}, from version {version} on, {how}"
     return path, about, [ROWS, WHOLE] if is_rows else [WHOLE]
@@ -62,6 +70,17 @@ def _more(chance, shape):
 def _whole(file, numbers, chance):
     file.create_dataset(DATASET, data=numbers)
     return "without chunks"
+
+
+def _nested(file, numbers, chance):
+    """With a type whose elements are arrays."""
+    more = {}
+    if chance.random() < 0.5:
+        more = {"chunks": (chance.randint(1, len(numbers)),), "shuffle": chance.random() < 0.5}
+        more |= chance.choice(({}, {"compression": "gzip", "compression_opts": chance.randint(1, 9)}))
+    dataset = file.create_dataset(DATASET, numbers.shape[:1], np.dtype((numbers.dtype, numbers.shape[1:])), **more)
+    dataset[...] = numbers
+    return f"elements that are arrays, {', '.join(f'{name} {value}' for name, value in more.items()) or 'plain'}"
 
 
 def _filtered(file, numbers, chance):

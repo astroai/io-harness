@@ -56,10 +56,14 @@ def _run(family, truth, competitors, rules, tries, keep, report):
                     if told != "answered":
                         report(f"{truth.name}: {told}: try {number}: {why}. {made['about']}")
                     for process in others:
-                        verdict, detail, got, _ = ask(process, question, folder / "answer.npz", instead)
-                        if verdict == "answered":
-                            detail = "" if expected is None else answers.difference(expected, got, question.rule) or ""
-                            verdict = "no truth" if expected is None else "different" if detail else "equal"
+                        for time in "first", "second":  # a library may remember the file, or what was in it
+                            verdict, detail, got, _ = ask(process, question, folder / "answer.npz", instead)
+                            if verdict == "answered":
+                                wrong = expected is not None and answers.difference(expected, got, question.rule)
+                                detail = f"{wrong}, the {time} time" if wrong else ""
+                                verdict = "no truth" if expected is None else "different" if wrong else "equal"
+                            if verdict != "equal":
+                                break
                         entry = {"question": name, "reader": process.competitor.name, "try": number}
                         found.append(entry | {"verdict": verdict, "detail": detail, "file": made["about"]})
                         if verdict not in RIGHT:
