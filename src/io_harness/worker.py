@@ -27,6 +27,7 @@ from io_harness import family as families
 from io_harness.question import Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill
 
 CROWD = 6  # threads that ask at the same moment
+SHARE = 12  # sizes of an answer that must be free for each of them: what they compare, for 4 such processes at once
 OFTEN = 1.5  # seconds in which something is asked again and again, by one thread and then by several
 MANY = 1000  # between the seeds of two of them
 DRAWS, KEPT = 8, 1 << 28  # different things to ask for in that time, if their answers do not take more bytes than that
@@ -129,9 +130,10 @@ class Worker:
             if size > KEPT or any(Path(one).is_relative_to(self.folder) for one in self.paths):
                 break  # the next draw would replace a file that was made for this one
         ask_until(time.perf_counter() + OFTEN / 2, order)
-        with ThreadPoolExecutor(CROWD) as pool:
-            chances = [random.Random(order.random()) for _ in range(CROWD)]
-            list(pool.map(ask_until, [time.perf_counter() + OFTEN / 2] * CROWD, chances))
+        crowd = min(CROWD, max(2, _free() // (SHARE * size + 1)))
+        with ThreadPoolExecutor(crowd) as pool:
+            chances = [random.Random(order.random()) for _ in range(crowd)]
+            list(pool.map(ask_until, [time.perf_counter() + OFTEN / 2] * crowd, chances))
         for which in works:
             ask(which)
         answers.save(path, self.reader.finish(self.questions[question].ask, works[0]()))
@@ -163,7 +165,7 @@ class Worker:
 
     def _prepare_reading(self, name, seed):
         question, work = self._prepare(name, seed)
-        if question.look:
+        if question.look or self.made:  # it writes a file, and only one can do that
             raise NotOffered(question.ask)
         return question, work
 
@@ -224,7 +226,7 @@ class Worker:
             return Path(instead[name]) if name in instead else data.path(self.family, name)
 
         draw = Draw(find, self.folder, (name, seed))
-        self.paths = draw.paths
+        self.paths, self.made = draw.paths, draw.made
         first = []
         if question.cold:
             self.opened.pop(name, None)  # what a library keeps for an open file would not come from a cold disk
@@ -286,6 +288,14 @@ def _settle(cores):
         for thread in Path("/proc/self/task").iterdir():
             with contextlib.suppress(ProcessLookupError):  # it has ended
                 os.sched_setaffinity(int(thread.name), cores)
+
+
+def _free():
+    """Bytes of memory that programs can still get. Only Linux tells."""
+    try:
+        return int(re.search(r"MemAvailable: +(\d+)", Path("/proc/meminfo").read_text())[1]) * 1024
+    except OSError:
+        return sys.maxsize
 
 
 def _memory(name):

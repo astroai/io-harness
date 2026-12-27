@@ -23,7 +23,7 @@ class Reader(contract.Reader):
 
     def about(self, path):
         with h5py.File(path) as file:
-            return {name: [_shape(dataset), _named(dataset.dtype)] for name, dataset in _datasets(file)}
+            return {name: [_shape(dataset), _named(dataset.dtype)] for name, dataset in datasets(file)}
 
     def attributes(self, path):
         found = {}
@@ -45,7 +45,7 @@ class Reader(contract.Reader):
     def tree(self, path, group):
         with h5py.File(path) as file:
             below = f"{group}/" if group else ""
-            return {below + name: native(data[()]) for name, data in _datasets(file[group or "/"]) if _is_number(data)}
+            return {below + name: native(data[()]) for name, data in datasets(file[group or "/"]) if _is_number(data)}
 
     def texts(self, path, name):
         with h5py.File(path) as file:
@@ -217,7 +217,7 @@ class Reader(contract.Reader):
         return model
 
 
-def _datasets(group):
+def datasets(group):
     found = []
 
     def visit(name, thing):

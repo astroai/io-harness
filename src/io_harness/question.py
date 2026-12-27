@@ -108,6 +108,7 @@ class Draw:
     folder: Path
     seed: object = 0
     paths: list = field(default_factory=list)  # that were handed out, to drop them from the page cache
+    made: list = field(default_factory=list)  # paths of new files
 
     def __post_init__(self):
         self.random = random.Random(repr(self.seed))
@@ -163,6 +164,7 @@ class Draw:
         path = self.folder / name
         with contextlib.suppress(FileNotFoundError):
             path.unlink()
+        self.made.append(str(path))
         return str(path)
 
     def own(self, name):

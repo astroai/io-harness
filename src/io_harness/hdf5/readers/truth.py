@@ -12,6 +12,7 @@ from io_harness import server
 from io_harness.arrays import native
 from io_harness.hdf5 import models
 from io_harness.hdf5.readers.h5py import Reader as H5py
+from io_harness.hdf5.readers.h5py import datasets
 
 
 class Reader(H5py):
@@ -107,7 +108,9 @@ class Reader(H5py):
     def load(self, saved):
         """The weights in any of the formats that the readers write."""
         if h5py.is_hdf5(saved):
-            return self.tree(saved, "")
+            with h5py.File(saved) as file:
+                kinds = {name: data.id.get_type() for name, data in datasets(file)}
+            return {name: _brain(array, kinds[name]) for name, array in self.tree(saved, "").items()}
         return torch.load(saved, weights_only=True) if zipfile.is_zipfile(saved) else models.tensors(saved)
 
     fill = load
@@ -132,6 +135,13 @@ class Reader(H5py):
         of each that is not tiny. Integers may be a list that the format keeps as an array.
         """
         return sorted(_known(one) for one in _leaves(self.load(path)) if one.size > 100 and one.dtype != "i8")
+
+
+def _brain(array, kind):
+    """An array as what it is in the file. h5py has no name for bfloat16 and makes float32 of it, with nothing lost."""
+    if array.dtype != "f4" or kind.get_size() != 2:
+        return array
+    return torch.from_numpy(array).bfloat16()
 
 
 def _leaves(thing):
