@@ -69,12 +69,16 @@ class Worker:
         answers.save(path, self.reader.finish(question.ask, got))
         return {"seconds": seconds, "peak": peak}
 
-    def answer_on(self, question, seed, instead, seconds):
+    def answer_on(self, question, seed, instead, seconds, accepted=()):
         """Answer once, and again for so many seconds, while somebody changes the file. Tells how often that failed, and
-        whether an answer had other numbers than the first one, although nothing else about it was different.
+        whether an answer had other numbers than the first one, although nothing else about it was different. If files
+        with `accepted` answers are given, each answer has to be one of these.
         """
         question, work = self._prepare(question, seed, instead)
         asked, failed, first, wrong = 0, 0, None, None
+        accepted = [answers.load(path) for path in accepted]
+        if accepted and any(Path(path).is_relative_to(self.folder) for path in self.paths):
+            raise NotOffered("it reads copies, which can be a mix themselves")
         until = time.perf_counter() + seconds
         while not asked or time.perf_counter() < until:
             asked += 1
@@ -84,7 +88,10 @@ class Worker:
                 failed += 1
                 continue
             first = first or got
-            if answers.are_alike(first, got):
+            if accepted:
+                differences = [answers.difference(one, got, question.rule) for one in accepted]
+                wrong = wrong or ("; and ".join(differences) if all(differences) else None)
+            elif answers.are_alike(first, got):
                 wrong = wrong or answers.difference(first, got, question.rule)
         return {"asked": asked, "failed": failed, "wrong": wrong}
 

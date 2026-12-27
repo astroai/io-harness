@@ -90,6 +90,7 @@ def damage(readers, entries, live=False):
     if live:
         heads = {"refused": "refused", "same": "the same answer as before", "another": "another"}
         heads |= {"stale": "wrong although the content is back", "torn": "wrong numbers during the change"}
+        heads |= {"mixed": "a mix of two versions"}
         heads |= {"killed": "crashed by a change in a request"}
     else:
         heads = {"refused": "refused", "same": "the same answer as the truth", "another": "another"}

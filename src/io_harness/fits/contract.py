@@ -87,6 +87,9 @@ def _together(column):
     return np.stack(values)
 
 
+IN_STEPS = ("epoch", "cutout_of")  # what takes several requests, between which a file may change
+
+
 class Reader(reader.Reader):
     def finish(self, ask, answer):
         """Methods for headers may return all cards as pairs, as the libraries give them."""

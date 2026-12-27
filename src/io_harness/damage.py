@@ -10,10 +10,12 @@ is the truth makes of the file is told too, but another answer is not a failure:
 With --live the files are whole when a reader opens them, and change afterwards: another program cuts them off, and in
 every second try it then writes the same content anew, as programs do that replace a file in its place. That happens
 between two requests or in the middle of one. The system kills whoever reads through a mapping without care there. A
-reader has to live, and to find the old answer once the content is back.
+reader has to live, and to find the old answer once the content is back. In some tries the file keeps its length, and
+another program writes other numbers over it, and the old ones again. No answer may be a mix of the two.
 """
 
 import mmap
+import os
 import random
 import re
 import shutil
@@ -21,6 +23,8 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import numpy as np
 
 from io_harness import answers, data
 from io_harness import family as families
@@ -30,9 +34,12 @@ from io_harness.scratch import scratch
 PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
 MEMORY = 12 << 30  # bytes of address space for a process, of which libraries such as PyTorch take several
 ROOM = 1 << 30  # bytes that an answer may take beyond ten times those that it takes when the file is whole
-FAILURES = ("crashed", "killed", "hung", "memory", "stale", "torn")
+FAILURES = ("crashed", "killed", "hung", "memory", "stale", "torn", "mixed")
 NEAR = 1 << 20  # bytes at the end of a file, where it is cut off again and again
 LIVE = 0.15  # seconds for which a reader is asked again and again while its file changes
+OVERWRITTEN = 0.3  # part of the tries with files that change in which they get other numbers, and stay as long
+CHOICES = 6  # places from which on a file may get other numbers, until it is a good file with them as well
+TICK = 0.02  # seconds after which the time of a file is surely another one
 NUMBERS = (0, 1, 2, 0x7F, 0x80, 0xFF, 0x7FFF, 0xFFFF, 1 << 31, (1 << 31) - 1, (1 << 32) - 1, 1 << 62, (1 << 63) - 1, -1)
 
 
@@ -199,7 +206,7 @@ def keep_file(path, folder, name):
 
 
 def _run_live(family, _, competitors, questions, tries, keep, report):
-    found = []
+    found, steps = [], getattr(families.module(family, "contract"), "IN_STEPS", ())
     with scratch() as folder:
         processes = [Process(family, one, folder, PATIENCE, MEMORY) for one in competitors]
         try:
@@ -209,7 +216,9 @@ def _run_live(family, _, competitors, questions, tries, keep, report):
                     question = chance.choice(questions)
                     place = folder / str(number)
                     place.mkdir()
-                    entry = _live(process, question, data.path(family, question.files[0]), place, chance)
+                    is_whole = question.ask not in steps and random.Random(f"how {number}").random() < OVERWRITTEN
+                    change = _overwritten if is_whole else _live
+                    entry = change(process, question, data.path(family, question.files[0]), place, chance)
                     shutil.rmtree(place)
                     if entry["verdict"] != "not offered":
                         found.append(
@@ -224,12 +233,17 @@ def _run_live(family, _, competitors, questions, tries, keep, report):
     return found
 
 
-def _live(process, question, source, place, chance):
-    """{verdict, detail, damage} for one reader and one file that changes."""
+def _victim(source, place, chance):
+    """The path of a copy of a file or a folder, and of a file in it."""
     path = place / f"changing{source.suffix}"
     (shutil.copytree if source.is_dir() else shutil.copyfile)(source, path)
     files = sorted(file for file in path.rglob("*") if file.is_file() and file.stat().st_size)
-    victim = chance.choice(files) if files else path
+    return path, chance.choice(files) if files else path
+
+
+def _live(process, question, source, place, chance):
+    """{verdict, detail, damage} for one reader and one file that gets shorter."""
+    path, victim = _victim(source, place, chance)
     content = victim.read_bytes()
     at, is_back, is_between = chance.randrange(len(content)), chance.random() < 0.5, chance.random() < 0.5
     if chance.random() < 0.3:  # behind the end of a file, its last page is full of zeros in a mapping, without a signal
@@ -281,6 +295,65 @@ def _live(process, question, source, place, chance):
         verdict = ("stale" if is_back else "another") if detail else "same"
     elif verdict == "refused" and is_back:
         verdict = "stale"
+    return {"verdict": verdict, "detail": detail, "damage": done}
+
+
+def _overwritten(process, question, source, place, chance):
+    """The same for a file that another program writes over with other numbers, and back, again and again. Each of these
+    is a single long write, during which the time of the file stays what it was at the beginning. An answer has to
+    come from one of the two versions, and not from both.
+    """
+    path, victim = _victim(source, place, chance)
+    content, instead = victim.read_bytes(), {question.files[0]: str(path)}
+    accepted = [str(place / "other.npz"), str(place / "first.npz")]
+    with open(victim, "r+b", buffering=0) as file:
+
+        def put(version):
+            time.sleep(TICK)
+            os.pwrite(file.fileno(), version, 0)
+
+        for _ in range(CHOICES):
+            at = chance.randrange(len(content))
+            other = content[:at] + (np.frombuffer(content, "u1", offset=at) ^ 1).tobytes()
+            put(other)
+            if ask(process, question, Path(accepted[0]), instead)[0] == "answered":
+                break
+        else:  # packed numbers and headers are nonsense then
+            return {"verdict": "not offered", "detail": "", "damage": ""}
+        done = f"the last {len(content) - at} of {len(content)} bytes written over"
+        if source.is_dir():
+            done += f" in {victim.relative_to(path)}"
+        put(content)
+        before = ask(process, question, Path(accepted[1]), instead)
+        if before[0] != "answered":
+            return {"verdict": before[0], "detail": before[1], "damage": f"nothing yet, but {done} before"}
+
+        def change():
+            until = time.monotonic() + LIVE
+            while time.monotonic() < until:
+                os.pwrite(file.fileno(), other, 0)
+                os.pwrite(file.fileno(), content, 0)
+            put(other)
+            put(content)
+
+        writer = threading.Thread(target=change)
+        writer.start()
+        try:
+            during = process.ask(
+                "answer_on", question=question.name, seed=0, instead=instead, seconds=LIVE * 0.9, accepted=accepted
+            )
+        except Died as death:
+            return {"verdict": "hung" if "no answer" in str(death) else "killed", "detail": str(death), "damage": done}
+        finally:
+            writer.join()
+    if "not_offered" in during:
+        return {"verdict": "not offered", "detail": "", "damage": done}
+    if during.get("wrong"):
+        return {"verdict": "mixed", "detail": during["wrong"], "damage": done}
+    verdict, detail, answer, _ = ask(process, question, place / "after.npz", instead)
+    if verdict == "answered":
+        detail = answers.difference(before[2], answer, question.rule) or ""
+    verdict = verdict if verdict in ("crashed", "hung") else "stale" if detail else "same"
     return {"verdict": verdict, "detail": detail, "damage": done}
 
 

@@ -62,6 +62,8 @@ as the truth does. A crash, a hang, or a request for all memory is a failure, an
 With `--live` the files are whole at first and get shorter while the reader has them open, as when another program writes
 them anew. The system kills a reader there that maps files into its memory, unless it handles the signal.
 `examples/safe_map.c` shows how, without a jump out of the handler.
+In some of these tries the file keeps its length, and another program writes other numbers over it again and again. An
+answer may then be that of either version, but not a mix of both.
 
     io-harness vary fits $NEW --tries 1000 --keep found    # files that are right, but unlike those of the archives
 
