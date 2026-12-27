@@ -6,10 +6,13 @@ a row for every baseline, and the other formats have one part. A row is one pair
 
 The quantities, in the convention of CASA whatever the format does:
 
-vis        complex64  [rows, channels, polarizations]  the first kind of data that the file has
+vis        complex64  [rows, channels, polarizations]  the first kind of data that the file has. Spectra of single
+                                                       dishes are float32, and a row is one antenna at one time
 flags      bool       the same shape                   true means do not use. FLAG_ROW flags all of its row
-weights    float32    the same shape                   one for each channel, or that of the row repeated
-uvw        float64    [rows, 3]                        in metres, from the first antenna to the second
+weights    float32    the same shape                   one for each channel, or that of the row repeated. So are those
+                                                       that a program for images wrote for all polarizations together
+uvw        float64    [rows, 3]                        in metres, from the first antenna to the second. Single dishes
+                                                       have none, and are not asked for it
 """
 
 from io_harness import reader
@@ -17,11 +20,34 @@ from io_harness import reader
 
 class Reader(reader.Reader):
     def about(self, path):
-        """{"antennas": [name, ...], "parts": [{"rows": n, "frequencies": array, "polarizations": [name, ...]}, ...]}"""
+        """{"antennas": [name, ...], "parts": [{"rows": n, "frequencies": array, "polarizations": [name, ...]}, ...]}.
+
+        Antennas come in the order of their table in version 2, and sorted in version 4.
+        """
         raise NotImplementedError
 
     def read(self, path, part, quantities):
         """All rows of a part, {quantity: array}."""
+        raise NotImplementedError
+
+    def pairs(self, path, part):
+        """Whose rows they are, {"time": seconds since the Modified Julian Day 0, "antenna1": [name, ...], "antenna2":
+        [name, ...]}. For single dishes both are the antenna. The names are those that the format has for them.
+        """
+        raise NotImplementedError
+
+    def kinds(self, path, part):
+        """The names of the data in a part, sorted: columns such as CORRECTED_DATA in version 2, data groups in 4."""
+        raise NotImplementedError
+
+    def kind(self, path, part, name, quantities):
+        """The same as `read` for one of these."""
+        raise NotImplementedError
+
+    def beside(self, path, part, name):
+        """A dataset beside the visibilities in version 4, such as "weather_xds", {name: array or texts}. Times stay as
+        they are in the file.
+        """
         raise NotImplementedError
 
     def channels(self, path, part, start, stop):

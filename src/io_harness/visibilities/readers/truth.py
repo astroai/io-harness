@@ -9,6 +9,7 @@ from io_harness.visibilities import contract
 from io_harness.visibilities.readers import casacore, pyuvdata
 
 ALL = ("vis", "flags", "weights", "uvw")
+UNIX = 40_587 * 86_400  # seconds from the Modified Julian Day 0 to 1970
 
 
 class Reader(contract.Reader):
@@ -24,13 +25,13 @@ class Reader(contract.Reader):
         if path.endswith(".zarr"):
             parts = [
                 {
-                    "rows": int(np.prod(member["VISIBILITY"].shape[:2])),
+                    "rows": int(np.prod(member[member.attrs["data_groups"]["base"]["correlated_data"]].shape[:2])),
                     "frequencies": member["frequency"][...],
                     "polarizations": member["polarization"][...].tolist(),
                 }
                 for member in _members(path)
             ]
-            names = {name for member in _members(path) for name in member["antenna_xds/antenna_name"][...].tolist()}
+            names = {name for member in _members(path) for name in _antennas(member)}
             return {"antennas": sorted(names), "parts": parts}
         return self._reader(path).about(path)
 
@@ -40,6 +41,38 @@ class Reader(contract.Reader):
             return {quantity: whole[quantity] for quantity in quantities}
         reader = self._reader(path)
         return reader.finish("read", reader.read(path, part, quantities))
+
+    def pairs(self, path, part):
+        if not path.endswith(".zarr"):
+            return self._reader(path).pairs(path, part)
+        member = _members(path)[part]
+        times, about = member["time"][...], member["time"].attrs
+        if about["format"].lower() != "unix" or np.atleast_1d(about["units"]).tolist() != ["s"]:
+            raise ValueError("this reader only knows seconds since 1970")
+        if "antenna_name" in member:  # single dishes
+            first = second = member["antenna_name"][...].tolist()
+        else:
+            first, second = (member[f"baseline_antenna{i}_name"][...].tolist() for i in (1, 2))
+        return {
+            "time": np.repeat(times + UNIX, len(first)),
+            "antenna1": first * len(times),
+            "antenna2": second * len(times),
+        }
+
+    def kinds(self, path, part):
+        if path.endswith(".zarr"):
+            return sorted(_members(path)[part].attrs["data_groups"])
+        return sorted(self._reader(path).kinds(path, part))
+
+    def kind(self, path, part, name, quantities):
+        if not path.endswith(".zarr"):
+            return self._reader(path).kind(path, part, name, quantities)
+        whole = _whole(_members(path)[part], name)
+        return {quantity: whole[quantity] for quantity in quantities}
+
+    def beside(self, path, part, name):
+        found = {key: array[...] for key, array in sorted(_members(path)[part][name].arrays())}
+        return {key: array.tolist() if array.dtype.kind in "TUO" else array for key, array in found.items()}
 
     def channels(self, path, part, start, stop):
         return self.read(path, part, ["vis"])["vis"][:, start:stop]
@@ -62,14 +95,22 @@ def _members(path):
     return [store[name] for name in names]
 
 
-def _whole(member):
-    group = member.attrs["data_groups"]["base"]
+def _antennas(member):
+    """Single dishes have their names on an axis of the spectra, and not beside them."""
+    return member["antenna_name" if "antenna_name" in member else "antenna_xds/antenna_name"][...].tolist()
+
+
+def _whole(member, kind="base"):
+    group = member.attrs["data_groups"][kind]
     flags = member[group["flag"]][...] != 0
     flags |= np.isnan(member["EFFECTIVE_INTEGRATION_TIME"][...])[..., None, None]  # nothing was recorded there
     found = {
         "vis": member[group["correlated_data"]][...],
         "flags": flags,
         "weights": member[group["weight"]][...],
-        "uvw": member[group["uvw"]][...],
     }
+    if found["weights"].ndim < found["vis"].ndim:
+        found["weights"] = np.repeat(found["weights"][..., None], found["vis"].shape[-1], axis=-1)
+    if "uvw" in group:
+        found["uvw"] = member[group["uvw"]][...]
     return {quantity: array.reshape(-1, *array.shape[2:]) for quantity, array in found.items()}

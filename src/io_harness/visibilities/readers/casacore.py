@@ -7,6 +7,7 @@ from io_harness.visibilities import contract
 
 CODES = {1: "I", 2: "Q", 3: "U", 4: "V", 5: "RR", 6: "RL", 7: "LR", 8: "LL", 9: "XX", 10: "XY", 11: "YX", 12: "YY"}
 ALL = ("vis", "flags", "weights", "uvw")
+KINDS = ("DATA", "CORRECTED_DATA", "MODEL_DATA", "FLOAT_DATA")
 
 
 def table(path):
@@ -39,6 +40,17 @@ class Reader(contract.Reader):
     def read(self, path, part, quantities):
         return _read(self.open(path, part), quantities)
 
+    def pairs(self, path, part):
+        rows, names = self.open(path, part), np.array(table(f"{path}/ANTENNA").getcol("NAME"))
+        found = {name.lower(): names[rows.getcol(name.upper())].tolist() for name in ("antenna1", "antenna2")}
+        return {"time": rows.getcol("TIME"), **found}
+
+    def kinds(self, path, part):
+        return sorted(set(KINDS) & set(self.open(path, part).colnames()))
+
+    def kind(self, path, part, name, quantities):
+        return _read(self.open(path, part), quantities, kind=name)
+
     def channels(self, path, part, start, stop):
         rows = self.open(path, part)
         across = rows.getcell("DATA", 0).shape[1]
@@ -52,11 +64,12 @@ class Reader(contract.Reader):
         return _read(part.selectrows(rows), ALL)
 
 
-def _read(rows, quantities, start=0, count=-1):
+def _read(rows, quantities, start=0, count=-1, kind=None):
     found = {}
+    kind = kind or next(name for name in KINDS if name in rows.colnames())
     for quantity in quantities:
         if quantity == "vis":
-            found[quantity] = rows.getcol("DATA", start, count)
+            found[quantity] = rows.getcol(kind, start, count)
         elif quantity == "flags":
             whole = rows.getcol("FLAG_ROW", start, count)
             found[quantity] = rows.getcol("FLAG", start, count) | whole[:, None, None]
@@ -64,7 +77,7 @@ def _read(rows, quantities, start=0, count=-1):
             if "WEIGHT_SPECTRUM" in rows.colnames() and rows.iscelldefined("WEIGHT_SPECTRUM", 0):
                 found[quantity] = rows.getcol("WEIGHT_SPECTRUM", start, count)
             else:
-                channels = rows.getcell("DATA", 0).shape[0]
+                channels = rows.getcell(kind, 0).shape[0]
                 found[quantity] = np.repeat(rows.getcol("WEIGHT", start, count)[:, None], channels, axis=1)
         else:
             found[quantity] = rows.getcol(quantity.upper(), start, count)

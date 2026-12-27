@@ -27,3 +27,6 @@ requires = ["python-casacore==3.8.1"]
 [truth]
 reader = "truth"
 requires = ["python-casacore==3.8.1", "pyuvdata==3.2.4", "zarr==3.5.0"]
+
+[make]
+requires = ["xradio[zarr]==1.4.0", "zarr==3.5.0", "dask", "xarray-ms==0.5.16", "arcae==0.5.9"]

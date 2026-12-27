@@ -141,7 +141,7 @@ def _make(file, part):
     run = "import sys; from io_harness import family; name, make, *paths = sys.argv[1:]; "
     run += "getattr(family.module(name, 'make'), make)(*paths)"
     command = [python, "-P", "-c", run, file.family, file.make, str(part), *sources]
-    done = subprocess.run(command, env=environments.variables(), stderr=subprocess.PIPE, text=True)
+    done = subprocess.run(command, env=environments.variables(), capture_output=True, text=True)
     if done.returncode:
         raise OSError(f"{file.make} failed: {done.stderr.strip().rpartition(chr(10))[2]}")
 

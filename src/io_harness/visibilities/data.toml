@@ -105,3 +105,211 @@ unpack = true
 inside = "HLTau_B7cont.calavg"
 large = true
 tests = "the long baselines of ALMA: an observation that does not fit into a small memory"
+
+[[file]]
+name = "GBT-dish"
+path = "GBT-dish.ms"
+address = "https://downloadnrao.org/radps/measurement_set/sdimaging.ms.zip"
+size = 29718841
+sha256 = "0b79fb5006adc5536b4a43fea3ebb137a33a0192eaddfc489f7712f76d056160"
+unpack = true
+tests = "spectra of a single dish, in FLOAT_DATA and without baselines"
+
+[[file]]
+name = "ALMA-dishes"
+path = "ALMA-dishes.ms"
+address = "https://downloadnrao.org/radps/measurement_set/uid___A002_X1015532_X1926f.small.ms.zip"
+size = 6299859
+sha256 = "cfff8d2f1fef77c2f64656f6daa4c02a9fd9dfd49d06d6c3feaf3cc2ef0bf257"
+unpack = true
+tests = "single dishes with four bands, radiometers, and many times of their own for pointing"
+
+[[file]]
+name = "VLBA"
+path = "VLBA.ms"
+address = "https://downloadnrao.org/radps/measurement_set/VLBA_TL016B_split.ms.zip"
+size = 9402465
+sha256 = "872a2cb77ddf3def30097625d4bb6229444c7d3515031bb84593298b76160c2d"
+unpack = true
+tests = "VLBI, with tables of gain curves and phase calibration"
+
+[[file]]
+name = "VLBI"
+path = "VLBI.ms"
+address = "https://downloadnrao.org/radps/measurement_set/global_vlbi_gg084b_reduced.ms.zip"
+size = 15701018
+sha256 = "05dc4fc26cf559fead6e934e65a8bacf914b2333b62a9d7756037a7e7c0663ce"
+unpack = true
+tests = "antennas of several arrays, and a weight for each channel"
+
+[[file]]
+name = "Venus"
+path = "Venus.ms"
+address = "https://downloadnrao.org/radps/measurement_set/venus_ephem_test.ms.zip"
+size = 16758430
+sha256 = "4565aa5a53b22fb962d47afef18901e938cd546a52d905a252a1a8f4126a0b61"
+unpack = true
+tests = "a planet, so that its direction changes, and one channel"
+
+[[file]]
+name = "SKA-Low"
+path = "SKA-Low.ms"
+address = "https://downloadnrao.org/radps/measurement_set/ska_low_sim_18s.ms.zip"
+size = 8866100
+sha256 = "016f3c3acbbd852c423256dac94122368ab49ee27338eeb4f577a0b0850c2512"
+unpack = true
+tests = "stations of dipoles (PHASED_ARRAY)"
+
+[[file]]
+name = "GMRT"
+path = "GMRT.ms"
+address = "https://downloadnrao.org/radps/measurement_set/gmrt.ms.zip"
+size = 2125130
+sha256 = "aec76670a31ac6579271bf800e3bd4bb3690422c43d72303d3490f61b4833d89"
+unpack = true
+tests = "the layout of GMRT"
+
+[[file]]
+name = "ASKAP"
+path = "ASKAP.ms"
+address = "https://downloadnrao.org/radps/measurement_set/59749_bp_8beams_pattern.ms.zip"
+size = 8137335
+sha256 = "8cfc4d7c8a6bc41a06e5bde27566435659d7df1aef2bb3663540450b4f0a2d14"
+unpack = true
+tests = "receivers with many beams, each pointing elsewhere"
+
+[[file]]
+name = "ngEHT"
+path = "ngEHT.ms"
+address = "https://downloadnrao.org/radps/measurement_set/ngEHT_E17A10.0.bin0000.source0000_split.ms.zip"
+size = 11099488
+sha256 = "6bb805af31c009b72fe677b828a8a643af5cd42252cd4d1a6a4b05c1861d9d08"
+unpack = true
+tests = "two parts with 7 and 8 channels, frequencies of 230 GHz"
+
+[[file]]
+name = "VLA-SNR"
+path = "VLA-SNR.ms"
+address = "https://downloadnrao.org/radps/measurement_set/SNR_G55_10s.split.ms.zip"
+size = 8648349
+sha256 = "95c40240c93b1c7122bd5f3f4adf03c2d440bfc69055fd25cd815999c42b0ea4"
+unpack = true
+tests = "rows of two parts, and scans of 10 seconds"
+
+[[file]]
+name = "3C286-v4"
+path = "3C286.ps.zarr"
+address = "https://downloadnrao.org/radps/image/3c286_Band6_5chans_lsrk_compare_weights.ps.zarr.zip"
+size = 22762594
+sha256 = "36171274465f990be61dd963f4c09a7e506382d7659a9d30797af1ad7f2f46ed"
+unpack = true
+tests = "version 4 with eight data groups, which differ in their weights, and Zarr 2"
+
+[[file]]
+name = "TWHya-v4"
+path = "TWHya.ps.zarr"
+address = "https://downloadnrao.org/radps/image/twhya_selfcal_5chans_lsrk_xx_compare_weights.ps.zarr.zip"
+size = 5271957
+sha256 = "700d410a3045f5e52d827d460828a8af76b95d4fda557bc294914b100dbd18b9"
+unpack = true
+tests = "version 4 with a single polarization"
+
+# The same observations in version 4, as the reference library writes it today: Zarr 3, and schema 4.0.2.
+
+[[file]]
+name = "GBT-dish-v4"
+path = "made/GBT-dish.ps.zarr"
+make = "version_4"
+of = ["GBT-dish"]
+tests = "GBT-dish in version 4"
+
+[[file]]
+name = "ALMA-dishes-v4"
+path = "made/ALMA-dishes.ps.zarr"
+make = "version_4"
+of = ["ALMA-dishes"]
+tests = "ALMA-dishes in version 4"
+
+[[file]]
+name = "VLBA-v4"
+path = "made/VLBA.ps.zarr"
+make = "version_4"
+of = ["VLBA"]
+tests = "VLBA in version 4"
+
+[[file]]
+name = "VLBI-v4"
+path = "made/VLBI.ps.zarr"
+make = "version_4"
+of = ["VLBI"]
+tests = "VLBI in version 4"
+
+[[file]]
+name = "Venus-v4"
+path = "made/Venus.ps.zarr"
+make = "version_4"
+of = ["Venus"]
+tests = "Venus in version 4"
+
+[[file]]
+name = "SKA-Low-v4"
+path = "made/SKA-Low.ps.zarr"
+make = "version_4"
+of = ["SKA-Low"]
+tests = "SKA-Low in version 4"
+
+[[file]]
+name = "GMRT-v4"
+path = "made/GMRT.ps.zarr"
+make = "version_4"
+of = ["GMRT"]
+tests = "GMRT in version 4"
+
+[[file]]
+name = "ASKAP-v4"
+path = "made/ASKAP.ps.zarr"
+make = "version_4"
+of = ["ASKAP"]
+tests = "ASKAP in version 4"
+
+[[file]]
+name = "ngEHT-v4"
+path = "made/ngEHT.ps.zarr"
+make = "version_4"
+of = ["ngEHT"]
+tests = "ngEHT in version 4"
+
+[[file]]
+name = "VLA-SNR-v4"
+path = "made/VLA-SNR.ps.zarr"
+make = "version_4"
+of = ["VLA-SNR"]
+tests = "VLA-SNR in version 4"
+
+[[file]]
+name = "VLA-v4"
+path = "made/VLA.ps.zarr"
+make = "version_4"
+of = ["VLA"]
+tests = "VLA in version 4"
+
+[[file]]
+name = "SKA-Mid-v4"
+path = "made/SKA-Mid.ps.zarr"
+make = "version_4"
+of = ["SKA-Mid"]
+tests = "SKA-Mid in version 4"
+
+[[file]]
+name = "MeerKAT-v4"
+path = "made/MeerKAT.ps.zarr"
+make = "version_4"
+of = ["MeerKAT"]
+tests = "MeerKAT in version 4"
+
+[[file]]
+name = "LOFAR-v4"
+path = "made/LOFAR.ps.zarr"
+make = "version_4"
+of = ["LOFAR"]
+tests = "LOFAR in version 4"

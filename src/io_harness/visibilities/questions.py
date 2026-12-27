@@ -7,11 +7,32 @@ ALL = ["vis", "flags", "weights", "uvw"]
 LARGE = {"ALMA": (0, 75_895, 166), "VLASS": (1, 73_536, 3), "VLA": (0, 18_290, 64), "SKA-Mid": (0, 179_645, 3)}
 SMALL = {"LOFAR": (0, 13_875, 15), "MeerKAT": (0, 2034, 50), "VLA": (1, 18_290, 57), "VLASS": (3, 73_536, 3)}
 OTHERS = {"ALMA-v4": (5, 900, 166)}
+# Every telescope has its own habits. Only the answers are compared: how many parts there are in version 2 and in 4.
+LAYOUTS = {
+    "GBT-dish": (1, 1),
+    "ALMA-dishes": (4, 20),
+    "VLBA": (2, 2),
+    "VLBI": (2, 2),
+    "Venus": (1, 1),
+    "SKA-Low": (1, 1),
+    "GMRT": (1, 1),
+    "ASKAP": (1, 1),
+    "ngEHT": (2, 2),
+    "VLA-SNR": (2, 4),
+}
+DISHES = ("GBT-dish", "ALMA-dishes")
+ONLY_4 = {"3C286-v4": 1, "TWHya-v4": 1, "MeerKAT-v4": 1, "LOFAR-v4": 1}
+BESIDE = {
+    "VLBA-v4": ("antenna", "field_and_source_base", "gain_curve", "phase_calibration", "system_calibration", "weather"),
+    "GBT-dish-v4": ("pointing", "system_calibration", "weather"),
+    "SKA-Low-v4": ("antenna", "phased_array"),
+    "Venus-v4": ("field_and_source_base",),
+}
 IN_ONE_FILE = ("VLA-uvfits", "MWA-uvfits", "HERA-uvh5", "MWA-uvh5")
 
 
 def questions():
-    return [*whole(), *some(), *files(), *replaced(), *large()]
+    return [*whole(), *some(), *files(), *layouts(), *version_4(), *replaced(), *large()]
 
 
 def whole():
@@ -85,6 +106,61 @@ def files():
         )
 
 
+def layouts():
+    """Observations of many telescopes, in both versions of the Measurement Set. They are small."""
+    found = {name: parts for name, (parts, _) in LAYOUTS.items()}
+    found |= {f"{name}-v4": parts for name, (_, parts) in LAYOUTS.items()} | ONLY_4
+    for name, parts in found.items():
+        said = {"group": "layouts", "files": (name,), "timed": False}
+        yield Question(f"{name}: what is in it", ask="about", given=_file(name), **said)
+        wanted = [one for one in ALL if one != "uvw" or not name.startswith(DISHES)]
+        for part in range(parts):
+            given = _part(name, part)
+            yield Question(f"{name}: all of part {part}", ask="read", given=given(quantities=wanted), **said)
+        for part in sorted({0, parts - 1}):
+            given = _part(name, part)
+            # A double has steps of a millionth of a second here, and version 4 counts from 1970.
+            yield Question(f"{name}: times and antennas of part {part}", ask="pairs", given=given(), rule=2e-6, **said)
+    for name in ("VLA", "VLA-v4", "3C286-v4", "GBT-dish", "GBT-dish-v4"):
+        said = {"group": "layouts", "files": (name,), "timed": False}
+        yield Question(f"{name}: which data it has", ask="kinds", given=_part(name, 0)(), **said)
+    for name, datasets in BESIDE.items():
+        for dataset in datasets:
+            given = _part(name, 0)(name=f"{dataset}_xds")
+            yield Question(
+                f"{name}: {dataset.replace('_', ' ')}", "layouts", "beside", given, files=(name,), timed=False
+            )
+
+
+def version_4():
+    """Observations in version 4 that are large enough to time."""
+    for name in ("VLA-v4", "SKA-Mid-v4", "GBT-dish-v4"):
+        wanted = [one for one in ALL if one != "uvw" or not name.startswith(DISHES)]
+        given = {"files": (name,), "given": _part(name, 0)(quantities=wanted)}
+        yield from in_three_ways(f"{name}: a whole part", "version 4", "read", **given)
+    for name, kind in (("VLA", "CORRECTED_DATA"), ("VLA-v4", "corrected"), ("3C286-v4", "CASA_R_0.5")):
+        given = {"files": (name,), "given": _part(name, 0)(name=kind, quantities=ALL)}
+        yield Question(f"{name}: a whole part of {kind}", "version 4", "kind", **given)
+    name, rows, channels = "VLA-v4", LARGE["VLA"][1], LARGE["VLA"][2]
+    said = {"group": "version 4", "files": (name,)}
+    opened = {"opened": ("open", _part(name, 0)()), **said}
+
+    def neighbours(draw):
+        start = draw.random.randrange(rows - 4096)
+        return {"start": start, "stop": start + 4096}
+
+    def scattered(draw):
+        return {"rows": [draw.random.randrange(rows) for _ in range(1024)]}
+
+    def few(draw):
+        start = draw.random.randrange(channels - 8)
+        return {"path": draw.file(name), "part": 0, "start": start, "stop": start + 8}
+
+    yield Question(f"{name}: 4096 neighbouring rows", ask="block", given=neighbours, **opened)
+    yield Question(f"{name}: 1024 random rows", ask="rows", given=scattered, **opened)
+    yield Question(f"{name}: 8 channels of all rows", ask="channels", given=few, **said)
+
+
 def replaced():
     """Observations that another program puts into the place of others, one right after the other."""
     names = ("LOFAR", "MeerKAT", "SKA-Mid")
@@ -112,6 +188,11 @@ def large():
     yield from in_three_ways(f"{name}: a whole part", "large", "read", **whole)
     few = {"files": files, "given": lambda draw: part(draw, start=1, stop=3)}
     yield from in_three_ways(f"{name}: 2 of 4 channels of all rows", "large", "channels", **few)
+
+
+def _part(name, part):
+    """What makes the arguments for a part of a file, from the arguments besides these."""
+    return lambda **more: lambda draw: {"path": draw.file(name), "part": part, **more}
 
 
 def _file(name):
