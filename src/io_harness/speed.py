@@ -11,12 +11,11 @@ suffer alike. So all questions are asked in several passes, and the range of a r
 import contextlib
 import fcntl
 import math
-import tempfile
 import time
-from pathlib import Path
 
 from io_harness import stats
 from io_harness.process import Died, Process
+from io_harness.scratch import scratch
 
 LOCK = "/tmp/bolide-timing.lock"  # that all projects on this machine hold while they measure
 BATCH = 0.02  # seconds that a batch should take, so that quick calls are not lost in the noise of the clock
@@ -35,7 +34,7 @@ def race(family, competitors, questions, seconds=1.0, report=print, passes=1, ev
     """
     found = {}
     with contextlib.ExitStack() as stack:
-        folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="io-harness-", dir=_disk())))
+        folder = stack.enter_context(scratch(_disk()))
         processes = [stack.enter_context(Process(family, one, folder)) for one in competitors]
         for process in processes:
             process.start()

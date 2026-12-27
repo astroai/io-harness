@@ -10,7 +10,6 @@ stands in. It runs in the environment of the reader that is the truth. The same 
 """
 
 import shutil
-import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from io_harness import answers
 from io_harness import family as families
 from io_harness.damage import PATIENCE, ask, keep_file
 from io_harness.process import Died, Process
+from io_harness.scratch import scratch
 
 RIGHT = ("equal", "not offered", "no truth")  # everything else is a failure
 
@@ -36,8 +36,7 @@ def run(family, truth, competitors, questions, tries, jobs=1, keep=None, report=
 
 def _run(family, truth, competitors, rules, tries, keep, report):
     found = []
-    with tempfile.TemporaryDirectory(prefix="io-harness-") as folder:
-        folder = Path(folder)
+    with scratch() as folder:
         judge, *others = processes = [Process(family, one, folder, PATIENCE) for one in (truth, *competitors)]
         try:
             for number in tries:

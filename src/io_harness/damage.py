@@ -17,7 +17,6 @@ import mmap
 import random
 import re
 import shutil
-import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -26,6 +25,7 @@ from pathlib import Path
 from io_harness import answers, data
 from io_harness import family as families
 from io_harness.process import Died, Process
+from io_harness.scratch import scratch
 
 PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
 MEMORY = 12 << 30  # bytes of address space for a process, of which libraries such as PyTorch take several
@@ -147,8 +147,7 @@ def _agree(one, other, rule):
 
 def _run(family, truth, competitors, questions, tries, keep, report):
     found, places = [], _places(family)
-    with tempfile.TemporaryDirectory(prefix="io-harness-") as folder:
-        folder = Path(folder)
+    with scratch() as folder:
         processes = [Process(family, one, folder, PATIENCE, MEMORY) for one in (truth, *competitors)]
         try:
             usual = {}
@@ -201,8 +200,7 @@ def keep_file(path, folder, name):
 
 def _run_live(family, _, competitors, questions, tries, keep, report):
     found = []
-    with tempfile.TemporaryDirectory(prefix="io-harness-") as folder:
-        folder = Path(folder)
+    with scratch() as folder:
         processes = [Process(family, one, folder, PATIENCE, MEMORY) for one in competitors]
         try:
             for number in tries:

@@ -1,12 +1,11 @@
 """Ask several readers the same questions, and compare their answers with those of the reader that is the truth."""
 
 import contextlib
-import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 from io_harness import answers
 from io_harness.process import Died, Process
+from io_harness.scratch import scratch
 
 WAYS = ("alone", "often", "threads", "fork")  # how the readers are asked. The worker says what they mean
 PATIENCE = 60  # seconds for an answer in one of the other ways, in which a library may wait for itself
@@ -33,7 +32,7 @@ def compare(family, truth, competitors, questions, jobs=1, report=print, way="al
 def _compare(family, truth, competitors, questions, report, way):
     found = []
     with contextlib.ExitStack() as stack:
-        folder = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="io-harness-")))
+        folder = stack.enter_context(scratch())
         judge = stack.enter_context(Process(family, truth, folder))
         others = [stack.enter_context(Process(family, one, folder)) for one in competitors if one != truth]
         for process in (judge, *others):

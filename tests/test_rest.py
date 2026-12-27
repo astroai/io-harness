@@ -6,6 +6,7 @@ import pytest
 
 from io_harness import names, reader, report, stats, worker
 from io_harness.question import cached, drop, fill
+from io_harness.scratch import HELD, scratch
 
 
 def test_speedup_ignores_what_hits_both():
@@ -110,3 +111,13 @@ def test_the_report_tells_builds_apart(tmp_path, monkeypatch):
         code.write_text(text)
         found.append(Reader().versions()["a_package_of_mine"])
     assert found[0] == found[2] != found[1] and found[0].startswith("unknown (build ")
+
+
+def test_a_run_removes_what_killed_runs_left(tmp_path):
+    left, other = tmp_path / "io-harness-left", tmp_path / "io-harness-other"
+    left.mkdir(), other.mkdir()
+    (left / HELD).touch(), (left / "large").touch()
+    with scratch(tmp_path) as first, scratch(tmp_path) as second:
+        assert first.is_dir() and second.is_dir() and first != second
+        assert other.is_dir() and not left.exists()
+    assert list(tmp_path.iterdir()) == [other]
