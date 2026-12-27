@@ -202,12 +202,7 @@ class Worker:
         if question.cold:
             self.reader.forget()
             gc.collect()
-            drop(draw.paths)
-            for path in draw.paths if timed else ():  # for an answer it does not matter if others use the file as well
-                if (share := cached(path)) is None:
-                    raise RuntimeError(f"this system does not tell whether {path} is in the page cache")
-                if share > 0.001:
-                    raise RuntimeError(f"{share:.1%} of {path} stays in the page cache. Something may have it mapped")
+            _cool(draw.paths, timed)
         elif timed:  # a cold question before this one has dropped them, and whoever comes first would pay for that
             for path in set(draw.paths) - self.warm:
                 if not Path(path).is_relative_to(self.folder):
@@ -228,6 +223,24 @@ class Worker:
                 self.rows[given] = given.values.tolist() if isinstance(given, Listed) else self.reader.take_rows(given)
             return self.rows[given]
         return self.reader.take(given) if type(given).__module__ == "numpy" else given
+
+
+def _cool(paths, timed, tries=8):
+    """Get files out of the page cache. What was read ahead of the last call can still arrive from distant storage, and
+    then it takes more than one try.
+    """
+    for again in range(tries):
+        drop(paths)
+        if not timed:  # for an answer it does not matter if others use the file as well
+            return
+        shares = {path: cached(path) for path in paths}
+        if None in shares.values():
+            raise RuntimeError(f"this system does not tell whether {paths[0]} is in the page cache")
+        if not (warm := {path: share for path, share in shares.items() if share > 0.001}):
+            return
+        time.sleep(0.01 << again)
+    path, share = next(iter(warm.items()))
+    raise RuntimeError(f"{share:.1%} of {path} stays in the page cache. Something may have it mapped")
 
 
 def _settle(cores):
