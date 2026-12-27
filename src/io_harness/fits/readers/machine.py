@@ -121,7 +121,7 @@ class Reader(contract.Reader):
         return Silent()
 
     def values(self, paths, hdu, keywords):
-        for some, place in _alike(paths, _header, hdu):
+        for some, place in _alike(paths, _header_at, hdu):
             least.files(some, *place)
         return Silent()
 
@@ -356,7 +356,7 @@ def _layout(path, size, hdu):
 
 
 @_same
-def _header(path, size, hdu):
+def _header_at(path, size, hdu):
     """The same as `_pixels` for the bytes of a header."""
     values, start = _layout(path, size, hdu)
     return values["at"], (start - values["at"],), "u1"

@@ -125,7 +125,7 @@ def images():
         share=100,
     )
     for name, hdu, files, size in (("HMI", 1, 32, 8), ("CFHT-plain", 0, 8, 4)):  # to decode, and only to copy
-        for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+        for threads, cold, how in ((1, False, ""), (THREADS, False, f", {THREADS} threads"), (1, True, ", cold")):
             yield Question(
                 f"{name}: an epoch over {files} images in batches of {size}{how}",
                 "images",
@@ -141,6 +141,7 @@ def images():
                 ),
                 files=(name,),
                 threads=threads,
+                cold=cold,
                 share=files,
             )
 

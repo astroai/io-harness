@@ -1,6 +1,9 @@
+import ast
 import re
 import sys
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -140,3 +143,12 @@ def test_runs_that_start_together_leave_each_other_alone(tmp_path):
     with ProcessPoolExecutor(4) as pool:
         list(pool.map(_start_often, [tmp_path] * 4))
     assert not list(tmp_path.iterdir())
+
+
+def test_no_function_replaces_another():
+    """Python takes the last one of two functions with the same name, and the linter does not mind if both are used."""
+    for path in Path(names.__file__).parent.rglob("*.py"):
+        tree = ast.parse(path.read_text())
+        for part in (tree, *(one for one in tree.body if isinstance(one, ast.ClassDef))):
+            found = Counter(one.name for one in part.body if isinstance(one, ast.FunctionDef | ast.ClassDef))
+            assert max(found.values(), default=1) == 1, (path, found.most_common(1))
