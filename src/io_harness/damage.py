@@ -416,12 +416,15 @@ def _anew(path, place, editor, chance):
     pairs = zip(_files(path), _files(other), strict=False) if done else ()
     versions = {one: (one.read_bytes(), another.read_bytes()) for one, another in pairs}
     (shutil.rmtree if path.is_dir() else Path.unlink)(other)
-    versions = {one: both for one, both in versions.items() if both[0] != both[1]}
-    return versions, f"{done}, and all of that written over the file"
+    changed = [one for one, both in versions.items() if both[0] != both[1]]
+    if len(changed) > 1:  # between two writes, the files themselves are a mix, and nobody can see that
+        changed = [chance.choice(changed)]
+        done += f", of which only {changed[0].relative_to(path)}"
+    return {one: versions[one] for one in changed}, f"{done}, written over the file"
 
 
 def _put(versions, which, pause=TICK):
-    """Write one of the two contents into each file, each with a single write."""
+    """Write one of the two contents into the file, with a single write."""
     time.sleep(pause)
     for path, contents in versions.items():
         file = os.open(path, os.O_WRONLY)
