@@ -79,8 +79,8 @@ class Worker:
         question, work = self._prepare(question, seed, instead)
         asked, failed, first, wrong = 0, 0, None, None
         accepted = [answers.load(path) for path in accepted]
-        if accepted and any(Path(path).is_relative_to(self.folder) for path in self.paths):
-            raise NotOffered("it reads copies, which can be a mix themselves")
+        if accepted:
+            self._refuse_copies()
         took, start, until = [], time.perf_counter(), time.perf_counter() + seconds
         while asked < least or time.perf_counter() < until:
             asked += 1
@@ -107,9 +107,15 @@ class Worker:
         """Answer, and keep what is open for `answer_held`."""
         self.opened.pop(question, None)
         question, work = self._prepare(question, seed, instead)
+        self._refuse_copies()
         answers.save(path, self.reader.finish(question.ask, work()))
         self.held = question, work
         return {}
+
+    def _refuse_copies(self):
+        """For a question about a file that somebody changes. A copy of it can be a mix, or what it was before."""
+        if any(Path(path).is_relative_to(self.folder) for path in self.paths):
+            raise NotOffered("it reads copies")
 
     def answer_held(self, path):
         """The same call once more, with what has been open since `hold`."""
