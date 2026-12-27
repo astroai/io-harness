@@ -219,6 +219,8 @@ def keep_file(path, folder, name):
 
 def _run_live(kinds, family, truth, competitors, questions, tries, keep, report):
     found, steps = [], getattr(families.module(family, "contract"), "IN_STEPS", ())
+    if "cut" not in kinds:  # the others are about answers of a single request
+        questions = [question for question in questions if question.ask not in steps] or questions
     with scratch() as folder, Process(family, truth, folder, PATIENCE) as editor:
         processes = [Process(family, one, folder, PATIENCE, MEMORY) for one in competitors]
         try:

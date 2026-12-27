@@ -12,7 +12,7 @@ import numpy as np
 
 from io_harness import reader
 
-IN_STEPS = ("each", "epoch")  # what takes several requests, between which a file may change
+IN_STEPS = ("each", "epoch", "attributes", "tree", "frame")  # several requests, between which a file may change
 
 
 class Reader(reader.Reader):
