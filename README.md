@@ -42,9 +42,14 @@ Several races may run at once. They take turns, question by question, through th
 the same lock around other heavy work on the machine, such as a build (`flock /tmp/bolide-timing.lock cargo build`), but
 never around a whole `speed` command, which would then wait for itself.
 
+    io-harness parity fits $NEW --way often      # and when much was asked before? See below
     io-harness parity fits $NEW --way threads    # are they still right when 6 threads ask at once?
     io-harness parity fits $NEW --way fork       # and in a forked process, as in the data loader of PyTorch?
     io-harness damage hdf5 mine=torchhdf5@$PYTHON h5py --tries 500 --keep found   # nobody's file is always whole
+
+`--way often` asks for up to 8 things of a kind, such as cutouts at other places, again and again in any order, first from
+one thread and then from 6. A library that keeps something from one call for the next, such as unpacked tiles, must give
+the same answers as at first. A check that asks for everything once does not see that.
 
 `damage` gives a reader changed copies of the files, with a limit on its time and memory. It should refuse them or answer
 as the truth does. A crash, a hang, or a request for all memory is a failure, and `--keep` saves the file that caused it.

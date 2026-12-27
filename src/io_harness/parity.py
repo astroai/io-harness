@@ -8,7 +8,7 @@ from pathlib import Path
 from io_harness import answers
 from io_harness.process import Died, Process
 
-WAYS = ("alone", "threads", "fork")  # how the readers are asked. The worker says what they mean
+WAYS = ("alone", "often", "threads", "fork")  # how the readers are asked. The worker says what they mean
 PATIENCE = 60  # seconds for an answer in one of the other ways, in which a library may wait for itself
 
 

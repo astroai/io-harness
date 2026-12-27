@@ -52,7 +52,7 @@ def _parser():
     parity_ = add("parity", _run, "compare answers")
     parity_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
     parity_.add_argument(
-        "--way", choices=parity.WAYS, default="alone", help="how to ask: from many threads, or after a fork"
+        "--way", choices=parity.WAYS, default="alone", help="how to ask: many times, from many threads, or after a fork"
     )
     speed_ = add("speed", _run, "compare times")
     speed_.add_argument("--seconds", type=float, default=1.0, help="for each reader and question")

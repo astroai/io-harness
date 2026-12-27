@@ -307,3 +307,28 @@ def test_other_ways_to_ask(toy, tmp_path, way, why):
     found = {(e["question"], e["reader"]): e for e in json.loads(output.read_text())["answers"]}
     assert found["all", "again"]["verdict"] == "equal" and found["write", "again"]["verdict"] == "not offered"
     assert found["all", "lonely"]["verdict"] == "refused" and why in found["all", "lonely"]["detail"]
+
+
+FORGETFUL = """
+from toy.readers import right
+
+class Reader(right.Reader):
+    asked = 0
+
+    def part(self, *asked, **named):
+        self.asked += 1
+        return super().part(*asked, **named) + (self.asked == 30)
+"""
+
+
+def test_a_wrong_answer_among_many(toy, tmp_path):
+    (tmp_path / "forgetful.py").write_text(FORGETFUL)
+    forgetful, output = f"forgetful={tmp_path / 'forgetful.py'}@{sys.executable}", tmp_path / "answers.json"
+    again = f"again={RIGHT.partition('=')[2]}"
+    asked = ["parity", toy, again, forgetful, "--truth", RIGHT, "-o", str(output)]
+    assert not cli.main([*asked, "-q", "part"])
+    assert cli.main([*asked, "--way", "often"])
+    found = {(e["question"], e["reader"]): e for e in json.loads(output.read_text())["answers"] if not e["draw"]}
+    assert "another answer than the first time" in found["part", "forgetful"]["detail"]
+    assert {e["verdict"] for (question, reader), e in found.items() if reader == "again"} == {"equal", "not offered"}
+    assert found["write", "again"]["verdict"] == "not offered"

@@ -27,6 +27,9 @@ from io_harness import family as families
 from io_harness.question import Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill
 
 CROWD = 6  # threads that ask at the same moment
+OFTEN = 1.5  # seconds in which something is asked again and again, by one thread and then by several
+MANY = 1000  # between the seeds of two of them
+DRAWS, KEPT = 8, 1 << 28  # different things to ask for in that time, if their answers do not take more bytes than that
 
 
 class Worker:
@@ -38,6 +41,7 @@ class Worker:
         self.opened = {}
         self.warm = set()  # files that are in the page cache since the question began
         self.rows = {}  # those of question.py in the form of the library
+        self.paths = []  # of the files of the last draw
         self.threads = None
         self.cores = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else [0]
 
@@ -99,6 +103,37 @@ class Worker:
             if wrong := answers.difference(first, other):
                 raise RuntimeError(f"threads that ask at the same time get different answers: {wrong}")
         answers.save(path, found[0])
+        return {}
+
+    def answer_often(self, question, seed, path):
+        """The same again and again, and in between other things from the same file, as in a training: first from one
+        thread, then from several. What a library keeps from one call for the next must never change an answer.
+        """
+        found, works, order = {}, {}, random.Random(seed)
+
+        def ask(which):
+            answer = answers.plain(self.reader.finish(self.questions[question].ask, works[which]()))
+            if wrong := answers.difference(found.setdefault(which, answer), answer):
+                raise RuntimeError(f"another answer than the first time: {wrong}")
+
+        def ask_until(until, chance):
+            while time.perf_counter() < until:
+                for which in chance.sample(sorted(works), len(works)):
+                    ask(which)
+
+        for which in range(DRAWS):
+            works[which] = self._prepare_reading(question, seed + which * MANY)[1]
+            ask(which)
+            size = sum(value.nbytes for one in found.values() for value in one.values() if hasattr(value, "nbytes"))
+            if size > KEPT or any(Path(one).is_relative_to(self.folder) for one in self.paths):
+                break  # the next draw would replace a file that was made for this one
+        ask_until(time.perf_counter() + OFTEN / 2, order)
+        with ThreadPoolExecutor(CROWD) as pool:
+            chances = [random.Random(order.random()) for _ in range(CROWD)]
+            list(pool.map(ask_until, [time.perf_counter() + OFTEN / 2] * CROWD, chances))
+        for which in works:
+            ask(which)
+        answers.save(path, self.reader.finish(self.questions[question].ask, works[0]()))
         return {}
 
     def answer_fork(self, question, seed, path):
@@ -188,6 +223,7 @@ class Worker:
             return Path(instead[name]) if name in instead else data.path(self.family, name)
 
         draw = Draw(find, self.folder, (name, seed))
+        self.paths = draw.paths
         first = []
         if question.cold:
             self.opened.pop(name, None)  # what a library keeps for an open file would not come from a cold disk
