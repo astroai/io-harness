@@ -61,6 +61,11 @@ class OneByOne:
     def _bands(self, bands, hdu):
         yield np.stack([np.stack([self.image(path, hdu) for path in place.values()]) for place in bands])
 
+    def labelled(self, paths, hdu, keyword, size):
+        labels = np.array([int(value) for (value,) in self.values(paths, hdu, [keyword])], "i8")
+        starts = range(0, len(paths), size)
+        return [[*self._images(paths[at : at + size], hdu), labels[at : at + size]] for at in starts]
+
 
 def framed(table):
     """The answer to `frame`: whose table it is, and its columns. A column of pandas that holds an array in each row
@@ -145,6 +150,12 @@ class Reader(reader.Reader):
 
     def epoch(self, training):
         """All images once and in their order, as a list of batches [size, height, width]."""
+        raise NotImplementedError
+
+    def labelled(self, paths, hdu, keyword, size):
+        """The same with the opening before it, and with the labels of each batch, which are the int64 numbers that
+        `keyword` has in the headers of these images: [[images, labels], ...]
+        """
         raise NotImplementedError
 
     # ---- files that are on a server ----

@@ -128,6 +128,10 @@ class Reader(contract.Reader):
     def epoch(self, training):
         return [_pixels(batch) for batch in training]
 
+    def labelled(self, paths, hdu, keyword, size):
+        images = data.FitsImageDataset(paths, hdu, add_channel_dim=False, label_key=keyword)
+        return [list(batch) for batch in _loader(images, size)]
+
     def cutouts(self, path, hdu, corners, size):
         if hasattr(torchfits, "read_cutouts"):  # from 2.0 on
             return torchfits.read_cutouts(path, hdu, [(x, y) for y, x in corners], size)

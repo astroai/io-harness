@@ -213,6 +213,25 @@ def epochs():
             share=2,
             **said,
         )
+    yield Question(
+        "NICMOS: an epoch over 200 images with labels from their headers in batches of 32, cold",
+        "epochs",
+        "labelled",
+        lambda draw: {"paths": _numbered(draw.copies("NICMOS", 200)), "hdu": 1, "keyword": "EXTVER", "size": 32},
+        files=("NICMOS",),
+        cold=True,
+        share=200,
+    )
+
+
+def _numbered(paths):
+    """The same files, after each got a number of its own under the first EXTVER, which is in the header of HDU 1."""
+    for i, path in enumerate(paths):
+        with open(path, "r+b") as file:
+            place = file.read(1 << 17).index(b"EXTVER  =") + 10
+            file.seek(place)
+            file.write(b"%20d" % (7 * i))
+    return paths
 
 
 def transforms():

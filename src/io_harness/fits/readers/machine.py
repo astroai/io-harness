@@ -12,6 +12,7 @@ in which Python itself takes most of the time, such as a single small box.
 import functools
 import http.client
 import itertools
+import math
 import os
 import re
 import urllib.parse
@@ -80,6 +81,13 @@ class Reader(contract.Reader):
 
     def images(self, paths, hdu):
         return [one for some, place in _alike(paths, _pixels, hdu) for one in least.files(some, *place)]
+
+    def labelled(self, paths, hdu, keyword, size):
+        """The pixels of an image follow its header, so it takes one read from each file."""
+        for some, (begin, _, _) in _alike(paths, _header_at, hdu):
+            start, shape, dtype = _pixels(some[0], os.stat(some[0]).st_size, hdu)
+            least.files(some, begin, (start - begin + math.prod(shape) * np.dtype(dtype).itemsize,), "u1")
+        return Silent()
 
     def cutouts(self, path, hdu, corners, size):
         source = self._source(path)
