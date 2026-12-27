@@ -18,9 +18,14 @@ def scratch(parent=None):
     """
     parent = Path(parent or tempfile.gettempdir())
     for left in parent.glob(f"{NAME}*/{HELD}"):
-        with contextlib.suppress(OSError), open(left, "a") as file:
+        with contextlib.suppress(OSError), open(left, "r+") as file:
             fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
             shutil.rmtree(left.parent)
-    with tempfile.TemporaryDirectory(prefix=NAME, dir=parent) as folder, open(Path(folder) / HELD, "a") as file:
+    folder = Path(tempfile.mkdtemp(prefix=NAME, dir=parent))
+    with open(folder / "new", "w") as file:
         fcntl.flock(file, fcntl.LOCK_EX)
-        yield Path(folder)
+        Path(file.name).rename(folder / HELD)  # only now, as others remove a folder whose file is not locked
+        try:
+            yield folder
+        finally:
+            shutil.rmtree(folder)

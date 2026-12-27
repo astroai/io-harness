@@ -348,7 +348,9 @@ def _dimensions(group, axes):
 
 
 def _array(group, name, values, axes, chance, empty, attributes):
-    """Write it, and say how. A chunk full of `empty`, or of zeros, is not in the store."""
+    """Write it, and say how. A chunk full of `empty`, or of zeros, is not in the store. Some go past the end of the
+    array, and far past it when the store has none of them.
+    """
     form, shape = group.metadata.zarr_format, values.shape
     pieces = [max(1, round(size / 2 ** chance.uniform(0, 3))) for size in shape]
     while math.prod(-(-a // b) for a, b in zip(shape, pieces, strict=True)) > 300:
@@ -357,6 +359,10 @@ def _array(group, name, values, axes, chance, empty, attributes):
     missing = (
         None if form == 2 and not empty else values.dtype.type(empty or 0)
     )  # xarray would hide all zeros in format 2
+    is_empty = missing is not None and bool((values == missing).all())
+    if chance.random() < 0.2:
+        axis = chance.randrange(len(pieces))
+        pieces[axis] = 2**40 if is_empty else chance.randint(shape[axis], 3 * shape[axis])
     more = {"chunks": tuple(pieces), "fill_value": missing, "attributes": attributes | _dimensions(group, axes)}
     if form == 2:
         from numcodecs import LZ4, Blosc, GZip, Shuffle, Zlib, Zstd
@@ -390,5 +396,6 @@ def _array(group, name, values, axes, chance, empty, attributes):
         dtype = values.dtype
         said = f"{packed}, {byte_order['endian']}, turned {turned}, shards {more.get('shards')}"
     made = group.create_array(name, shape=shape, dtype=dtype, **_named(group, axes), **more)
-    made[...] = values
+    if not is_empty:
+        made[...] = values
     return f"chunks {'x'.join(map(str, pieces))}, {said}"

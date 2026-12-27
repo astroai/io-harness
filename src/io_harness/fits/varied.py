@@ -130,6 +130,8 @@ def _own(folder, chance, pixels, about, size, asked):
     path = folder / "tiles.fits"
     cards = {"ZIMAGE": True, "ZBITPIX": BITPIX[pixels.dtype.str[1:]], "ZNAXIS": pixels.ndim, "ZCMPTYPE": codec}
     cards |= {f"ZNAXIS{i + 1}": length for i, length in enumerate(pixels.shape[::-1])}
+    if chance.random() < 0.2:  # a tile may go past the end of the image, and says so
+        size = tuple(chance.choice((b, 2 * b, 2**20)) if a <= b else b for a, b in zip(pixels.shape, size, strict=True))
     cards |= {f"ZTILE{i + 1}": length for i, length in enumerate(size[::-1])}
     if pixels.dtype.kind == "f":
         cards["ZQUANTIZ"] = "NONE"

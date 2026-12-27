@@ -62,6 +62,11 @@ def _more(chance, shape):
     more = {"chunks": _chunks(chance, shape)}
     if chance.random() < 0.4:
         more["maxshape"] = tuple(chance.choice((None, size, 3 * size)) for size in shape)
+        sizes = zip(more["chunks"], shape, more["maxshape"], strict=True)
+        more["chunks"] = tuple(  # a chunk may go past the end of what can grow
+            chance.randint(size, 3 * size) if limit is None and chance.random() < 0.2 else length
+            for length, size, limit in sizes
+        )
     if chance.random() < 0.3:
         more["fillvalue"] = chance.randint(0, 100)
     return more

@@ -1,5 +1,6 @@
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pytest
@@ -121,3 +122,15 @@ def test_a_run_removes_what_killed_runs_left(tmp_path):
         assert first.is_dir() and second.is_dir() and first != second
         assert other.is_dir() and not left.exists()
     assert list(tmp_path.iterdir()) == [other]
+
+
+def _start_often(folder):
+    for _ in range(200):
+        with scratch(folder) as mine:
+            assert (mine / HELD).exists()
+
+
+def test_runs_that_start_together_leave_each_other_alone(tmp_path):
+    with ProcessPoolExecutor(4) as pool:
+        list(pool.map(_start_often, [tmp_path] * 4))
+    assert not list(tmp_path.iterdir())
