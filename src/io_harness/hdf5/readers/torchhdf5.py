@@ -63,6 +63,29 @@ class Reader(models.Checkpoints, contract.Reader):
         starts, stops = zip(*ranges, strict=True)
         return list(dataset.ranges(starts, stops, threads=self._threads))
 
+    def epoch(self, path, names, size, seed):
+        file = h5.File(path)
+        samples = h5.Samples({name: file[name] for name in names})
+        return list(samples.batches(size, shuffle=True, seed=seed))
+
+    def join(self, paths, name):
+        return h5.join(paths, name)
+
+    joined = rows
+
+    def open_windows(self, path, groups, names, length):
+        file = h5.File(path)
+        return h5.Samples({name: [file[f"{group}/{name}"] for group in groups] for name in names}, window=length)
+
+    def windows(self, samples, numbers):
+        return samples[numbers]
+
+    def open_each(self, path):
+        return h5.Each(h5.File(path))
+
+    def each(self, samples, numbers):
+        return samples[numbers]
+
     def write(self, path, arrays, codec, chunks):
         how = {"compression": codec, "level": 4, "shuffle": True} if codec else {}
         with h5.Writer(path, threads=self._threads) as file:
@@ -126,3 +149,11 @@ def _points(value):
     if isinstance(value, dict):
         return any(map(_points, value.values()))
     return isinstance(value, h5.Reference)
+
+    def empty_layers(self, source, keras):
+        return models.layers(self.state(source)), keras
+
+    def fill_from_keras(self, empty):
+        model, keras = empty
+        h5.load_keras(model, keras)
+        return model.state_dict()

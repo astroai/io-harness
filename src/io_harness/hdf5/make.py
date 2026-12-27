@@ -1,8 +1,24 @@
 """Files that are made from the downloaded ones, or from nothing."""
 
+from pathlib import Path
+
 
 def fashion(path, source):
     _save(path, source, "test")
+
+
+def parts(path, source, n=200):
+    """A folder with the images of Fashion-MNIST, and which one each of them is, in so many files."""
+    import h5py
+    import numpy as np
+
+    folder = Path(path)
+    folder.mkdir()
+    with h5py.File(source) as file:
+        for i, numbers in enumerate(np.array_split(np.arange(len(file["train"])), n)):
+            with h5py.File(folder / f"{i:03}.h5", "w") as part:
+                part["image"] = file["train"][numbers[0] : numbers[-1] + 1].reshape(-1, 28, 28).astype("u1")
+                part["number"] = numbers
 
 
 def ncep(path, source):

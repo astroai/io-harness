@@ -219,3 +219,42 @@ address = "https://huggingface.co/keras/bert_tiny_en_uncased/resolve/c96cd7d7d88
 size = 17632080
 sha256 = "6c45fb588a10511922476751b2f01581a168631784d090858a1ad42ce8e87eaa"
 tests = "the same with layers in layers"
+
+[[file]]
+name = "MiniLM"
+path = "models/minilm.safetensors"
+address = "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/model.safetensors"
+size = 90868376
+sha256 = "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+tests = "the weights of MiniLM-h5 as PyTorch has them, which says how those have to be turned"
+
+[[file]]
+name = "Whisper"
+path = "models/whisper-tiny.safetensors"
+address = "https://huggingface.co/openai/whisper-tiny/resolve/169d4a4341b33bc18d8881c4b69c2e104e1cc0af/model.safetensors"
+size = 151061672
+sha256 = "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"
+tests = "the weights of Whisper-h5 as PyTorch has them, which says how those have to be turned"
+
+[[file]]
+name = "Proteins"
+path = "proteins-ecoli.h5"
+address = "https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/embeddings/UP000000625_83333/per-protein.h5"
+size = 10604592
+sha256 = "63b60110a6e8666419c4c8809820289fc9aae5942de1893b4d36262a407c7756"
+tests = "4,403 small datasets in one group, one for each sample"
+
+[[file]]
+name = "Residues"
+path = "residues-sars-cov-2.h5"
+address = "https://ftp.ebi.ac.uk/pub/contrib/UniProt/embeddings/current_release/UP000464024_2697049/per-residue.h5"
+size = 29579264
+sha256 = "6746263a335d1ea84fd3fa0340d55c5c9bb53954047cc6c365c656f07fcd746a"
+tests = "17 datasets of different lengths, one for each sample"
+
+[[file]]
+name = "Fashion-MNIST-parts"
+path = "fashion-mnist-parts"
+make = "parts"
+of = ["Fashion-MNIST"]
+tests = "one dataset in 200 files"

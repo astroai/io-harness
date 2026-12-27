@@ -6,10 +6,25 @@ truth values, and compounds of the numbers r and i are complex numbers. Nothing 
 of netCDF ask to scale. Text comes without the zeros or blanks that fill it up.
 """
 
+import hashlib
+
+import numpy as np
+
 from io_harness import reader
 
 
 class Reader(reader.Reader):
+    def finish(self, ask, answer):
+        """An epoch may come in any order, but every row has to be there, with what belongs to it."""
+        if ask != "epoch":
+            return super().finish(ask, answer)
+        found = []
+        for batch in answer:
+            columns = [np.asarray(batch[name]) for name in sorted(batch)]
+            for row in zip(*columns, strict=True):
+                found.append(hashlib.sha256(b"".join(one.tobytes() for one in row)).hexdigest())
+        return {"sizes": [len(next(iter(batch.values()))) for batch in answer], "rows": sorted(found)}
+
     # ---- what is in a file ----
 
     def about(self, path):
@@ -76,6 +91,40 @@ class Reader(reader.Reader):
         """
         raise NotImplementedError
 
+    # ---- training ----
+
+    def epoch(self, path, names, size, seed):
+        """All rows of some datasets once, in batches [{name: [size, ...]}, ...] that belong together, in an order for
+        this seed. It may be less random than by chance: rows that are packed together may come close to each other.
+        """
+        raise NotImplementedError
+
+    def join(self, paths, name):
+        """An open dataset for the next one, whose rows are those of this dataset in many files."""
+        raise NotImplementedError
+
+    def joined(self, dataset, rows):
+        """Some of these rows, in the order of `rows`."""
+        raise NotImplementedError
+
+    def open_windows(self, path, groups, names, length):
+        """For the next one: all pieces of `length` neighbouring rows of the datasets GROUP/NAME, where the first one of
+        each group follows the last one of the group before it.
+        """
+        raise NotImplementedError
+
+    def windows(self, samples, numbers):
+        """Some of these pieces, {name: [len(numbers), length, ...]}."""
+        raise NotImplementedError
+
+    def open_each(self, path):
+        """For the next one: a file in which every dataset is a sample, in the order of their names."""
+        raise NotImplementedError
+
+    def each(self, samples, numbers):
+        """Some of these datasets, as a list."""
+        raise NotImplementedError
+
     # ---- models of PyTorch, for which torch.save and safetensors have formats of their own ----
 
     def state(self, path):
@@ -134,4 +183,14 @@ class Reader(reader.Reader):
 
     def tied(self, state, path):
         """Save the weights with one tensor under two names, load them, and say whether the two still share memory."""
+        raise NotImplementedError
+
+    def empty_layers(self, source, keras):
+        """(a model with layers of PyTorch, without weights, for the shapes in `source`, a file of Keras with them)"""
+        raise NotImplementedError
+
+    def fill_from_keras(self, empty):
+        """Read weights that Keras has stored into a model of PyTorch, turned as its layers want them, and return its
+        state_dict.
+        """
         raise NotImplementedError

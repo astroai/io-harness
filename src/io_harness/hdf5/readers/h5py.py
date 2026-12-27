@@ -9,6 +9,7 @@ import numpy as np
 from io_harness.arrays import native
 from io_harness.hdf5 import contract, weights
 
+BUFFER = 256 << 20  # bytes of rows to mix
 CACHE = 1 << 28  # bytes of chunks that stay decoded while a dataset is open. The default is 1 or 8 MB
 
 
@@ -75,6 +76,62 @@ class Reader(contract.Reader):
 
     def pieces(self, dataset, ranges):
         return [native(dataset[start:stop]) for start, stop in ranges]
+
+    def epoch(self, path, names, size, seed):
+        """Random chunks, as many as fit into a buffer, and then random rows of them. To read every batch from the file
+        would unpack the chunks again and again, which takes minutes.
+        """
+        random, batches = np.random.default_rng(seed), []
+        with h5py.File(path) as file:
+            datasets = {name: file[name] for name in names}
+            most = max(datasets.values(), key=lambda dataset: dataset.nbytes)
+            n, step = len(most), most.chunks[0] if most.chunks else size
+            many = max(1, BUFFER // (step * (most.nbytes // n)))
+            starts, left = random.permutation(np.arange(0, n, step)), None
+            for at in range(0, len(starts), many):
+                pieces = [slice(start, start + step) for start in starts[at : at + many]]
+                rows = {name: [dataset[piece] for piece in pieces] for name, dataset in datasets.items()}
+                rows = {name: np.concatenate(([left[name]] if left else []) + some) for name, some in rows.items()}
+                order = random.permutation(len(rows[names[0]]))
+                full = len(order) if at + many >= len(starts) else len(order) // size * size
+                for first in range(0, full, size):
+                    batches.append({name: some[order[first : first + size]] for name, some in rows.items()})
+                left = {name: some[order[full:]] for name, some in rows.items()}
+        return batches
+
+    def join(self, paths, name):
+        datasets = [h5py.File(path)[name] for path in paths]
+        return datasets, np.cumsum([0, *map(len, datasets)])
+
+    def joined(self, dataset, rows):
+        datasets, starts = dataset
+        rows = np.asarray(rows)
+        answer = np.empty((len(rows), *datasets[0].shape[1:]), datasets[0].dtype)
+        for one, row, file in zip(answer, rows, np.searchsorted(starts, rows, "right") - 1, strict=True):
+            datasets[file].read_direct(one, np.s_[row - starts[file]])
+        return answer
+
+    def open_windows(self, path, groups, names, length):
+        file = h5py.File(path)
+        starts = np.cumsum([0, *(len(file[f"{group}/{names[0]}"]) - length + 1 for group in groups)])
+        return {name: [file[f"{group}/{name}"] for group in groups] for name in names}, starts, length
+
+    def windows(self, samples, numbers):
+        datasets, starts, length = samples
+        groups = np.searchsorted(starts, numbers, "right") - 1
+        places = [(group, number - starts[group]) for group, number in zip(groups, numbers, strict=True)]
+        return {
+            name: np.stack([some[group][first : first + length] for group, first in places])
+            for name, some in datasets.items()
+        }
+
+    def open_each(self, path):
+        file = h5py.File(path)
+        return file, sorted(file)
+
+    def each(self, samples, numbers):
+        file, names = samples
+        return [file[names[number]][()] for number in numbers]
 
     def write(self, path, arrays, codec, chunks):
         how = {"compression": "gzip", "compression_opts": 4, "shuffle": True} if codec else {}

@@ -39,6 +39,31 @@ def module(state):
     return whole
 
 
+def layers(state):
+    """The same with the layers of PyTorch that such weights belong to, because a layer decides how they are turned."""
+    whole = torch.nn.Module()
+    for name, tensor in state.items():
+        *above, layer, last = name.split(".") if "." in name else (None, name)
+        if last != "weight":
+            continue
+        size, bias = tensor.shape, f"{name.removesuffix('weight')}bias" in state
+        if "embed" in name and tensor.ndim == 2:
+            made = torch.nn.Embedding(*size)
+        else:
+            made = {
+                1: lambda size=size: torch.nn.LayerNorm(size),
+                2: lambda size=size, bias=bias: torch.nn.Linear(size[1], size[0], bias),
+                3: lambda size=size, bias=bias: torch.nn.Conv1d(size[1], size[0], size[2], bias=bias),
+            }[tensor.ndim]()
+        part = whole
+        for step in above:
+            if step not in part._modules:
+                part.add_module(step, torch.nn.Module())
+            part = part._modules[step]
+        part.add_module(layer, made)
+    return whole.requires_grad_(False)
+
+
 def checkpoint(state):
     """What a training keeps, with everything that torch.save takes without pickling code: the model, the state of Adam
     in the form that torch.optim gives it, and how far the training is.

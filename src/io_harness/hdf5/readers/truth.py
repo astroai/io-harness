@@ -30,6 +30,37 @@ class Reader(H5py):
     def pieces(self, dataset, ranges):
         return [dataset[start:stop] for start, stop in ranges]
 
+    def epoch(self, path, names, size, seed):
+        with h5py.File(path) as file:
+            columns = {name: native(file[name][()]) for name in names}
+        n = len(columns[names[0]])
+        return [{name: column[at : at + size] for name, column in columns.items()} for at in range(0, n, size)]
+
+    def join(self, paths, name):
+        return np.concatenate([self.array(path, name) for path in paths])
+
+    joined = rows
+
+    def open_windows(self, path, groups, names, length):
+        with h5py.File(path) as file:
+            found = {name: [file[f"{group}/{name}"][()] for group in groups] for name in names}
+        return {
+            name: np.concatenate(
+                [np.stack([one[i : i + length] for i in range(len(one) - length + 1)]) for one in some]
+            )
+            for name, some in found.items()
+        }
+
+    def windows(self, samples, numbers):
+        return {name: some[numbers] for name, some in samples.items()}
+
+    def open_each(self, path):
+        with h5py.File(path) as file:
+            return [file[name][()] for name in sorted(file)]
+
+    def each(self, samples, numbers):
+        return [samples[number] for number in numbers]
+
     # ---- models: the truth is what was there before anybody wrote it ----
 
     def state(self, path):
@@ -45,6 +76,12 @@ class Reader(H5py):
         return shutil.copyfile(source, place)
 
     empty = saved_checkpoint = saved
+
+    def empty_layers(self, source, keras):
+        return source
+
+    def fill_from_keras(self, empty):
+        return models.tensors(empty)
 
     def load(self, saved):
         """The weights in any of the formats that the readers write."""

@@ -1,5 +1,7 @@
 """What people ask of HDF5 files in several fields of science. The names of the files are those of data.toml."""
 
+from pathlib import Path
+
 from io_harness.question import THREADS, Question, in_three_ways
 
 # Datasets with one kind of storage each, and boxes in them of the size that one uses at once.
@@ -17,7 +19,7 @@ TOPTAG = ("index", "values_block_1")  # and values_block_0, which is 99 % of the
 
 
 def questions():
-    return [*files(), *arrays(), *parts(), *tables(), *writes(), *models(), *replaced(), *large()]
+    return [*files(), *arrays(), *parts(), *tables(), *writes(), *training(), *models(), *replaced(), *large()]
 
 
 def files():
@@ -190,6 +192,64 @@ def writes():
         )
 
 
+def training():
+    for name, datasets, many in (("Galaxy10", ["images", "ans"], 21_785), ("Fashion-MNIST", ["train"], 60_000)):
+        for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+            yield Question(
+                f"{name}: an epoch in random order, batches of 64{how}",
+                "training",
+                "epoch",
+                lambda draw, name=name, names=datasets: {
+                    "path": draw.file(name),
+                    "names": names,
+                    "size": 64,
+                    "seed": draw.random.randrange(1000),
+                },
+                files=(name,),
+                threads=threads,
+                share=many,
+            )
+
+    def some(n, many):
+        return lambda draw: [draw.random.randrange(many) for _ in range(n)]
+
+    def files(draw):
+        return {"paths": sorted(map(str, Path(draw.file("Fashion-MNIST-parts")).iterdir())), "name": "image"}
+
+    said = {"group": "training", "files": ("Fashion-MNIST-parts",), "ask": "joined"}
+    said |= {"given": lambda draw: {"rows": some(256, 60_000)(draw)}, "opened": ("join", files)}
+    yield Question("200 files as one dataset: 256 random rows", **said)
+    yield Question(f"200 files as one dataset: 256 random rows, {THREADS} threads", threads=THREADS, **said)
+    seen = ["actions", "obs/agentview_image", "obs/object"]
+    for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+        yield Question(
+            f"Robomimic: 64 random windows of 16 steps{how}",
+            "training",
+            "windows",
+            lambda draw: {"numbers": some(64, 381)(draw)},
+            opened=(
+                "open_windows",
+                lambda draw: {
+                    "path": draw.file("Robomimic"),
+                    "groups": [f"data/demo_{i}" for i in range(10)],
+                    "names": seen,
+                    "length": 16,
+                },
+            ),
+            files=("Robomimic",),
+            threads=threads,
+        )
+    for name, many, n in (("Proteins", 4403, 256), ("Residues", 17, 4)):
+        yield Question(
+            f"{name}: {n} random samples, each a dataset",
+            "training",
+            "each",
+            lambda draw, n=n, many=many: {"numbers": some(n, many)(draw)},
+            opened=("open_each", lambda draw, name=name: {"path": draw.file(name)}),
+            files=(name,),
+        )
+
+
 def models():
     """Real models of PyTorch, written and read again, and weights that Keras and Transformers have stored."""
     for name in ("ResNet-18", "EfficientNet-B0"):
@@ -229,6 +289,7 @@ def models():
         timed=False,
         **source,
     )
+    yield from map(_keras, ("MiniLM", "Whisper"))
     for name, is_timed in (("Keras-ResNet-18", True), ("Keras-BERT", True), ("MiniLM-h5", True), ("Whisper-h5", False)):
         of = {"files": (name,), "timed": is_timed}
         yield Question(f"{name}: list everything", "models", "about", lambda draw, n=name: {"path": draw.file(n)}, **of)
@@ -238,6 +299,18 @@ def models():
         yield Question(
             f"{name}: all weights", "models", "tree", lambda draw, n=name: {"path": draw.file(n), "group": ""}, **of
         )
+
+
+def _keras(name):
+    return Question(
+        f"{name}: weights of Keras into a model of PyTorch",
+        "models",
+        "fill_from_keras",
+        _nothing,
+        opened=("empty_layers", lambda draw: {"keras": draw.file(f"{name}-h5"), "source": draw.file(name)}),
+        files=(name, f"{name}-h5"),
+        rule="named",
+    )
 
 
 def _model(name, group):
