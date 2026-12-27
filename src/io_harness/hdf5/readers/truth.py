@@ -31,6 +31,15 @@ class Reader(H5py):
     def pieces(self, dataset, ranges):
         return [dataset[start:stop] for start, stop in ranges]
 
+    def grow(self, path, name, pieces, chunks):
+        with h5py.File(path, "w") as file:
+            file[name] = np.concatenate(pieces)
+        return path
+
+    def follow(self, path, name):
+        with h5py.File(path) as file:
+            return [sorted(file[one]) for one in file[name][()]]
+
     def distant(self, url, ask, name, given):
         dataset = self.open(server.local(url), name)
         return dataset if ask == "array" else getattr(self, ask)(dataset, **given)
@@ -81,6 +90,9 @@ class Reader(H5py):
         return shutil.copyfile(source, place)
 
     empty = saved_checkpoint = saved
+
+    def there_and_back(self, state, path):
+        return models.tied(state).state_dict()
 
     def empty_layers(self, source, keras):
         return source

@@ -39,6 +39,17 @@ def module(state):
     return whole
 
 
+def tied(state):
+    """The same with the weights, and with a second name for the first of them, as in models whose input and output
+    share a matrix.
+    """
+    whole = module(state)
+    whole.load_state_dict(state)
+    whole.register_module("second", torch.nn.Module())
+    whole.second.register_parameter("name", next(whole.parameters()))
+    return whole
+
+
 def layers(state):
     """The same with the layers of PyTorch that such weights belong to, because a layer decides how they are turned."""
     whole = torch.nn.Module()
@@ -86,7 +97,14 @@ def checkpoint(state):
 
 
 class Models:
-    """For readers whose tensors are those of PyTorch. They still need `save`, `load` and `fill` of their own."""
+    """For readers whose tensors are those of PyTorch. They still need `save`, `load` and `fill` of their own, and
+    `save_module` for a model.
+    """
+
+    def there_and_back(self, state, path):
+        model = tied(state)
+        empty = tied({name: torch.zeros_like(tensor) for name, tensor in state.items()})
+        return self.fill((empty, self.save_module(model, path)))
 
     def state(self, path):
         return tensors(path)

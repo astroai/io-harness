@@ -42,6 +42,18 @@ def files():
     for name in ("GOES", "MobileNet", "PatchClamp", "Neuropixels", "Robomimic"):
         yield Question(f"{name}: list everything", "files", "about", **about(name))
         yield Question(f"{name}: all attributes", "files", "attributes", **about(name))
+    for name, dataset in (
+        ("Neuropixels", "general/extracellular_ephys/electrodes/group"),
+        ("PatchClamp", "general/intracellular_ephys/sweep_table/series"),
+    ):
+        yield Question(
+            f"{name}: what the references in a dataset point to",
+            "files",
+            "follow",
+            lambda draw, name=name, dataset=dataset: {"path": draw.file(name), "name": dataset},
+            files=(name,),
+        )
+    yield Question("Proteins: list everything", "files", "about", **about("Proteins"))
     for name in ("LIGO", "OISST", "NCEP", "PBMC-1k", "TopTag", "HERA", "EEG", "GWTC", "Galaxy10", "Fashion-MNIST"):
         yield Question(f"{name}: list everything", "files", "about", timed=False, **about(name))
         yield Question(f"{name}: all attributes", "files", "attributes", timed=False, **about(name))
@@ -201,6 +213,25 @@ def writes():
             files=(f"{name}-array",),
             look=lambda truth, path: truth.array(path, "data"),
         )
+    pieces = 200
+    yield Question(
+        f"write Fashion-MNIST in {pieces} pieces, one after the other",
+        "writes",
+        "grow",
+        lambda draw: {
+            "path": draw.new("grown.h5"),
+            "name": "data",
+            "pieces": _cut(draw.arrays("Fashion-MNIST-array"), pieces),
+            "chunks": 128,
+        },
+        files=("Fashion-MNIST-array",),
+        look=lambda truth, path: truth.array(path, "data"),
+    )
+
+
+def _cut(array, n):
+    size = -(-len(array) // n)
+    return [array[at : at + size] for at in range(0, len(array), size)]
 
 
 def distant():
@@ -302,6 +333,15 @@ def models():
     """Real models of PyTorch, written and read again, and weights that Keras and Transformers have stored."""
     for name in ("ResNet-18", "EfficientNet-B0"):
         yield from _model(name, "models")
+        yield Question(
+            f"{name}: save a model with two names for one weight, and load it",
+            "models",
+            "there_and_back",
+            lambda draw: {"path": draw.new("both")},
+            opened=("state", lambda draw, name=name: {"path": draw.file(name)}),
+            files=(name,),
+            rule="named",
+        )
     source = {"files": ("ResNet-18",)}
     yield Question(
         "ResNet-18: 1 of 122 tensors",

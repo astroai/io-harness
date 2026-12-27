@@ -91,6 +91,16 @@ class Reader(reader.Reader):
         """
         raise NotImplementedError
 
+    def grow(self, path, name, pieces, chunks):
+        """Write a new file whose only dataset becomes longer with every one of `pieces`, as a recording does, in chunks
+        of so many rows and without compression. Return the path.
+        """
+        raise NotImplementedError
+
+    def follow(self, path, name):
+        """What is in the group that each reference in a dataset points to, as a list of sorted names."""
+        raise NotImplementedError
+
     def distant(self, url, ask, name, given):
         """The answer to `ask`, one of the methods for an open dataset or `array`, for the dataset `name` of a file at
         http:// or s3://. Nothing of it has been read before.
@@ -189,6 +199,12 @@ class Reader(reader.Reader):
 
     def tied(self, state, path):
         """Save the weights with one tensor under two names, load them, and say whether the two still share memory."""
+        raise NotImplementedError
+
+    def there_and_back(self, state, path):
+        """Save a model of PyTorch, in which the first weight has a second name, with the function for models, load it
+        into another one, and return the state_dict of that.
+        """
         raise NotImplementedError
 
     def empty_layers(self, source, keras):

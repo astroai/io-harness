@@ -253,7 +253,7 @@ class Worker:
         """The same with arrays as the library wants them."""
         if isinstance(given, dict):
             return {name: self._take(value) for name, value in given.items()}
-        if isinstance(given, list) and given and isinstance(given[0], dict):
+        if isinstance(given, list) and given and (isinstance(given[0], dict) or type(given[0]).__name__ == "ndarray"):
             return [self._take(one) for one in given]
         if isinstance(given, Rows | Listed):
             if given not in self.rows:

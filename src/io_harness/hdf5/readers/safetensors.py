@@ -27,3 +27,7 @@ class Reader(models.Models, contract.Reader):
         model, saved = empty
         safetensors.torch.load_model(model, saved)
         return model.state_dict()
+
+    def save_module(self, model, path):
+        safetensors.torch.save_model(model, path)
+        return path

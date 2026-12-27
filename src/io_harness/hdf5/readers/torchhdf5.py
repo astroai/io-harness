@@ -63,6 +63,15 @@ class Reader(models.Checkpoints, contract.Reader):
         starts, stops = zip(*ranges, strict=True)
         return list(dataset.ranges(starts, stops, threads=self._threads))
 
+    def grow(self, path, name, pieces, chunks):
+        with h5.Writer(path, threads=self._threads) as file:
+            for piece in pieces:
+                file.append(name, piece, chunks=chunks)
+        return path
+
+    def follow(self, path, name):
+        return [sorted(one.open().keys()) for one in h5.File(path)[name][...]]
+
     def distant(self, url, ask, name, given):
         dataset = h5.File(url)[name]
         return dataset.read(threads=self._threads) if ask == "array" else getattr(self, ask)(dataset, **given)
@@ -131,6 +140,10 @@ class Reader(models.Checkpoints, contract.Reader):
         if not hasattr(h5, "save"):
             raise NotImplementedError
         return super().tied(state, path)
+
+    def save_module(self, model, path):
+        h5.save_model(model, path)
+        return path
 
     def empty_layers(self, source, keras):
         return models.layers(self.state(source)), keras

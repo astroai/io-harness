@@ -27,3 +27,6 @@ class Reader(models.Checkpoints, contract.Reader):
         return model.state_dict()
 
     save_checkpoint, load_checkpoint = save, load
+
+    def save_module(self, model, path):
+        return self.save(model.state_dict(), path)

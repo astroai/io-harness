@@ -78,6 +78,22 @@ class Reader(contract.Reader):
     def pieces(self, dataset, ranges):
         return [native(dataset[start:stop]) for start, stop in ranges]
 
+    def grow(self, path, name, pieces, chunks):
+        shape = pieces[0].shape[1:]
+        with h5py.File(path, "w") as file:
+            dataset = file.create_dataset(
+                name, (0, *shape), pieces[0].dtype, maxshape=(None, *shape), chunks=(chunks, *shape)
+            )
+            for piece in pieces:
+                n = len(dataset)
+                dataset.resize(n + len(piece), axis=0)
+                dataset[n:] = piece
+        return path
+
+    def follow(self, path, name):
+        with h5py.File(path) as file:
+            return [sorted(file[one]) for one in file[name][()]]
+
     def distant(self, url, ask, name, given):
         with fsspec.open(url, **({"anon": True} if url.startswith("s3") else {})) as source, h5py.File(source) as file:
             return native(file[name][()]) if ask == "array" else getattr(self, ask)(file[name], **given)
