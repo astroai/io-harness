@@ -22,6 +22,7 @@ LAYOUTS = {
 }
 DISHES = ("GBT-dish", "ALMA-dishes")
 ONLY_4 = {"3C286-v4": 1, "TWHya-v4": 1, "MeerKAT-v4": 1, "LOFAR-v4": 1}
+ONLY_4 |= {"VLA-v4-shards": 2, "SKA-Mid-v4-shards": 1, "SKA-Mid-v4-unusual": 1, "GBT-dish-v4-unusual": 1}
 BESIDE = {
     "VLBA-v4": ("antenna", "field_and_source_base", "gain_curve", "phase_calibration", "system_calibration", "weather"),
     "GBT-dish-v4": ("pointing", "system_calibration", "weather"),
@@ -134,14 +135,18 @@ def layouts():
 
 def version_4():
     """Observations in version 4 that are large enough to time."""
-    for name in ("VLA-v4", "SKA-Mid-v4", "GBT-dish-v4"):
+    for name in ("VLA-v4", "SKA-Mid-v4", "GBT-dish-v4", "VLA-v4-shards"):
         wanted = [one for one in ALL if one != "uvw" or not name.startswith(DISHES)]
         given = {"files": (name,), "given": _part(name, 0)(quantities=wanted)}
         yield from in_three_ways(f"{name}: a whole part", "version 4", "read", **given)
     for name, kind in (("VLA", "CORRECTED_DATA"), ("VLA-v4", "corrected"), ("3C286-v4", "CASA_R_0.5")):
         given = {"files": (name,), "given": _part(name, 0)(name=kind, quantities=ALL)}
         yield Question(f"{name}: a whole part of {kind}", "version 4", "kind", **given)
-    name, rows, channels = "VLA-v4", LARGE["VLA"][1], LARGE["VLA"][2]
+    for name in "VLA-v4", "VLA-v4-shards":
+        yield from _some_of(name, *LARGE["VLA"][1:])
+
+
+def _some_of(name, rows, channels):
     said = {"group": "version 4", "files": (name,)}
     opened = {"opened": ("open", _part(name, 0)()), **said}
 

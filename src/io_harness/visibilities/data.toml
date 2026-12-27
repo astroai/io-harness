@@ -313,3 +313,31 @@ path = "made/LOFAR.ps.zarr"
 make = "version_4"
 of = ["LOFAR"]
 tests = "LOFAR in version 4"
+
+[[file]]
+name = "VLA-v4-shards"
+path = "made/VLA-shards.ps.zarr"
+make = "shards"
+of = ["VLA-v4"]
+tests = "VLA in version 4 with many chunks in one file"
+
+[[file]]
+name = "SKA-Mid-v4-shards"
+path = "made/SKA-Mid-shards.ps.zarr"
+make = "shards"
+of = ["SKA-Mid-v4"]
+tests = "SKA-Mid in version 4 with many chunks in one file"
+
+[[file]]
+name = "SKA-Mid-v4-unusual"
+path = "made/SKA-Mid-unusual.ps.zarr"
+make = "unusual"
+of = ["SKA-Mid-v4"]
+tests = "SKA-Mid in version 4 with the axes and the bytes in another order, checksums"
+
+[[file]]
+name = "GBT-dish-v4-unusual"
+path = "made/GBT-dish-unusual.ps.zarr"
+make = "unusual"
+of = ["GBT-dish-v4"]
+tests = "GBT-dish in version 4 with the axes and the bytes in another order, checksums"
