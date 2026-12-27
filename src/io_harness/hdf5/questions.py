@@ -19,7 +19,18 @@ TOPTAG = ("index", "values_block_1")  # and values_block_0, which is 99 % of the
 
 
 def questions():
-    return [*files(), *arrays(), *parts(), *tables(), *writes(), *training(), *models(), *replaced(), *large()]
+    return [
+        *files(),
+        *arrays(),
+        *parts(),
+        *tables(),
+        *writes(),
+        *distant(),
+        *training(),
+        *models(),
+        *replaced(),
+        *large(),
+    ]
 
 
 def files():
@@ -190,6 +201,43 @@ def writes():
             files=(f"{name}-array",),
             look=lambda truth, path: truth.array(path, "data"),
         )
+
+
+def distant():
+    """Files on servers: near and far ones for the time, and unreliable ones for the answer."""
+
+    def rows(length, n):
+        return lambda draw: {"rows": [draw.random.randrange(length) for _ in range(n)]}
+
+    def box(draw):
+        return {"starts": [[draw.random.randrange(length - 256) for length in GOES]], "size": (256, 256)}
+
+    for name, dataset, what, ask, given in (
+        ("GOES", "CMI", "1 box", "boxes", box),
+        ("GOES", "CMI", "whole image", "array", _nothing),
+        ("Galaxy10", "images", "1 random image", "rows", rows(21_785, 1)),
+        ("Fashion-MNIST", "train", "32 random rows", "rows", rows(60_000, 32)),
+        ("Proteins", "P0A7B8", "1 of 4,403 datasets", "array", _nothing),
+    ):
+        for way, where in (("near", "a server nearby"), ("far", "a server far away")):
+            yield _distant(f"{name}: {what} from {where}", name, way, dataset, ask, given)
+    yield _distant("GOES: 1 box from S3 far away", "GOES", "far", "CMI", "boxes", box, "s3")
+    for way, what in (
+        ("busy", "a server that says 503 once"),
+        ("limited", "a server that says 429 once"),
+        ("failing", "a server that says 500 once"),
+        ("breaking", "a connection that breaks once"),
+    ):
+        for scheme in "http", "s3":
+            title = f"Fashion-MNIST: test images from {'S3, ' if scheme == 's3' else ''}{what}"
+            yield _distant(title, "Fashion-MNIST", way, "test", "array", _nothing, scheme, timed=False)
+
+
+def _distant(title, name, way, dataset, ask, given, scheme="http", timed=True):
+    def asked(draw):
+        return {"url": draw.served(name, way, scheme), "ask": ask, "name": dataset, "given": given(draw)}
+
+    return Question(title, "distant", "distant", asked, files=(name,), timed=timed)
 
 
 def training():

@@ -91,6 +91,12 @@ class Reader(reader.Reader):
         """
         raise NotImplementedError
 
+    def distant(self, url, ask, name, given):
+        """The answer to `ask`, one of the methods for an open dataset or `array`, for the dataset `name` of a file at
+        http:// or s3://. Nothing of it has been read before.
+        """
+        raise NotImplementedError
+
     # ---- training ----
 
     def epoch(self, path, names, size, seed):

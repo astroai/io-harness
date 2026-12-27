@@ -26,6 +26,7 @@ import urllib.parse
 from collections import Counter
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from io_harness import data
 
@@ -174,7 +175,9 @@ _running = {}
 def address():
     """That of a server in another process, which is started when somebody first asks for it."""
     if os.getpid() not in _running:
+        path = str(Path(__file__).parents[1])  # of this package, which need not be installed
         more = {"stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "text": True}
+        more["env"] = os.environ | {"PYTHONPATH": path}
         process = subprocess.Popen([sys.executable, "-P", "-m", "io_harness.server"], **more)
         _running[os.getpid()] = process, f"http://127.0.0.1:{int(process.stdout.readline())}"
     return _running[os.getpid()][1]

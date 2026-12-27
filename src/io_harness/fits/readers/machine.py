@@ -36,7 +36,7 @@ ONES = 0xFFFFFFFF  # the sum of all words of an HDU with a right checksum
 
 class Reader(contract.Reader):
     def __init__(self):
-        self._sources, self._threads = {}, 1
+        self._sources, self._connections, self._threads = {}, {}, 1
 
     def threads(self, n):
         self._threads = n
@@ -100,16 +100,17 @@ class Reader(contract.Reader):
 
     def distant(self, url, ask, given):
         """One request for the beginning of the file, where one learns what lies where, and then no more than it takes,
-        in one connection.
+        in one connection that stays open for the next file.
         """
         path = server.local(url)
         parts = urllib.parse.urlsplit(url if url.startswith("http:") else url.replace("s3:/", server.address(), 1))
-        connection = http.client.HTTPConnection(parts.netloc)
+        if parts.netloc not in self._connections:
+            self._connections[parts.netloc] = http.client.HTTPConnection(parts.netloc)
+        connection = self._connections[parts.netloc]
         for start, stop in [(0, LOOK), *_needed(path, ask, given)]:
             if not start or stop > LOOK:
                 connection.request("GET", parts.path, headers={"Range": f"bytes={start}-{stop - 1}"})
                 connection.getresponse().read()
-        connection.close()
         return Silent()
 
     def values(self, paths, hdu, keywords):

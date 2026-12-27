@@ -63,6 +63,10 @@ class Reader(models.Checkpoints, contract.Reader):
         starts, stops = zip(*ranges, strict=True)
         return list(dataset.ranges(starts, stops, threads=self._threads))
 
+    def distant(self, url, ask, name, given):
+        dataset = h5.File(url)[name]
+        return dataset.read(threads=self._threads) if ask == "array" else getattr(self, ask)(dataset, **given)
+
     def epoch(self, path, names, size, seed):
         file = h5.File(path)
         samples = h5.Samples({name: file[name] for name in names})
@@ -128,6 +132,14 @@ class Reader(models.Checkpoints, contract.Reader):
             raise NotImplementedError
         return super().tied(state, path)
 
+    def empty_layers(self, source, keras):
+        return models.layers(self.state(source)), keras
+
+    def fill_from_keras(self, empty):
+        model, keras = empty
+        h5.load_keras(model, keras)
+        return model.state_dict()
+
 
 def _shape(dataset):
     return None if dataset.shape is None else list(dataset.shape)
@@ -149,11 +161,3 @@ def _points(value):
     if isinstance(value, dict):
         return any(map(_points, value.values()))
     return isinstance(value, h5.Reference)
-
-    def empty_layers(self, source, keras):
-        return models.layers(self.state(source)), keras
-
-    def fill_from_keras(self, empty):
-        model, keras = empty
-        h5.load_keras(model, keras)
-        return model.state_dict()

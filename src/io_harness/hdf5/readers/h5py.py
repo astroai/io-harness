@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import fsspec
 import h5py
 import hdf5plugin  # noqa: F401  adds the filters that many files need, such as Blosc and bitshuffle
 import numpy as np
@@ -76,6 +77,10 @@ class Reader(contract.Reader):
 
     def pieces(self, dataset, ranges):
         return [native(dataset[start:stop]) for start, stop in ranges]
+
+    def distant(self, url, ask, name, given):
+        with fsspec.open(url, **({"anon": True} if url.startswith("s3") else {})) as source, h5py.File(source) as file:
+            return native(file[name][()]) if ask == "array" else getattr(self, ask)(file[name], **given)
 
     def epoch(self, path, names, size, seed):
         """Random chunks, as many as fit into a buffer, and then random rows of them. To read every batch from the file

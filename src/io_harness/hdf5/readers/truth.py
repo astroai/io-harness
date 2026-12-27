@@ -8,6 +8,7 @@ import h5py
 import numpy as np
 import torch
 
+from io_harness import server
 from io_harness.arrays import native
 from io_harness.hdf5 import models
 from io_harness.hdf5.readers.h5py import Reader as H5py
@@ -29,6 +30,10 @@ class Reader(H5py):
 
     def pieces(self, dataset, ranges):
         return [dataset[start:stop] for start, stop in ranges]
+
+    def distant(self, url, ask, name, given):
+        dataset = self.open(server.local(url), name)
+        return dataset if ask == "array" else getattr(self, ask)(dataset, **given)
 
     def epoch(self, path, names, size, seed):
         with h5py.File(path) as file:
@@ -81,7 +86,8 @@ class Reader(H5py):
         return source
 
     def fill_from_keras(self, empty):
-        return models.tensors(empty)
+        found = models.tensors(empty)
+        return {name: tensor for name, tensor in found.items() if name.endswith(("weight", "bias"))}  # no buffers
 
     def load(self, saved):
         """The weights in any of the formats that the readers write."""
