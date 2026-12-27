@@ -60,8 +60,9 @@ class Reader(contract.Reader):
 
     def channels(self, path, part, start, stop):
         rows = self.open(path, part)
-        across = rows.getcell("DATA", 0).shape[1]
-        return rows.getcolslice("DATA", [start, 0], [stop - 1, across - 1])
+        kind = _first(rows)
+        across = rows.getcell(kind, 0).shape[1]
+        return rows.getcolslice(kind, [start, 0], [stop - 1, across - 1])
 
     def block(self, part, start, stop):
         return _read(part, ALL, start, stop - start)
@@ -71,9 +72,14 @@ class Reader(contract.Reader):
         return _read(part.selectrows(rows), ALL)
 
 
+def _first(rows):
+    """The name of the first kind of data."""
+    return next(name for name in KINDS if name in rows.colnames())
+
+
 def _read(rows, quantities, start=0, count=-1, kind=None):
     found = {}
-    kind = kind or next(name for name in KINDS if name in rows.colnames())
+    kind = kind or _first(rows)
     for quantity in quantities:
         if quantity == "vis":
             found[quantity] = rows.getcol(kind, start, count)
