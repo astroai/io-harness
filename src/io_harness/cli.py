@@ -3,9 +3,11 @@
     io-harness data fetch FAMILY                          download the files that the questions need
     io-harness parity FAMILY READER ...                   compare answers with those of the truth reader
     io-harness speed FAMILY NEW OLD [READER ...]          race NEW against OLD, and against others
+    io-harness gate FAMILY NEW OLD                        pass or fail: NEW is nowhere wrong or slower where OLD was not
     io-harness damage FAMILY READER ...                   give readers damaged files. They must not crash or hang
     io-harness vary FAMILY READER ...                     give them new files that are right but unlike the real ones
     io-harness names PACKAGE OLD_PYTHON NEW_PYTHON        compare the public names of two versions, and their arguments
+    io-harness untouched FAMILY READER PACKAGE            list the public names that no question calls
     io-harness show FILE ...                              the tables of runs that were saved. Parts of a run are joined
 
 A FAMILY is a kind of files, such as fits, or the path of a folder that describes another kind. A READER is a name in
@@ -19,7 +21,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from io_harness import damage, data, environments, names, parity, report, speed, vary
+from io_harness import damage, data, environments, gate, names, parity, report, speed, untouched, vary
 from io_harness import family as families
 from io_harness.machine import describe
 
@@ -58,6 +60,12 @@ def _parser():
     speed_.add_argument("--seconds", type=float, default=1.0, help="for each reader and question")
     speed_.add_argument("--passes", type=int, default=2, help="ask all questions so many times")
     speed_.add_argument("--target", type=float, default=2.0, help="how many times as fast NEW should be")
+    gate_ = add("gate", _gate, "tell whether a new build may take the place of the last one")
+    gate_.add_argument("-j", "--jobs", type=int, default=1, help="share the work about answers among so many processes")
+    gate_.add_argument("--seconds", type=float, default=0.2, help="for each build and question")
+    gate_.add_argument("--slower", type=float, default=1.1, help="how many times as long it may take")
+    gate_.add_argument("family")
+    gate_.add_argument("reader", nargs=2, metavar="READER", help="the new build and the last, NAME=READER@PYTHON")
     damage_ = add("damage", _damage, "give them damaged files")
     damage_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
     damage_.add_argument("--tries", type=int, default=200, help="so many damaged files")
@@ -69,18 +77,22 @@ def _parser():
     vary_.add_argument("--tries", type=int, default=200, help="so many files")
     vary_.add_argument("--first", type=int, default=0, metavar="N", help="the number of the first file")
     vary_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
-    for command in parity_, damage_, vary_:
+    for command in parity_, gate_, damage_, vary_:
         command.add_argument("--truth", metavar="READER", help="whose answers count, instead of whom the family names")
     for command in parity_, speed_, damage_, vary_:
         command.add_argument("family")
         command.add_argument("reader", nargs="+", help="NAME, or NAME=READER@PYTHON")
         command.add_argument("-o", "--output", type=Path, help="save the results in this file, as JSON")
-    for command in parity_, speed_, damage_:
+    for command in parity_, speed_, gate_, damage_:
         command.add_argument("-q", "--questions", action="append", metavar="PATTERN", default=[])
     command = add("names", _names, "compare the public names of two versions")
     command.add_argument("package")
     command.add_argument("python", nargs=2, metavar="PYTHON", help="of the old version, and of the new")
     command.add_argument("--gone", type=Path, metavar="FILE", help="lists names that are gone or different on purpose")
+    command = add("untouched", _untouched, "list the public names that no question calls")
+    command.add_argument("family")
+    command.add_argument("reader", help="NAME, or NAME=READER@PYTHON")
+    command.add_argument("package")
     command = add("show", _show, "print saved results")
     command.add_argument("file", nargs="+", type=Path)
     command.add_argument("--short", action="store_true", help="only one line for each pair of readers")
@@ -148,6 +160,23 @@ def _names(asked):
     wrong = [f"{name} {what}" for name, what in names.compare(old, new) if name not in gone]
     print(f"{len(old)} public names, {len(wrong)} differences", *wrong, sep="\n")
     return bool(wrong)
+
+
+def _gate(asked):
+    new, old = (environments.find(asked.family, reader) for reader in asked.reader)
+    chosen = choose(asked.family, asked.questions)
+    wrong = gate.answers(asked.family, _truth(asked), new, old, chosen, asked.jobs, _progress)
+    slow = gate.times(asked.family, new, old, chosen, asked.seconds, asked.slower, _progress)
+    print(f"{'FAIL' if wrong or slow else 'PASS'}: of {len(chosen)} questions, {len(wrong)} wrong, {len(slow)} slower")
+    print(*(f"- {name}: {what}" for name, what in wrong + slow), sep="\n")
+    return bool(wrong or slow)
+
+
+def _untouched(asked):
+    questions = families.module(asked.family, "questions").questions()
+    known, left = untouched.find(asked.family, environments.find(asked.family, asked.reader), asked.package, questions)
+    print(f"{len(known)} public names that one can call, no question calls {len(left)} of them", *left, sep="\n")
+    return False
 
 
 def _run(asked):

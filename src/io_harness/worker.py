@@ -22,7 +22,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from io_harness import answers, data, reader
+from io_harness import answers, data, reader, untouched
 from io_harness import family as families
 from io_harness.question import Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill
 
@@ -36,6 +36,7 @@ class Worker:
     def __init__(self, family, name, folder):
         self.family, self.folder = family, Path(folder)
         self.reader = reader.load(family, name)
+        untouched.watch(self.reader)
         self.offered = reader.offers(self.reader, family)
         self.questions = {q.name: q for q in families.module(family, "questions").questions()}
         self.opened = {}

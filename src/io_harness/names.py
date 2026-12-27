@@ -82,7 +82,7 @@ def _add(found, name, thing, package):
     if inspect.ismodule(thing):
         found[name] = {"kind": "module", "takes": None}
     elif inspect.isclass(thing):
-        found[name] = {"kind": "class", "takes": _takes(thing)}
+        found[name] = {"kind": "class", "takes": _takes(thing), "origin": _origin(thing)}
         for key in dir(thing):
             if key.startswith("_") and key not in SPECIAL:
                 continue
@@ -91,11 +91,31 @@ def _add(found, name, thing, package):
                 continue
             member = getattr(thing, key, None)
             kind = "method" if callable(member) else "attribute"
-            found[f"{name}.{key}"] = {"kind": kind, "takes": _takes(member) if callable(member) else None}
+            found[f"{name}.{key}"] = {"kind": kind, "takes": None}
+            if callable(member):
+                found[f"{name}.{key}"] = {"kind": kind, "takes": _takes(member), "origin": _origin(member)}
     elif callable(thing):
-        found[name] = {"kind": "function", "takes": _takes(thing)}
+        found[name] = {"kind": "function", "takes": _takes(thing), "origin": _origin(thing)}
     else:
         found[name] = {"kind": "value", "takes": None}
+
+
+def origin(thing):
+    """What is the same for all names of something that can be called, and also when it belongs to an object."""
+    thing = inspect.unwrap(getattr(thing, "__func__", thing))
+    if code := getattr(thing, "__code__", None):
+        return f"{code.co_filename}:{code.co_firstlineno}"
+    if inspect.isclass(thing):
+        return f"{thing.__module__}.{thing.__qualname__}"
+    owner = getattr(thing, "__objclass__", None) or type(getattr(thing, "__self__", None))
+    return f"{owner.__name__}.{thing.__name__}"
+
+
+def _origin(thing):
+    try:
+        return origin(thing)
+    except Exception:  # some objects answer only when they are called
+        return None
 
 
 def _takes(thing):

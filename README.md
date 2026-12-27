@@ -64,10 +64,20 @@ packed with any setting of DEFLATE. The answers have to be those of the truth. T
 no real file of a small collection needs. The number of a try always stands for the same file, and `--first` goes on
 where another run has stopped.
 
-Two checks for a new version of a library:
+Some questions are about files on a server, http:// and s3://. The harness has one of its own (`server.py`), which can be
+near, far away, or in trouble: it is busy once, breaks a connection, or only sends whole files. A question about
+distance is a matter of how many requests a library makes, and in what order, so it needs no network and gives the same
+times everywhere.
 
+Three checks for a new version of a library:
+
+    io-harness gate fits $NEW $OLD --seconds 0.2                          # PASS, or what is now wrong or slower
     io-harness names torchfits OLD_PYTHON NEW_PYTHON --gone gone.txt      # public names and arguments that got lost
     python -m pytest -p io_harness.known --known known.txt tests/         # old tests: fails if a new one fails
+
+And one for the questions themselves:
+
+    io-harness untouched fits $NEW torchfits                              # public functions that no question calls
 
 ## What the numbers mean
 

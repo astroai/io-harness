@@ -51,6 +51,13 @@ def test_rules():
     assert compare(a + 0.1, (a + 0.1).astype("f4"), "close") is None
 
 
+def test_the_order_of_names():
+    one, other = {"a": 1, "b": {"c": 2, "d": 3}}, {"b": {"d": 3, "c": 2}, "a": 1}
+    assert compare(one, other, "named") is None
+    assert "keys" in compare(one, other)
+    assert "b/c" in compare(one, {"b": {"d": 3, "c": 4}, "a": 1}, "named")
+
+
 def test_answers_survive_a_file(tmp_path):
     answer = {"a": [np.arange(3), np.array(["x", "yz"])], "b": Parts(lengths=np.array([1, 2])), "c": [1, None, True]}
     save(tmp_path / "answer.npz", answer)

@@ -332,3 +332,34 @@ def test_a_wrong_answer_among_many(toy, tmp_path):
     assert "another answer than the first time" in found["part", "forgetful"]["detail"]
     assert {e["verdict"] for (question, reader), e in found.items() if reader == "again"} == {"equal", "not offered"}
     assert found["write", "again"]["verdict"] == "not offered"
+
+
+SLOWER = """
+import time
+from toy.readers import right
+
+class Reader(right.Reader):
+    def numbers(self, path):
+        time.sleep(0.002)
+        return super().numbers(path)
+"""
+
+
+def test_gate(toy, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr("io_harness.process.Process.__init__.__defaults__", (2, 0))
+    reader = tmp_path / "slower.py"
+    reader.write_text(SLOWER)
+    short = ["-q", "all", "--seconds", "0.05", "--truth", RIGHT]
+    assert not cli.main(["gate", toy, f"again={RIGHT.partition('=')[2]}", RIGHT, "--slower", "3", *short])
+    assert "PASS: of 1 questions" in capsys.readouterr().out
+    assert cli.main(["gate", toy, f"slower={reader}@{sys.executable}", RIGHT, *short])
+    assert "FAIL: of 1 questions, 0 wrong, 1 slower" in capsys.readouterr().out
+    assert cli.main(["gate", toy, WRONG, RIGHT, *short])
+    assert "all: different" in capsys.readouterr().out
+
+
+def test_untouched(toy, capsys):
+    cli.main(["untouched", toy, RIGHT, "numpy"])
+    count, *names = capsys.readouterr().out.splitlines()
+    assert "public names that one can call" in count
+    assert "numpy:nextafter" in names and not {"numpy:load", "numpy:save"} & set(names)
