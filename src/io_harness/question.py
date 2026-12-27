@@ -150,13 +150,14 @@ class Draw:
 
     def served(self, name, way, scheme="http"):
         """The address of a file on a server that behaves in one of the ways of server.py. Nobody has asked for this
-        address before. For "s3" the environment says where the server is, and that it wants no password.
+        address before. For "s3" the environment says where the server is, and has a name for libraries that want one.
         """
         path = Path(self.file(name)).relative_to(data.folder())
         bucket = {"http": f"{server.address()}/{way}", "s3": f"s3://{way}"}[scheme]
         if scheme == "s3":
             os.environ |= {"AWS_ENDPOINT_URL": server.address(), "AWS_REGION": "us-east-1"}
             os.environ |= {"AWS_ALLOW_HTTP": "true", "AWS_SKIP_SIGNATURE": "true"}
+            os.environ |= {"AWS_ACCESS_KEY_ID": "nobody", "AWS_SECRET_ACCESS_KEY": "nothing"}  # s3fs has to sign
         return f"{bucket}/{next(_numbers)}/{urllib.parse.quote(str(path))}"
 
     def new(self, name):
