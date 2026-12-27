@@ -91,6 +91,9 @@ class Reader(contract.Reader):
             dataset.read_direct(one, np.s_[row])
         return answer
 
+    def some_lists(self, dataset, rows):
+        return [native(dataset[row]) for row in rows]
+
     def pieces(self, dataset, ranges):
         return [native(dataset[start:stop]) for start, stop in ranges]
 

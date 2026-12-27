@@ -72,6 +72,9 @@ class Reader(models.Checkpoints, contract.Reader):
     def rows(self, dataset, rows):
         return dataset.read(rows, threads=self._threads)
 
+    def some_lists(self, dataset, rows):
+        return list(dataset.read(rows, threads=self._threads))
+
     def pieces(self, dataset, ranges):
         starts, stops = zip(*ranges, strict=True)
         return list(dataset.ranges(starts, stops, threads=self._threads))

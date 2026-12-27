@@ -72,6 +72,16 @@ def questions():
             opened=("open", lambda draw, name=name, dataset=dataset: {"path": draw.file(name), "name": dataset}),
             files=(name,),
         )
+    for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+        yield _question("Galaxy10-jpeg", f"21,785 images as JPEG{how}", "lists", {"name": "images"}, threads=threads)
+    yield Question(
+        "Galaxy10-jpeg: 64 random images as JPEG",
+        "fields",
+        "some_lists",
+        lambda draw: {"rows": [draw.random.randrange(21_785) for _ in range(64)]},
+        opened=("open", lambda draw: {"path": draw.file("Galaxy10-jpeg"), "name": "images"}),
+        files=("Galaxy10-jpeg",),
+    )
     yield Question(
         "PatchCamelyon: an epoch in random order, batches of 64",
         "fields",

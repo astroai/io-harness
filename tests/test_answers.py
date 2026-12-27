@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from io_harness.answers import Parts, difference, load, plain, save
+from io_harness.fits import reference
 
 
 def compare(expected, got, rule="exact"):
@@ -62,3 +63,19 @@ def test_answers_survive_a_file(tmp_path):
     answer = {"a": [np.arange(3), np.array(["x", "yz"])], "b": Parts(lengths=np.array([1, 2])), "c": [1, None, True]}
     save(tmp_path / "answer.npz", answer)
     assert difference(plain(answer), load(tmp_path / "answer.npz"), "exact") is None
+
+
+def test_near_is_for_statistics():
+    truth = {"mean": 1000.0, "pixels": np.array([0.0, 1.0, 5000.0], "f4")}
+    good = {"mean": 1000.001, "pixels": np.array([5e-6, 1.000005, 5000.01], "f4")}
+    assert compare(truth, good, "near") is None
+    assert "mean" in compare(truth, good | {"mean": 1000.1}, "near")
+    assert "pixels" in compare(truth, good | {"pixels": truth["pixels"] + np.float32(0.001)}, "near")
+    assert "float64" in compare(truth, good | {"pixels": good["pixels"].astype("f8")}, "near")
+
+
+def test_images_turned_at_random_are_the_same():
+    images = np.random.default_rng(1).normal(size=(3, 1, 8, 8))
+    turned = np.stack([np.rot90(images[0], 3, (1, 2)), images[1][:, ::-1], np.swapaxes(images[2], 1, 2)])
+    assert (reference.unturned(turned) == reference.unturned(images)).all()
+    assert (reference.unturned(turned + 1) != reference.unturned(images)).any()

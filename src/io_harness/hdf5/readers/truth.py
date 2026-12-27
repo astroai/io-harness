@@ -28,6 +28,9 @@ class Reader(H5py):
     def rows(self, dataset, rows):
         return dataset[rows]
 
+    def some_lists(self, dataset, rows):
+        return [dataset[row] for row in rows]
+
     def pieces(self, dataset, ranges):
         return [dataset[start:stop] for start, stop in ranges]
 

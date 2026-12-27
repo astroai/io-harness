@@ -91,6 +91,10 @@ class Reader(reader.Reader):
         """Items of the first axis, in the order of `rows`, in which one can be there twice, [len(rows), ...]."""
         raise NotImplementedError
 
+    def some_lists(self, dataset, rows):
+        """Some items of a dataset as `lists` has them, in the order of `rows`, as a list of arrays."""
+        raise NotImplementedError
+
     def pieces(self, dataset, ranges):
         """Ranges (start, stop) of a dataset with one axis, [array, ...]."""
         raise NotImplementedError

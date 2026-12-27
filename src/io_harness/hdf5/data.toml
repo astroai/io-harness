@@ -376,3 +376,10 @@ path = "packed/goes-jpegls.h5"
 make = "jpegls"
 of = ["GOES"]
 tests = "The filter JPEG-LS, which weather satellites use"
+
+[[file]]
+name = "Galaxy10-jpeg"
+path = "packed/galaxy10-jpeg.h5"
+make = "jpegs"
+of = ["Galaxy10"]
+tests = "21,785 images as JPEG, each a list of bytes of its own length"

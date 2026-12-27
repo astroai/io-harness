@@ -163,3 +163,20 @@ def jpegls(path, source):
     with h5py.File(source) as old, h5py.File(path, "w") as new:
         image = old["CMI"][3000:8000, 3000:8000].astype("u2")
         new.create_dataset("CMI", data=image, chunks=(500, 500), **hdf5plugin.FciDecomp())
+
+
+def jpegs(path, source):
+    """Images as a list of bytes each, because many people store them as they came from the camera."""
+    import io
+
+    import h5py
+    import numpy as np
+    from PIL import Image
+
+    with h5py.File(source) as old, h5py.File(path, "w") as new:
+        images = old["images"][()].astype("u1")
+        packed = new.create_dataset("images", (len(images),), h5py.vlen_dtype("u1"))
+        for i, image in enumerate(images):
+            out = io.BytesIO()
+            Image.fromarray(image).save(out, "JPEG", quality=95)
+            packed[i] = np.frombuffer(out.getvalue(), "u1")
