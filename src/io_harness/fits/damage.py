@@ -24,7 +24,8 @@ def edit(path, chance):
 
     some = np.random.default_rng(chance.getrandbits(64))
     with fitsio.FITS(path, "rw") as file:
-        found = [i for i, hdu in enumerate(file) if _is_table(hdu) and hdu.get_nrows()]
+        tables = [(i, hdu) for i, hdu in enumerate(file) if _is_table(hdu) and hdu.get_nrows()]
+        found = [i for i, hdu in tables if not hdu.read_header().get("ZTABLE")]  # CFITSIO cannot write into packed ones
         found += [i for i, hdu in enumerate(file) if not _is_table(hdu) and hdu.has_data()]
         if not found:
             return None
