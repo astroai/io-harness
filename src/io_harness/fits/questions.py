@@ -105,6 +105,25 @@ def images():
         files=("NICMOS",),
         share=100,
     )
+    for name, hdu, files, size in (("HMI", 1, 32, 8), ("CFHT-plain", 0, 8, 4)):  # to decode, and only to copy
+        for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+            yield Question(
+                f"{name}: an epoch over {files} images in batches of {size}{how}",
+                "images",
+                "epoch",
+                lambda draw: {},
+                opened=(
+                    "open_training",
+                    lambda draw, n=name, h=hdu, many=files, size=size: {
+                        "paths": draw.copies(n, many),
+                        "hdu": h,
+                        "size": size,
+                    },
+                ),
+                files=(name,),
+                threads=threads,
+                share=files,
+            )
 
 
 def cutouts():

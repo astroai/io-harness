@@ -7,7 +7,7 @@ from io_harness.arrays import native, native_columns
 from io_harness.fits import contract
 
 
-class Reader(contract.Reader):
+class Reader(contract.OneByOne, contract.Reader):
     libraries = ("fitsio", "numpy")
 
     def finish(self, ask, answer):

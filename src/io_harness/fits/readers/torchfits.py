@@ -5,6 +5,7 @@ import pyarrow as pa
 import torch
 import torchfits
 from torchfits import table
+from torchfits.data import FitsImageDataset, make_loader
 
 from io_harness.fits import contract
 
@@ -36,6 +37,13 @@ class Reader(contract.Reader):
 
     def images(self, paths, hdu):
         return torchfits.read_batch(paths, hdu)
+
+    def open_training(self, paths, hdu, size):
+        images = FitsImageDataset(paths, hdu, add_channel_dim=False)
+        return make_loader(images, batch_size=size, shuffle=False, num_workers=0)
+
+    def epoch(self, training):
+        return [images for images, _ in training]  # the others are the labels
 
     def cutouts(self, path, hdu, corners, size):
         if hasattr(torchfits, "read_cutouts"):  # from 2.0 on

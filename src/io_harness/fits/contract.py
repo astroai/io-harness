@@ -8,9 +8,21 @@ float32 (8 and 16 bits) and float64 (32 and 64 bits) after other scaling. Scalin
 rounded once. Missing pixels are NaN.
 """
 
+import numpy as np
+
 from io_harness import reader
 
 NO_VALUE = ("COMMENT", "HISTORY", "CONTINUE", "", None)
+
+
+class OneByOne:
+    """An epoch with a library that has nothing for it: read the images one by one, and put them together."""
+
+    def open_training(self, paths, hdu, size):
+        return [(paths[at : at + size], hdu) for at in range(0, len(paths), size)]
+
+    def epoch(self, training):
+        return [np.stack([self.image(path, hdu) for path in paths]) for paths, hdu in training]
 
 
 class Reader(reader.Reader):
@@ -54,6 +66,14 @@ class Reader(reader.Reader):
 
     def cutouts_of(self, image, corners, size):
         """All boxes at once, as [n, size, size]."""
+        raise NotImplementedError
+
+    def open_training(self, paths, hdu, size):
+        """What gives the images of many files in batches of `size`, without other processes, for the next one."""
+        raise NotImplementedError
+
+    def epoch(self, training):
+        """All images once and in their order, as a list of batches [size, height, width]."""
         raise NotImplementedError
 
     # ---- headers ----
