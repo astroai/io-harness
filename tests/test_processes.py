@@ -105,6 +105,8 @@ def test_passes_ask_everything_again(toy, monkeypatch):
     assert able == [["good", "bad"]] * len(names) + [["good"]] * len(names)
     good = [entry for entry in found if "times" in entry]
     assert len(good) == len(names) and all(len(e["times"]) == len(e["cpu"]) >= 6 for e in good)
+    parts = [len(found) for found, _ in speed.race(toy, readers, questions, 0.05, lines.append, every=0)]
+    assert parts == [2 * n for n in range(1, len(names) + 1)] + [2 * len(names)]
 
 
 def test_a_slow_first_call_neither_counts_nor_changes_the_number_of_calls(monkeypatch):

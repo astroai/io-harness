@@ -137,7 +137,9 @@ def _progress(line):
 
 def _save(result, path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result))
+    part = path.with_name(f".{path.name}.part")  # whoever is stopped while writing leaves the last results whole
+    part.write_text(json.dumps(result))
+    part.replace(path)
 
 
 def _names(asked):
@@ -174,7 +176,7 @@ def _run(asked):
         timed = [question for question in chosen if question.timed]
         how = asked.seconds, _progress, asked.passes
         for result["times"], result["versions"] in speed.race(asked.family, competitors, timed, *how):
-            if asked.output:  # after each pass, so that a run that is stopped was not in vain
+            if asked.output:  # so that a run that is stopped was not in vain
                 _save(result, asked.output)
     if asked.output:
         _save(result, asked.output)

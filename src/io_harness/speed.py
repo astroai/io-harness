@@ -28,9 +28,10 @@ SLOW = 15  # seconds. A reader that needs longer for its first call is not asked
 CLOSE = 0.03  # the range of the times, relative to the time, at which it is known well enough
 
 
-def race(family, competitors, questions, seconds=1.0, report=print, passes=1):
-    """After each pass, what is known up to then: [{question, reader, times: a list for each round, cpu: the same}, ...]
-    and the versions of the libraries. All passes together take about `seconds` for each reader and question.
+def race(family, competitors, questions, seconds=1.0, report=print, passes=1, every=60):
+    """After each pass, and `every` so many seconds, what is known up to then: [{question, reader, times: a list for
+    each round, cpu: the same}, ...] and the versions of the libraries. All passes together take about `seconds` for
+    each reader and question.
     """
     found = {}
     with contextlib.ExitStack() as stack:
@@ -39,6 +40,7 @@ def race(family, competitors, questions, seconds=1.0, report=print, passes=1):
         for process in processes:
             process.start()
         versions = {one.competitor.name: one.about["versions"] for one in processes}
+        told = time.monotonic()
         for number in range(passes):
             for question in questions:
                 earlier = found.get(question.name, {})
@@ -55,6 +57,9 @@ def race(family, competitors, questions, seconds=1.0, report=print, passes=1):
                     for name, e in entries.items()
                 )
                 report(f"{question.name}: {shown}")
+                if time.monotonic() - told > every:
+                    yield [entry for entries in found.values() for entry in entries.values()], versions
+                    told = time.monotonic()
             yield [entry for entries in found.values() for entry in entries.values()], versions
 
 
