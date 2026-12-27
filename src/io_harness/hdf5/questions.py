@@ -351,7 +351,7 @@ def training():
 
 def models():
     """Real models of PyTorch, written and read again, and weights that Keras and Transformers have stored."""
-    for name in ("ResNet-18", "EfficientNet-B0"):
+    for name in ("ResNet-18", "EfficientNet-B0", "SDXL-LoRA"):
         yield from _model(name, "models")
         yield Question(
             f"{name}: save a model with two names for one weight, and load it",

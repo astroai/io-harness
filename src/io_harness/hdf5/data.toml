@@ -188,6 +188,14 @@ sha256 = "d569899762ea9b1384ee07f4af64805cf8caa1c55f9253ebb1080dc40e87a2cd"
 tests = "360 tensors, most of them small"
 
 [[file]]
+name = "SDXL-LoRA"
+path = "models/sdxl-lora.safetensors"
+address = "https://huggingface.co/ntc-ai/SDXL-LoRA-slider.cinematic-lighting/resolve/53161a1fef0bd14bf3dfd696a3455bcb611b9802/cinematic%20lighting.safetensors"
+size = 8789076
+sha256 = "529daf6ffd2d73bf54a1a923cac66b6c2a3e4e80998d05498d48208266bfda6c"
+tests = "1,038 small tensors of bfloat16, a third of them single numbers"
+
+[[file]]
 name = "Qwen2.5-0.5B"
 path = "models/qwen2.5-0.5b.safetensors"
 address = "https://huggingface.co/Qwen/Qwen2.5-0.5B/resolve/060db6499f32faf8b98477b0a26969ef7d8b9987/model.safetensors"
