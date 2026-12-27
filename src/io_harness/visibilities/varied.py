@@ -360,7 +360,7 @@ def _array(group, name, values, axes, chance, empty, attributes):
         None if form == 2 and not empty else values.dtype.type(empty or 0)
     )  # xarray would hide all zeros in format 2
     is_empty = missing is not None and bool((values == missing).all())
-    if chance.random() < 0.2:
+    if chance.random() < (0.7 if is_empty else 0.2):
         axis = chance.randrange(len(pieces))
         pieces[axis] = 2**40 if is_empty else chance.randint(shape[axis], 3 * shape[axis])
     more = {"chunks": tuple(pieces), "fill_value": missing, "attributes": attributes | _dimensions(group, axes)}
