@@ -162,3 +162,60 @@ size = 2735267419
 sha256 = "19aefc477c41bb7f77ff07599a6b82a038dc042f889a111b0d4d98bb755c1571"
 large = true
 tests = "17,736 images of 256 x 256 x 3 bytes"
+
+[[file]]
+name = "ResNet-18"
+path = "models/resnet18.safetensors"
+address = "https://huggingface.co/timm/resnet18.a1_in1k/resolve/491b427b45c94c7fb0e78b5474cc919aff584bbf/model.safetensors"
+size = 46807446
+sha256 = "80c49dee3da4822c009c5a7fe591e9223c5a2cfcf95a4067ca4dfb5a7b89c612"
+tests = "122 tensors, some of them single integers"
+
+[[file]]
+name = "EfficientNet-B0"
+path = "models/efficientnet-b0.safetensors"
+address = "https://huggingface.co/timm/efficientnet_b0.ra_in1k/resolve/1b5383e5f79cc0f7fc067e372f8f26a5fa73f26a/model.safetensors"
+size = 21355344
+sha256 = "d569899762ea9b1384ee07f4af64805cf8caa1c55f9253ebb1080dc40e87a2cd"
+tests = "360 tensors, most of them small"
+
+[[file]]
+name = "Qwen2.5-0.5B"
+path = "models/qwen2.5-0.5b.safetensors"
+address = "https://huggingface.co/Qwen/Qwen2.5-0.5B/resolve/060db6499f32faf8b98477b0a26969ef7d8b9987/model.safetensors"
+size = 988097824
+sha256 = "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342"
+large = true
+tests = "1 GB of bfloat16, which neither HDF5 nor NumPy have a name for"
+
+[[file]]
+name = "MiniLM-h5"
+path = "models/minilm.h5"
+address = "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tf_model.h5"
+size = 91005696
+sha256 = "24c06a7429b843d46e40c6b167122053921bf94dce2e5550ea5c07fabc597646"
+tests = "weights as Transformers for TensorFlow stores them: groups in groups, names with :0"
+
+[[file]]
+name = "Whisper-h5"
+path = "models/whisper-tiny.h5"
+address = "https://huggingface.co/openai/whisper-tiny/resolve/169d4a4341b33bc18d8881c4b69c2e104e1cc0af/tf_model.h5"
+size = 151253960
+sha256 = "4144af98f9f31730fd565591248e046f56a6adbe1461d7306339769e09ec8ed0"
+tests = "the same with convolutions"
+
+[[file]]
+name = "Keras-ResNet-18"
+path = "models/keras-resnet18.weights.h5"
+address = "https://huggingface.co/keras/resnet_18_imagenet/resolve/132b45f5306736d48be68564396ed8ef9a225d3b/model.weights.h5"
+size = 44918352
+sha256 = "2a69f8784e849bd2312fb2fd509bcdd05e76d464bfcc6b1bc9113dc37a4a496d"
+tests = "weights as Keras 3 stores them, layers/conv2d/vars/0"
+
+[[file]]
+name = "Keras-BERT"
+path = "models/keras-bert.weights.h5"
+address = "https://huggingface.co/keras/bert_tiny_en_uncased/resolve/c96cd7d7d88bd468f278709616b8ab2565c34e6e/model.weights.h5"
+size = 17632080
+sha256 = "6c45fb588a10511922476751b2f01581a168631784d090858a1ad42ce8e87eaa"
+tests = "the same with layers in layers"

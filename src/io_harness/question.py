@@ -15,7 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-RULES = ("exact", "values", "close")
+RULES = ("exact", "named", "values", "close")
 PAGE = mmap.PAGESIZE
 THREADS = int(os.environ.get("IO_HARNESS_THREADS", 4))  # for the questions about several threads
 
@@ -150,6 +150,13 @@ class Draw:
         with contextlib.suppress(FileNotFoundError):
             path.unlink()
         return str(path)
+
+    def own(self, name):
+        """A path for a file that a reader writes once, in its own format, and then reads for several questions. It is
+        the only one that a cold question drops from the page cache.
+        """
+        self.paths[:] = [str(self.folder / name)]
+        return self.paths[0]
 
 
 _numbers = itertools.count()

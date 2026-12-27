@@ -1,6 +1,6 @@
 """What people ask of HDF5 files in several fields of science. The names of the files are those of data.toml."""
 
-from io_harness.question import Question, in_three_ways
+from io_harness.question import THREADS, Question, in_three_ways
 
 # Datasets with one kind of storage each, and boxes in them of the size that one uses at once.
 WHOLE = {
@@ -17,7 +17,7 @@ TOPTAG = ("index", "values_block_1")  # and values_block_0, which is 99 % of the
 
 
 def questions():
-    return [*files(), *arrays(), *parts(), *tables(), *writes(), *replaced(), *large()]
+    return [*files(), *arrays(), *parts(), *tables(), *writes(), *models(), *replaced(), *large()]
 
 
 def files():
@@ -190,6 +190,80 @@ def writes():
         )
 
 
+def models():
+    """Real models of PyTorch, written and read again, and weights that Keras and Transformers have stored."""
+    for name in ("ResNet-18", "EfficientNet-B0"):
+        yield from _model(name, "models")
+    source = {"files": ("ResNet-18",)}
+    yield Question(
+        "ResNet-18: 1 of 122 tensors",
+        "models",
+        "one",
+        lambda draw: {"name": "layer4.1.conv2.weight"},
+        opened=("saved", _own("ResNet-18")),
+        **source,
+    )
+    yield Question(
+        "ResNet-18: save a checkpoint with the state of Adam",
+        "models",
+        "save_checkpoint",
+        lambda draw: {"path": draw.new("checkpoint")},
+        opened=("checkpoint", lambda draw: {"path": draw.file("ResNet-18")}),
+        look=lambda truth, path: truth.tensors(path),
+        **source,
+    )
+    yield Question(
+        "ResNet-18: load a checkpoint with the state of Adam",
+        "models",
+        "load_checkpoint",
+        lambda draw: {},
+        opened=("saved_checkpoint", _own("ResNet-18", "checkpoint")),
+        **source,
+    )
+    yield Question(
+        "ResNet-18: two names for one tensor",
+        "models",
+        "tied",
+        lambda draw: {"path": draw.new("tied")},
+        opened=("state", lambda draw: {"path": draw.file("ResNet-18")}),
+        timed=False,
+        **source,
+    )
+    for name, is_timed in (("Keras-ResNet-18", True), ("Keras-BERT", True), ("MiniLM-h5", True), ("Whisper-h5", False)):
+        of = {"files": (name,), "timed": is_timed}
+        yield Question(f"{name}: list everything", "models", "about", lambda draw, n=name: {"path": draw.file(n)}, **of)
+        yield Question(
+            f"{name}: all attributes", "models", "attributes", lambda draw, n=name: {"path": draw.file(n)}, **of
+        )
+        yield Question(
+            f"{name}: all weights", "models", "tree", lambda draw, n=name: {"path": draw.file(n), "group": ""}, **of
+        )
+
+
+def _model(name, group):
+    """Save it, load it, and read it into a model that is there already."""
+    said = {"group": group, "files": (name,), "rule": "named"}
+    state = {"opened": ("state", lambda draw: {"path": draw.file(name)}), **said}
+    new = {"given": lambda draw: {"path": draw.new("model")}, "look": lambda truth, path: truth.load(path)}
+    yield Question(f"{name}: save", ask="save", **new, **state)
+    saved = {"given": _nothing, "opened": ("saved", _own(name)), **said}
+    yield Question(f"{name}: load", ask="load", timed=False, **saved)
+    yield Question(f"{name}: load, and the largest number of each tensor", ask="largest", **saved)
+    into = {"ask": "fill", "given": _nothing, "opened": ("empty", _own(name)), **said}
+    yield Question(f"{name}: load into a model", **into)
+    yield Question(f"{name}: load into a model, {THREADS} threads", threads=THREADS, **into)
+    yield Question(f"{name}: load into a model, cold", cold=True, **into)
+
+
+def _nothing(draw):
+    return {}
+
+
+def _own(name, kind="model"):
+    """Where a reader finds the weights of a model, and where it writes them in its own format."""
+    return lambda draw: {"source": draw.file(name), "place": draw.own(f"{name}-{kind}")}
+
+
 def replaced():
     """Files that another program puts into the place of others, one right after the other."""
     names = ("Corners-old", "Corners-new", "PBMC-1k", "GWTC")
@@ -218,3 +292,4 @@ def large():
         opened=("open", whole["given"]),
         files=files,
     )
+    yield from _model("Qwen2.5-0.5B", "large")

@@ -75,3 +75,63 @@ class Reader(reader.Reader):
         written in one piece, or "gzip" with level 4 after a shuffle, in chunks of so many rows.
         """
         raise NotImplementedError
+
+    # ---- models of PyTorch, for which torch.save and safetensors have formats of their own ----
+
+    def state(self, path):
+        """The weights of a model from a file of safetensors, {name: tensor}, as the library takes them. The harness
+        asks for them before the clock starts, like all that is `opened` for a question.
+        """
+        raise NotImplementedError
+
+    def save(self, state, path):
+        """Write such weights into a new file, in the format that the library has for them, and return its path."""
+        raise NotImplementedError
+
+    def saved(self, source, place):
+        """The path of a file with the weights in `source`, which the library itself has written to `place`."""
+        raise NotImplementedError
+
+    def load(self, saved):
+        """All weights, {name: tensor}."""
+        raise NotImplementedError
+
+    def largest(self, saved):
+        """The largest number in each of the tensors, {name: number}. A library that only maps the file into memory has
+        not read anything after `load`, and with this it has to.
+        """
+        raise NotImplementedError
+
+    def one(self, saved, name):
+        """One of the tensors, in memory of its own."""
+        raise NotImplementedError
+
+    def empty(self, source, place):
+        """(a model without its weights, the path of a file with them)"""
+        raise NotImplementedError
+
+    def fill(self, empty):
+        """Read the weights right into the model that is there, and return its state_dict."""
+        raise NotImplementedError
+
+    def checkpoint(self, path):
+        """What a training keeps, made from the weights in a file: nested dictionaries and lists of tensors, numbers,
+        texts and None. models.py has it.
+        """
+        raise NotImplementedError
+
+    def save_checkpoint(self, checkpoint, path):
+        """Write that into a new file, and return its path."""
+        raise NotImplementedError
+
+    def saved_checkpoint(self, source, place):
+        """The path of a file with the checkpoint for the weights in `source`, written to `place` by the library."""
+        raise NotImplementedError
+
+    def load_checkpoint(self, saved):
+        """All of it as it was."""
+        raise NotImplementedError
+
+    def tied(self, state, path):
+        """Save the weights with one tensor under two names, load them, and say whether the two still share memory."""
+        raise NotImplementedError

@@ -7,6 +7,7 @@ not hide a difference: another type of number, another order of columns and a mi
 The rules:
 
 exact   the same structure, types and shapes, and the same bits. All NaN count as equal
+named   the same, but the names of a dictionary may come in another order
 values  the types may differ as long as every value is exactly the same
 close   floating-point numbers may differ by two units in the last place of the less precise type
 0.25    a number: floating-point numbers may differ by so much, for codecs that lose digits
@@ -14,6 +15,7 @@ close   floating-point numbers may differ by two units in the last place of the 
 
 import json
 import math
+import sys
 
 import numpy as np
 
@@ -114,6 +116,8 @@ def _to_numpy(answer):
     if isinstance(answer, bytes | bytearray | memoryview):
         return np.frombuffer(answer, "u1")
     if module == "torch":
+        if str(answer.dtype) == "torch.bfloat16":  # which NumPy does not have
+            return Parts(bfloat16=answer.detach().cpu().view(sys.modules["torch"].int16).numpy())
         return answer.detach().cpu().resolve_conj().resolve_neg().numpy()
     if module == "pyarrow":
         return _from_arrow(answer)
@@ -178,6 +182,8 @@ def load(path):
 
 def difference(truth, answer, rule="exact"):
     """None when `answer` agrees with `truth`, or a sentence about the first thing that does not. Both are plain."""
+    if rule == "named":
+        return difference(_in_order(truth), _in_order(answer))
     if (kinds := _keys(truth)) != (others := _keys(answer)):
         missing, extra = kinds - others, others - kinds
         return "; ".join(
@@ -201,6 +207,10 @@ def difference(truth, answer, rule="exact"):
 def are_alike(one, other):
     """Whether two answers have the same names, types and shapes, so that they can only differ in their numbers."""
     return {name: _kind(what) for name, what in one.items()} == {name: _kind(what) for name, what in other.items()}
+
+
+def _in_order(leaves):
+    return {name: sorted(what) if name.split("/")[-1] == "keys" else what for name, what in leaves.items()}
 
 
 def _keys(leaves):

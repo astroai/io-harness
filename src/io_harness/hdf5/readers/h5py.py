@@ -1,11 +1,13 @@
 """h5py, which is a thin layer over the HDF5 library."""
 
+from pathlib import Path
+
 import h5py
 import hdf5plugin  # noqa: F401  adds the filters that many files need, such as Blosc and bitshuffle
 import numpy as np
 
 from io_harness.arrays import native
-from io_harness.hdf5 import contract
+from io_harness.hdf5 import contract, weights
 
 CACHE = 1 << 28  # bytes of chunks that stay decoded while a dataset is open. The default is 1 or 8 MB
 
@@ -82,6 +84,40 @@ class Reader(contract.Reader):
                     how["chunks"] = (min(chunks, len(array)), *array.shape[1:])
                 file.create_dataset(name, data=array, **how)
         return path
+
+    def state(self, path):
+        found = weights.read(path)
+        if any(isinstance(one, tuple) for one in found.values()):
+            raise NotImplementedError("NumPy has no such numbers")
+        return found
+
+    def save(self, state, path):
+        return self.write(path, state, None, None)
+
+    def saved(self, source, place):
+        return place if Path(place).exists() else self.save(self.state(source), place)
+
+    def load(self, saved):
+        return self.tree(saved, "")
+
+    def largest(self, saved):
+        return {name: np.asarray(array.max()) for name, array in self.load(saved).items()}
+
+    def one(self, saved, name):
+        return self.array(saved, name)
+
+    def empty(self, source, place):
+        return {name: np.zeros_like(array) for name, array in self.state(source).items()}, self.saved(source, place)
+
+    def fill(self, empty):
+        model, saved = empty
+        with h5py.File(saved) as file:
+            for name, array in model.items():
+                if array.ndim:
+                    file[name].read_direct(array)
+                else:
+                    array[...] = file[name][()]
+        return model
 
 
 def _datasets(group):

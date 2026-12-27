@@ -3,12 +3,12 @@
 import torch  # noqa: F401  # torchhdf5 imports it for the first tensor, which would count as time and memory of that
 import torchhdf5 as h5
 
-from io_harness.hdf5 import contract
+from io_harness.hdf5 import contract, models
 
 CACHE = 1 << 28  # bytes of chunks that stay decoded, as for h5py
 
 
-class Reader(contract.Reader):
+class Reader(models.Checkpoints, contract.Reader):
     libraries = ("torchhdf5", "torch")
     builds = ("torchhdf5",)
 
@@ -71,6 +71,39 @@ class Reader(contract.Reader):
                     how["chunks"] = min(chunks, len(array))
                 file.write(name, array, **how)
         return path
+
+    def save(self, state, path):
+        if not hasattr(h5, "save"):  # before it knew of models
+            return self.write(path, state, None, None)
+        h5.save(path, state)
+        return path
+
+    def load(self, saved):
+        return h5.load(saved) if hasattr(h5, "load") else self.tree(saved, "")
+
+    def one(self, saved, name):
+        return self.array(saved, name)
+
+    def fill(self, empty):
+        model, saved = empty
+        if hasattr(h5, "load_model"):
+            h5.load_model(model, saved)
+        else:
+            model.load_state_dict(self.tree(saved, ""))
+        return model.state_dict()
+
+    def save_checkpoint(self, checkpoint, path):
+        if not hasattr(h5, "save"):
+            raise NotImplementedError
+        return self.save(checkpoint, path)
+
+    def load_checkpoint(self, saved):
+        return h5.load(saved)
+
+    def tied(self, state, path):
+        if not hasattr(h5, "save"):
+            raise NotImplementedError
+        return super().tied(state, path)
 
 
 def _shape(dataset):

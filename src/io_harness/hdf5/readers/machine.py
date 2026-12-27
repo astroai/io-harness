@@ -6,12 +6,15 @@ decoded, it has no answer.
 
 import functools
 import os
+import shutil
+from pathlib import Path
 
 import h5py
 import numpy as np
 
 from io_harness import least
 from io_harness.hdf5 import contract
+from io_harness.question import Silent
 
 OPEN = 8  # files
 
@@ -60,6 +63,27 @@ class Reader(contract.Reader):
     def pieces(self, dataset, ranges):
         path, start, _, dtype = dataset
         return least.pieces(self._source(path), start, ranges, dtype, big_endian=False)
+
+    # ---- models: a file of safetensors has all numbers in one piece already, and nobody can do with less ----
+
+    def state(self, path):
+        return np.fromfile(path, "u1")
+
+    def save(self, state, path):
+        least.write(path, b"", state, 0)
+        return path
+
+    def saved(self, source, place):
+        return place if Path(place).exists() else shutil.copyfile(source, place)
+
+    empty = saved
+
+    def largest(self, saved):
+        source = self._source(saved)
+        least.numbers(source, 0, (source.size,), "u1", self._threads)
+        return Silent()
+
+    fill = largest
 
 
 @functools.cache

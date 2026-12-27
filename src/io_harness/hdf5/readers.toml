@@ -16,13 +16,21 @@ requires = ["netCDF4==1.7.6"]
 reader = "pyfive"
 requires = ["pyfive==1.3.1"]
 
+[torch]
+reader = "torch"
+requires = ["torch==2.16.0+cpu"]
+
+[safetensors]
+reader = "safetensors"
+requires = ["safetensors==0.8.0", "torch==2.16.0+cpu"]
+
 [machine]
 reader = "machine"
 requires = ["h5py==3.16.0"]
 
 [truth]
 reader = "truth"
-requires = ["h5py==3.16.0", "hdf5plugin==7.1.0", "deflate==0.9.0", "isal==1.9.1"]
+requires = ["h5py==3.16.0", "hdf5plugin==7.1.0", "deflate==0.9.0", "isal==1.9.1", "torch==2.16.0+cpu"]
 
 [make]
 requires = ["h5py==3.16.0"]

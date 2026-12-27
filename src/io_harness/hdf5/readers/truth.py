@@ -1,9 +1,15 @@
 """The HDF5 library through h5py, read in the plainest way, so that nothing clever can go wrong."""
 
+import hashlib
+import shutil
+import zipfile
+
 import h5py
 import numpy as np
+import torch
 
 from io_harness.arrays import native
+from io_harness.hdf5 import models
 from io_harness.hdf5.readers.h5py import Reader as H5py
 
 
@@ -23,3 +29,60 @@ class Reader(H5py):
 
     def pieces(self, dataset, ranges):
         return [dataset[start:stop] for start, stop in ranges]
+
+    # ---- models: the truth is what was there before anybody wrote it ----
+
+    def state(self, path):
+        return models.tensors(path)
+
+    def save(self, state, path):
+        torch.save(state, path)
+        return path
+
+    save_checkpoint = save
+
+    def saved(self, source, place):
+        return shutil.copyfile(source, place)
+
+    empty = saved_checkpoint = saved
+
+    def load(self, saved):
+        """The weights in any of the formats that the readers write."""
+        if h5py.is_hdf5(saved):
+            return self.tree(saved, "")
+        return torch.load(saved, weights_only=True) if zipfile.is_zipfile(saved) else models.tensors(saved)
+
+    fill = load
+
+    def largest(self, saved):
+        return {name: torch.as_tensor(tensor).max() for name, tensor in self.load(saved).items()}
+
+    def one(self, saved, name):
+        return self.load(saved)[name]
+
+    def checkpoint(self, path):
+        return models.checkpoint(models.tensors(path))
+
+    def load_checkpoint(self, saved):
+        return self.checkpoint(saved)
+
+    def tied(self, state, path):
+        return True
+
+    def tensors(self, path):
+        """What is known of the tensors in a checkpoint without knowing how the format nests them: type, shape and hash
+        of each that is not tiny. Integers may be a list that the format keeps as an array.
+        """
+        return sorted(_known(one) for one in _leaves(self.load(path)) if one.size > 100 and one.dtype != "i8")
+
+
+def _leaves(thing):
+    if isinstance(thing, dict | list | tuple):
+        for one in thing.values() if isinstance(thing, dict) else thing:
+            yield from _leaves(one)
+    elif isinstance(thing, torch.Tensor | np.ndarray):
+        yield np.asarray(thing)
+
+
+def _known(array):
+    return f"{array.dtype} {array.shape} {hashlib.sha256(array.tobytes()).hexdigest()}"
