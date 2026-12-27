@@ -5,6 +5,7 @@ import re
 import dask
 import dask.array as da
 import numpy as np
+import xarray
 from xradio.measurement_set import open_processing_set
 
 from io_harness.visibilities import contract
@@ -25,7 +26,11 @@ class Reader(contract.Reader):
     def open(self, path, part):
         if not path.endswith(".zarr"):
             raise NotImplementedError("only Measurement Sets of version 4")
-        members = open_processing_set(path)
+        if "://" in path:  # xradio itself takes no http, and wants to list what is on S3
+            how = {"storage_options": {"anon": True}} if path.startswith("s3") else {}
+            members = xarray.open_datatree(path, engine="zarr", chunks={}, **how)
+        else:
+            members = open_processing_set(path)
         names = sorted(members, key=lambda name: [int(w) if w.isdigit() else w for w in re.split(r"(\d+)", name)])
         return members[names[part]].dataset
 
@@ -62,8 +67,13 @@ class Reader(contract.Reader):
     def channels(self, path, part, start, stop):
         return self._load(self.open(path, part).isel(frequency=slice(start, stop)), ["vis"])["vis"]
 
+    def distant(self, url, ask, given):
+        return ask, getattr(self, ask)(url, **given)
+
     def finish(self, ask, answer):
         """Times and baselines are two axes here."""
+        if ask == "distant":
+            return self.finish(*answer)
         if ask == "channels":
             return answer.reshape(-1, *answer.shape[2:])
         return _flat(answer) if ask in ("read", "kind") else answer

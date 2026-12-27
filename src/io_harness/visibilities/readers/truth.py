@@ -5,6 +5,7 @@ import re
 import numpy as np
 import zarr
 
+from io_harness import server
 from io_harness.visibilities import contract
 from io_harness.visibilities.readers import casacore, pyuvdata
 
@@ -73,6 +74,24 @@ class Reader(contract.Reader):
     def beside(self, path, part, name):
         found = {key: array[...] for key, array in sorted(_members(path)[part][name].arrays())}
         return {key: array.tolist() if array.dtype.kind in "TUO" else array for key, array in found.items()}
+
+    def directions(self, path, part):
+        if not path.endswith(".zarr"):
+            return self._reader(path).directions(path, part)
+        member = _members(path)[part]
+        source = member[member.attrs["data_groups"]["base"]["field_and_source"]]
+        names = "FIELD_PHASE_CENTER_DIRECTION", "FIELD_REFERENCE_CENTER_DIRECTION"
+        centre = next(source[name] for name in names if name in source)
+        times, rows = member["time"].shape[0], self.about(path)["parts"][part]["rows"]
+        found = centre[...]
+        axes = centre.attrs.get("_ARRAY_DIMENSIONS") or centre.metadata.dimension_names  # of versions 2 and 3 of Zarr
+        if "time" not in axes:
+            places = source["field_name"][...].tolist()
+            found = found[[places.index(name) for name in member["field_name"][...].tolist()]]
+        return np.repeat(found, rows // times, axis=0)
+
+    def distant(self, url, ask, given):
+        return ask, getattr(self, ask)(server.local(url), **given)
 
     def channels(self, path, part, start, stop):
         return self.read(path, part, ["vis"])["vis"][:, start:stop]

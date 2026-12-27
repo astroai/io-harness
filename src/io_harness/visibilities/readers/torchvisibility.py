@@ -54,6 +54,12 @@ class Reader(contract.Reader):
         folder = f"{members[part]}/{name}"
         return {key: whole[f"{folder}/{key}"][...] for key in sorted(tv.Group(f"{path}/{folder}").variables)}
 
+    def directions(self, path, part):
+        return self.open(path, part).read(quantities=["direction"], threads=self._threads)["direction"]
+
+    def distant(self, url, ask, given):
+        return ask, getattr(self, ask)(url, **given)
+
     def channels(self, path, part, start, stop):
         found = self.open(path, part).read(channels=slice(start, stop), quantities=["vis"], threads=self._threads)
         return found["vis"]

@@ -19,6 +19,9 @@ from io_harness import reader
 
 
 class Reader(reader.Reader):
+    def finish(self, ask, answer):
+        return self.finish(*answer) if ask == "distant" else super().finish(ask, answer)
+
     def about(self, path):
         """{"antennas": [name, ...], "parts": [{"rows": n, "frequencies": array, "polarizations": [name, ...]}, ...]}.
 
@@ -47,6 +50,18 @@ class Reader(reader.Reader):
     def beside(self, path, part, name):
         """A dataset beside the visibilities in version 4, such as "weather_xds", {name: array or texts}. Times stay as
         they are in the file.
+        """
+        raise NotImplementedError
+
+    def directions(self, path, part):
+        """The two angles in radians to where each row looks, float64 [rows, 2], in the frame of the file: the centre of
+        phases of its field, or where the field is at that time if the file says so.
+        """
+        raise NotImplementedError
+
+    def distant(self, url, ask, given):
+        """The answer to another question, `ask` with the arguments `given`, about files at http:// or s3://. Nothing of
+        them has been read before. This returns `ask` as well, (ask, answer).
         """
         raise NotImplementedError
 

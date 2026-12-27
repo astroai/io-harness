@@ -18,7 +18,7 @@ requires = ["pyuvdata==3.2.4"]
 
 [xradio]
 reader = "xradio"
-requires = ["xradio[zarr]==1.4.0", "zarr==3.5.0", "dask"]
+requires = ["xradio[zarr]==1.4.0", "zarr==3.5.0", "dask", "fsspec[http]", "s3fs"]
 
 [machine]
 reader = "machine"

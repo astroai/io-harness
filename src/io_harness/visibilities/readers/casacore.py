@@ -51,6 +51,13 @@ class Reader(contract.Reader):
     def kind(self, path, part, name, quantities):
         return _read(self.open(path, part), quantities, kind=name)
 
+    def directions(self, path, part):
+        """For fields that do not move."""
+        fields = table(f"{path}/FIELD")
+        if fields.getcol("NUM_POLY").any() or "EPHEMERIS_ID" in fields.colnames():
+            raise NotImplementedError("fields that move")
+        return fields.getcol("PHASE_DIR")[self.open(path, part).getcol("FIELD_ID"), 0]
+
     def channels(self, path, part, start, stop):
         rows = self.open(path, part)
         across = rows.getcell("DATA", 0).shape[1]

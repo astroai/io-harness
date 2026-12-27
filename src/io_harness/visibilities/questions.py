@@ -29,11 +29,12 @@ BESIDE = {
     "SKA-Low-v4": ("antenna", "phased_array"),
     "Venus-v4": ("field_and_source_base",),
 }
+MOVING = ("Venus", "ALMA-dishes", "VLA-SNR")  # in version 2 only an ephemeris says where
 IN_ONE_FILE = ("VLA-uvfits", "MWA-uvfits", "HERA-uvh5", "MWA-uvh5")
 
 
 def questions():
-    return [*whole(), *some(), *files(), *layouts(), *version_4(), *replaced(), *large()]
+    return [*whole(), *some(), *files(), *layouts(), *version_4(), *distant(), *replaced(), *large()]
 
 
 def whole():
@@ -120,6 +121,8 @@ def layouts():
             yield Question(f"{name}: all of part {part}", ask="read", given=given(quantities=wanted), **said)
         for part in sorted({0, parts - 1}):
             given = _part(name, part)
+            if name.removesuffix("-v4") not in MOVING:
+                yield Question(f"{name}: directions of part {part}", ask="directions", given=given(), **said)
             # A double has steps of a millionth of a second here, and version 4 counts from 1970.
             yield Question(f"{name}: times and antennas of part {part}", ask="pairs", given=given(), rule=2e-6, **said)
     for name in ("VLA", "VLA-v4", "3C286-v4", "GBT-dish", "GBT-dish-v4"):
@@ -144,6 +147,38 @@ def version_4():
         yield Question(f"{name}: a whole part of {kind}", "version 4", "kind", **given)
     for name in "VLA-v4", "VLA-v4-shards":
         yield from _some_of(name, *LARGE["VLA"][1:])
+
+
+def distant():
+    """Observations in version 4 on servers, where each piece is a file and a request of its own."""
+    whole = {"part": 0, "quantities": ALL}
+    for name, what, ask, given in (
+        ("VLA-v4", "what is in it", "about", {}),
+        ("VLA-v4", "a whole part", "read", whole),
+        ("VLA-v4", "8 channels of all rows", "channels", {"part": 0, "start": 20, "stop": 28}),
+        ("VLA-v4-shards", "a whole part", "read", whole),
+        ("SKA-Mid-v4", "a whole part", "read", whole),
+        ("HERA-uvh5", "everything", "read", whole),
+    ):
+        for way, where in (("near", "a server nearby"), ("far", "a server far away")):
+            yield _distant(f"{name}: {what} from {where}", name, way, ask, given)
+    yield _distant("VLA-v4: a whole part from S3 far away", "VLA-v4", "far", "read", whole, "s3")
+    for way, what in (
+        ("busy", "a server that says 503 once"),
+        ("limited", "a server that says 429 once"),
+        ("failing", "a server that says 500 once"),
+        ("breaking", "connections that break once"),
+    ):
+        for scheme, how in (("http", ""), ("s3", "S3, ")):
+            title = f"VLA-v4: a whole part from {how}{what}"
+            yield _distant(title, "VLA-v4", way, "read", whole, scheme, timed=False)
+
+
+def _distant(title, name, way, ask, given, scheme="http", timed=True):
+    def asked(draw):
+        return {"url": draw.served(name, way, scheme), "ask": ask, "given": given}
+
+    return Question(title, "distant", "distant", asked, files=(name,), timed=timed)
 
 
 def _some_of(name, rows, channels):
