@@ -45,6 +45,11 @@ class Reader(contract.OneByOne, contract.Reader):
     def cutouts_of(self, image, corners, size):
         return np.stack(self.cutout_of(image, corners, size))
 
+    def distant(self, url, ask, given):
+        if not url.startswith("http:"):
+            raise NotImplementedError
+        return ask, getattr(self, ask)(url, **given)
+
     def header(self, path, hdu):
         with fitsio.FITS(path) as file:
             return file[hdu].read_header().records()

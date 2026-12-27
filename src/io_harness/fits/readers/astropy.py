@@ -46,6 +46,19 @@ class Reader(contract.OneByOne, contract.Reader):
     def cutouts_of(self, image, corners, size):
         return np.stack(self.cutout_of(image, corners, size))
 
+    def distant(self, url, ask, given):
+        """The manual says that the file has to be opened with fsspec for that."""
+        with fits.open(url, use_fsspec=True, fsspec_kwargs={"anon": True} if url.startswith("s3") else {}) as file:
+            found = file[given["hdu"]]
+            if ask == "image":
+                return ask, native(found.data)
+            if ask == "cutouts":
+                return ask, self.cutouts_of(found, given["corners"], given["size"])
+            if ask == "header":
+                return ask, list(found.header.items())
+            rows = found.data[given["start"] : given["stop"]]
+            return ask, {name: native(np.asarray(rows[name])) for name in given["names"]}
+
     def header(self, path, hdu):
         return list(fits.getheader(path, hdu).items())
 

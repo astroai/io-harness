@@ -2,15 +2,19 @@
 
 [torchfits-141]
 reader = "torchfits"
-requires = ["torchfits==1.4.1", "torch==2.16.0+cpu", "pyarrow"]
+requires = ["torchfits[cloud]==1.4.1", "torch==2.16.0+cpu", "pyarrow"]
 
 [fitsio]
 reader = "fitsio"
 requires = ["fitsio==1.4.2"]
 
+[cfitsio]
+reader = "cfitsio"
+requires = ["fitsio==1.4.2"]
+
 [astropy]
 reader = "astropy"
-requires = ["astropy==8.0.3"]
+requires = ["astropy==8.0.3", "fsspec[http]", "s3fs"]
 
 [rustfits]
 reader = "rustfits"

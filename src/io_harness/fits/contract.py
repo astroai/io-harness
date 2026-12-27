@@ -28,6 +28,8 @@ class OneByOne:
 class Reader(reader.Reader):
     def finish(self, ask, answer):
         """Methods for headers may return all cards as pairs, as the libraries give them."""
+        if ask == "distant":
+            return self.finish(*answer)
         if ask in ("headers", "all_headers"):
             return [self.finish("header", header) for header in answer]
         return [list(card) for card in answer if card[0] not in NO_VALUE] if ask == "header" else answer
@@ -74,6 +76,14 @@ class Reader(reader.Reader):
 
     def epoch(self, training):
         """All images once and in their order, as a list of batches [size, height, width]."""
+        raise NotImplementedError
+
+    # ---- files that are on a server ----
+
+    def distant(self, url, ask, given):
+        """The answer to another question, `ask` with the arguments `given`, about a file at http:// or s3://. Nothing
+        of it has been read before. This returns `ask` as well, (ask, answer).
+        """
         raise NotImplementedError
 
     # ---- headers ----

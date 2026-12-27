@@ -10,14 +10,16 @@ in which Python itself takes most of the time, such as a single small box.
 """
 
 import functools
+import http.client
 import os
 import re
+import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from io_harness import least
+from io_harness import least, server
 from io_harness.arrays import without_blanks
 from io_harness.fits import contract
 from io_harness.question import Silent
@@ -25,6 +27,7 @@ from io_harness.question import Silent
 BLOCK = 2880
 PIXELS = {8: "u1", 16: "i2", 32: "i4", 64: "i8", -32: "f4", -64: "f8"}
 OPEN = 8  # files
+LOOK = 1 << 16  # bytes that one asks a server for before one knows where anything is
 LETTERS = {"B": "u1", "I": "i2", "J": "i4", "K": "i8", "E": "f4", "D": "f8"}
 WIDTHS = {letter: np.dtype(dtype).itemsize for letter, dtype in LETTERS.items()} | {"P": 8, "Q": 16, "C": 8, "M": 16}
 FIRST = {"SIMPLE": "T", "BITPIX": 8, "NAXIS": 0, "EXTEND": "T"}  # the header of an HDU without data
@@ -94,6 +97,20 @@ class Reader(contract.Reader):
 
     def cutouts_of(self, image, corners, size):
         return least.boxes(*image, corners, (size, size))
+
+    def distant(self, url, ask, given):
+        """One request for the beginning of the file, where one learns what lies where, and then no more than it takes,
+        in one connection.
+        """
+        path = server.local(url)
+        parts = urllib.parse.urlsplit(url if url.startswith("http:") else url.replace("s3:/", server.address(), 1))
+        connection = http.client.HTTPConnection(parts.netloc)
+        for start, stop in [(0, LOOK), *_needed(path, ask, given)]:
+            if not start or stop > LOOK:
+                connection.request("GET", parts.path, headers={"Range": f"bytes={start}-{stop - 1}"})
+                connection.getresponse().read()
+        connection.close()
+        return Silent()
 
     def values(self, paths, hdu, keywords):
         def header(path):
@@ -342,6 +359,28 @@ def _card(path, size, hdu, name):
         file.seek(header["at"])
         cards = file.read(start - header["at"])
     return header["at"] + next(at for at in range(0, len(cards), 80) if cards[at : at + 8].rstrip() == name)
+
+
+def _needed(path, ask, given):
+    """[(first byte, end), ...] of what an answer takes, in the order in which one can know it."""
+    size, hdu = os.stat(path).st_size, given["hdu"]
+    if ask == "header":
+        values, begin = _layout(path, size, hdu)
+        return [(values["at"], begin)]
+    if ask == "slice":
+        begin, stride, _, _ = _fields(path, size, hdu, tuple(given["names"]))
+        return [(begin + given["start"] * stride, begin + given["stop"] * stride)]
+    packed = _packed(path, size, hdu)
+    if ask == "image" and packed:
+        return [(packed.start, packed.start + packed.size)]
+    if ask == "image":
+        begin, shape, dtype, _ = _scaled(path, size, hdu)
+        return [(begin, begin + int(np.prod(shape)) * np.dtype(dtype).itemsize)]
+    if ask == "cutouts" and packed:
+        tiles = packed.tiles(given["corners"], given["size"])
+        places = packed.places[tiles]
+        return [(packed.row(tiles[0]), packed.row(tiles[-1] + 1)), (int(places.min()), int(places.max()))]
+    raise NotImplementedError
 
 
 @_same

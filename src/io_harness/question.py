@@ -11,9 +11,12 @@ import os
 import random
 import shutil
 import sys
+import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from io_harness import data, server
 
 RULES = ("exact", "named", "values", "close")
 PAGE = mmap.PAGESIZE
@@ -143,6 +146,17 @@ class Draw:
         what was there gives an old answer.
         """
         return self.copies(self.random.choice(names), again=True)[0]
+
+    def served(self, name, way, scheme="http"):
+        """The address of a file on a server that behaves in one of the ways of server.py. Nobody has asked for this
+        address before. For "s3" the environment says where the server is, and that it wants no password.
+        """
+        path = Path(self.file(name)).relative_to(data.folder())
+        bucket = {"http": f"{server.address()}/{way}", "s3": f"s3://{way}"}[scheme]
+        if scheme == "s3":
+            os.environ |= {"AWS_ENDPOINT_URL": server.address(), "AWS_REGION": "us-east-1"}
+            os.environ |= {"AWS_ALLOW_HTTP": "true", "AWS_SKIP_SIGNATURE": "true"}
+        return f"{bucket}/{next(_numbers)}/{urllib.parse.quote(str(path))}"
 
     def new(self, name):
         """A path to write to, where nothing is."""

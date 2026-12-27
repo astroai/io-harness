@@ -3,8 +3,10 @@ differ in what makes that work hard.
 """
 
 import functools
+from dataclasses import replace
 from pathlib import Path
 
+from io_harness.fits.cfitsio import errors
 from io_harness.question import THREADS, Draw, Listed, Question, Rows, arrays, corners, in_three_ways
 
 SIDE = 64
@@ -47,18 +49,28 @@ ROWS = 397_500
 
 
 def questions():
-    return [
+    asked = [
         *images(),
         *simplest(),
         *again(),
         *cutouts(),
         *headers(),
+        *distant(),
         *tables(),
         *writes(),
         *changes(),
         *replaced(),
         *large(),
     ]
+    return [_and_verify(question) if question.look else question for question in asked]
+
+
+def _and_verify(question):
+    """In what a reader has written, fitsverify has to find the same errors as in what the truth reader has: none, or
+    those that a real file had before it was changed.
+    """
+    look = question.look
+    return replace(question, look=lambda reader, path: {"content": look(reader, path), "errors": errors(path)})
 
 
 def images():
@@ -203,6 +215,41 @@ def again():
                     cold=True,
                     before=before,
                 )
+
+
+def distant():
+    """Files on servers: near and far ones for the time, and unreliable ones for the answer."""
+    box = {"hdu": 1, "corners": [[5000, 5000]], "size": SIDE}
+    rows = {"hdu": 2, "names": list(FEW), "start": 200_000, "stop": 201_000}
+    for name, what, ask, given in (
+        ("LS10", "whole image", "image", {"hdu": 1}),
+        ("CFHT-plain", "whole image", "image", {"hdu": 0}),
+        ("DES", "1 cutout", "cutouts", box),
+        ("DESI", "1000 neighbouring rows", "slice", rows),
+        ("LS10", "header", "header", {"hdu": 1}),
+    ):
+        for way, where in (("near", "a server nearby"), ("far", "a server far away")):
+            yield _distant(f"{name}: {what} from {where}", name, way, ask, given)
+    yield _distant("DES: 1 cutout from S3 far away", "DES", "far", "cutouts", box, scheme="s3")
+    for way, what in (
+        ("whole", "a server that only sends whole files"),
+        ("silent", "a server that does not say how long a file is"),
+        ("busy", "a server that says 503 once"),
+        ("limited", "a server that says 429 once"),
+        ("failing", "a server that says 500 once"),
+        ("breaking", "a connection that breaks once"),
+    ):
+        for ask, given in (("image", {"hdu": 1}), ("cutouts", {**box, "corners": [[500, 500]]})):
+            yield _distant(f"HMI: {ask.rstrip('s')} from {what}", "HMI", way, ask, given, timed=False)
+            if way not in ("whole", "silent"):
+                yield _distant(f"HMI: {ask.rstrip('s')} from S3, {what}", "HMI", way, ask, given, "s3", timed=False)
+
+
+def _distant(title, name, way, ask, given, scheme="http", timed=True):
+    def asked(draw):
+        return {"url": draw.served(name, way, scheme), "ask": ask, "given": given}
+
+    return Question(title, "distant", "distant", asked, files=(name,), timed=timed)
 
 
 def headers():

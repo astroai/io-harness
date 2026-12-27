@@ -343,3 +343,11 @@ size = 1865471040
 sha256 = "cc6b2d5884309494e39d26f22d4b5c0c5caaadf58e4277af58b2db14aa975176"
 large = true
 tests = "3,693,911 rows of 130 columns, 505 bytes each"
+
+[[file]]
+name = "CFITSIO-source"
+path = "source/fitsio-1.4.2.tar.gz"
+address = "https://files.pythonhosted.org/packages/3b/fd/53bfe8986f7b242fb5b66ddc9344fe67614102f44438415b0a8b32cf7f0a/fitsio-1.4.2.tar.gz"
+size = 4178786
+sha256 = "92a02f0e63d539d85ca5a185ae0cc8d40029270858275964ee2539ee0136f0c3"
+tests = "nothing: cfitsio.py compiles the library that is inside, and fitsverify"

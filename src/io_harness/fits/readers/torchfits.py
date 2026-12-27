@@ -1,5 +1,9 @@
 """torchfits, all versions from 1.4 on."""
 
+import os
+import shutil
+import tempfile
+
 import numpy as np
 import pyarrow as pa
 import torch
@@ -8,6 +12,8 @@ from torchfits import table
 from torchfits.data import FitsImageDataset, make_loader
 
 from io_harness.fits import contract
+
+DISTANT = f"{tempfile.gettempdir()}/io-harness-torchfits-{os.getpid()}"  # for copies of files from servers
 
 
 class Reader(contract.Reader):
@@ -20,6 +26,11 @@ class Reader(contract.Reader):
 
     def forget(self):
         torchfits.clear_all_caches()
+        shutil.rmtree(DISTANT, ignore_errors=True)
+
+    def distant(self, url, ask, given):
+        os.environ |= {"TORCHFITS_CACHE_DIR": DISTANT, "TORCHFITS_ALLOW_PRIVATE_HOSTS": "1"}  # as our server is
+        return ask, getattr(self, ask)(url, **given)
 
     def take(self, array):
         return torch.from_numpy(array)

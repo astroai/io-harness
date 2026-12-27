@@ -7,7 +7,7 @@ import filecmp
 import fitsio
 import numpy as np
 
-from io_harness import data
+from io_harness import data, server
 from io_harness.fits.readers.astropy import Reader as Astropy
 from io_harness.fits.readers.fitsio import Reader as Fitsio
 
@@ -45,6 +45,9 @@ def _before(path):
 
 class Reader(Fitsio):
     libraries = ("fitsio", "numpy", "astropy")
+
+    def distant(self, url, ask, given):
+        return ask, getattr(self, ask)(server.local(url), **given)
 
     # CFITSIO cannot read tables with compressed columns, but it can read the same table from before.
 
