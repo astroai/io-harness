@@ -13,8 +13,8 @@ def places(content):
 
 
 def edit(path, chance):
-    """Change a dataset with h5py: its numbers, which moves chunks that are packed, or where it lies. Tells what is new,
-    or None if there is nothing to change.
+    """Change a dataset with h5py: its numbers, which moves chunks that are packed, where it lies, or its name. Tells
+    what is new, or None if there is nothing to change.
     """
     import h5py
     import hdf5plugin  # noqa: F401
@@ -26,8 +26,15 @@ def edit(path, chance):
         if not found:
             return None
         name = max(chance.sample(found, min(3, len(found))), key=lambda one: file[one].nbytes)
-        data, how = file[name], chance.choice(("some", "noise", "noise", "anew", "beside"))
+        data, how = file[name], chance.choice(("some", "noise", "noise", "anew", "beside", "swapped"))
         values, some = data[()], np.random.default_rng(chance.getrandbits(64))
+        if how == "swapped":  # what is open under a name is something else now
+            other = chance.choice(found)
+            file.move(name, "for a moment")
+            if other != name:
+                file.move(other, name)
+            file.move("for a moment", other)
+            return f"{name} and {other} have each other's name"
         if how == "beside":  # what describes the group has to make room
             for i in range(chance.choice((1, 40))):
                 data.parent.create_dataset(f"new {i}", data=values.ravel()[:1000])
