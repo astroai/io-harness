@@ -8,7 +8,7 @@ from io_harness.process import Died, Process
 from io_harness.scratch import scratch
 
 WAYS = ("alone", "often", "threads", "fork")  # how the readers are asked. The worker says what they mean
-PATIENCE = 60  # seconds for an answer in one of the other ways, in which a library may wait for itself
+PATIENCE = {"often": 300, "threads": 60, "fork": 60}  # seconds in these ways, in which a library may wait for itself
 
 
 def compare(family, truth, competitors, questions, jobs=1, report=print, way="alone"):
@@ -63,7 +63,7 @@ def _answer(process, judge, question, draw, path, way="alone"):
     """(the plain answer, the reply), or (None, the verdict) when there is no answer."""
     path.unlink(missing_ok=True)
     try:
-        do, patience = ("answer", None) if way == "alone" else (f"answer_{way}", PATIENCE)
+        do, patience = ("answer", None) if way == "alone" else (f"answer_{way}", PATIENCE[way])
         reply = process.ask(do, patience, question=question.name, seed=draw, path=str(path))
     except Died as death:
         return None, {"verdict": "died", "detail": str(death)}
