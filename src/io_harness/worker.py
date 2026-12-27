@@ -238,7 +238,7 @@ def _cool(paths, timed, tries=8):
             raise RuntimeError(f"this system does not tell whether {paths[0]} is in the page cache")
         if not (warm := {path: share for path, share in shares.items() if share > 0.001}):
             return
-        time.sleep(0.01 << again)
+        time.sleep(0.01 * 2**again)
     path, share = next(iter(warm.items()))
     raise RuntimeError(f"{share:.1%} of {path} stays in the page cache. Something may have it mapped")
 

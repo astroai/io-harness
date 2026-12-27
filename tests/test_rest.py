@@ -4,7 +4,7 @@ import sys
 import numpy as np
 import pytest
 
-from io_harness import names, reader, report, stats
+from io_harness import names, reader, report, stats, worker
 from io_harness.question import cached, drop, fill
 
 
@@ -54,6 +54,18 @@ def test_a_dropped_file_is_cold(tmp_path):
 
 def takes(function):
     return names._takes(function)
+
+
+def test_a_cold_file_gets_more_than_one_try(tmp_path, monkeypatch):
+    path = tmp_path / "file"
+    path.write_bytes(bytes(5000))
+    arrives = iter([0.5, 0.01, 0])  # as when a server answers late to what was read ahead
+    monkeypatch.setattr(worker, "cached", lambda _: next(arrives))
+    worker._cool([path], timed=True)
+    assert next(arrives, None) is None
+    monkeypatch.setattr(worker, "cached", lambda _: 0.5)
+    with pytest.raises(RuntimeError, match=r"50.0% of .*file stays"):
+        worker._cool([path], timed=True, tries=2)
 
 
 @pytest.mark.parametrize(
