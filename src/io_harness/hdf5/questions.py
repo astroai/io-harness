@@ -320,6 +320,24 @@ def training():
             files=("Robomimic",),
             threads=threads,
         )
+    measured = ["actions", "obs/object", "obs/robot0_eef_pos", "obs/robot0_eef_quat", "obs/robot0_gripper_qpos"]
+    for threads, how in ((1, ""), (THREADS, f", {THREADS} threads")):
+        yield Question(
+            f"Robomimic-can: an epoch over windows of 16 steps, batches of 256{how}",
+            "training",
+            "epoch_of_windows",
+            lambda draw: {
+                "path": draw.file("Robomimic-can"),
+                "groups": [f"data/demo_{i}" for i in range(200)],
+                "names": measured,
+                "length": 16,
+                "size": 256,
+                "seed": draw.random.randrange(1000),
+            },
+            files=("Robomimic-can",),
+            threads=threads,
+            share=20_207,
+        )
     for name, many, n in (("Proteins", 4403, 256), ("Residues", 17, 4)):
         yield Question(
             f"{name}: {n} random samples, each a dataset",

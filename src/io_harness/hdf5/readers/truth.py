@@ -32,6 +32,16 @@ class Reader(H5py):
     def some_lists(self, dataset, rows):
         return [dataset[row] for row in rows]
 
+    def epoch_of_windows(self, path, groups, names, length, size, seed):
+        pieces = []
+        with h5py.File(path) as file:
+            for group in groups:
+                rows = {name: file[f"{group}/{name}"][()] for name in names}
+                for start in range(len(rows[names[0]]) - length + 1):
+                    pieces.append({name: some[start : start + length] for name, some in rows.items()})
+        batches = [pieces[at : at + size] for at in range(0, len(pieces), size)]
+        return [{name: np.stack([one[name] for one in batch]) for name in names} for batch in batches]
+
     def pieces(self, dataset, ranges):
         return [dataset[start:stop] for start, stop in ranges]
 

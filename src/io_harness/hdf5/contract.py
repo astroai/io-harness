@@ -12,13 +12,20 @@ import numpy as np
 
 from io_harness import reader
 
-IN_STEPS = ("each", "epoch", "attributes", "tree", "frame")  # several requests, between which a file may change
+IN_STEPS = (  # several requests, between which a file may change
+    "each",
+    "epoch",
+    "epoch_of_windows",
+    "attributes",
+    "tree",
+    "frame",
+)
 
 
 class Reader(reader.Reader):
     def finish(self, ask, answer):
         """An epoch may come in any order, but every row has to be there, with what belongs to it."""
-        if ask != "epoch":
+        if not ask.startswith("epoch"):
             return super().finish(ask, answer)
         found = []
         for batch in answer:
@@ -131,6 +138,10 @@ class Reader(reader.Reader):
         """All rows of some datasets once, in batches [{name: [size, ...]}, ...] that belong together, in an order for
         this seed. It may be less random than by chance: rows that are packed together may come close to each other.
         """
+        raise NotImplementedError
+
+    def epoch_of_windows(self, path, groups, names, length, size, seed):
+        """The same for all pieces of `length` neighbouring rows of the datasets GROUP/NAME, each from one group."""
         raise NotImplementedError
 
     def join(self, paths, name):

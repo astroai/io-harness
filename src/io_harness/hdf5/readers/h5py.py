@@ -139,6 +139,16 @@ class Reader(contract.Reader):
                 left = {name: some[order[full:]] for name, some in rows.items()}
         return batches
 
+    def epoch_of_windows(self, path, groups, names, length, size, seed):
+        """From memory, where all rows find room. To read each piece from the file takes seconds."""
+        with h5py.File(path) as file:
+            rows = {name: np.concatenate([file[f"{group}/{name}"][()] for group in groups]) for name in names}
+            ends = np.cumsum([len(file[f"{group}/{names[0]}"]) for group in groups])
+        starts = [np.arange(first, end - length + 1) for first, end in zip([0, *ends[:-1]], ends, strict=True)]
+        order = np.random.default_rng(seed).permutation(np.concatenate(starts))
+        places = [order[at : at + size, None] + np.arange(length) for at in range(0, len(order), size)]
+        return [{name: some[place] for name, some in rows.items()} for place in places]
+
     def join(self, paths, name):
         datasets = [h5py.File(path)[name] for path in paths]
         return datasets, np.cumsum([0, *map(len, datasets)])

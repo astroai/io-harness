@@ -89,6 +89,14 @@ sha256 = "fc880f4ff23c1c4d08d3fde0b4bf2b36c9bd3cacec179e58ca23e50865dde452"
 tests = "many episodes, small images without chunks"
 
 [[file]]
+name = "Robomimic-can"
+path = "robomimic-can.hdf5"
+address = "https://huggingface.co/datasets/robomimic/robomimic_datasets/resolve/74fa018461f479cd9fd15b924a16103012096203/v1.5/can/ph/low_dim_v15.hdf5"
+size = 46889752
+sha256 = "3f2eb92e0a5025d0095e866ac16cc8092d6a762abe27dec90dbaff9027282962"
+tests = "200 episodes with what a robot measures, each in 24 small datasets"
+
+[[file]]
 name = "NCEP"
 path = "pres.nc"
 address = "https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis2/surface/pres.sfc.2020.nc"

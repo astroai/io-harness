@@ -97,6 +97,9 @@ class Reader(models.Checkpoints, contract.Reader):
         samples = h5.Samples({name: file[name] for name in names})
         return list(samples.batches(size, shuffle=True, seed=seed))
 
+    def epoch_of_windows(self, path, groups, names, length, size, seed):
+        return list(self.open_windows(path, groups, names, length).batches(size, shuffle=True, seed=seed))
+
     def join(self, paths, name):
         return h5.join(paths, name)
 
