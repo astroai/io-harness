@@ -1,7 +1,7 @@
 """Give readers damaged copies of real files. They have to refuse them or answer, and must not crash, hang or take all
 memory.
 
-    io-harness damage FAMILY READER ... [--tries N] [--largest MB] [--keep FOLDER] [--live]
+    io-harness damage FAMILY READER ... [--tries N] [--first N] [--largest MB] [--keep FOLDER] [--live]
 
 The damage is drawn with a seed, so the same try damages the same file in the same way, and it goes where it hurts: into
 headers, sizes and indexes. A family can say where those are with `places(data)` in its damage.py. What the reader that
@@ -10,14 +10,21 @@ is the truth makes of the file is told too, but another answer is not a failure:
 With --live the files are whole when a reader opens them, and change afterwards: another program cuts them off, and in
 every second try it then writes the same content anew, as programs do that replace a file in its place. That happens
 between two requests or in the middle of one. The system kills whoever reads through a mapping without care there. A
-reader has to live, and to find the old answer once the content is back. In some tries the file keeps its length, and
-another program writes other numbers over it, and the old ones again. No answer may be a mix of the two.
+reader has to live, and to find the old answer once the content is back.
+
+In other tries the file stays whole, and another program writes other numbers over it, and the old ones again: without a
+pause, or once in each reading, at any moment of it. No answer may be a mix of the two. And in some, a file is changed
+between two requests by the library that it belongs to, which moves things around, while the reader still has it open.
+Then the old answer is right, and the new one.
 """
 
+import functools
+import itertools
 import mmap
 import os
 import random
 import re
+import select
 import shutil
 import threading
 import time
@@ -35,10 +42,14 @@ PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
 MEMORY = 12 << 30  # bytes of address space for a process, of which libraries such as PyTorch take several
 ROOM = 1 << 30  # bytes that an answer may take beyond ten times those that it takes when the file is whole
 FAILURES = ("crashed", "killed", "hung", "memory", "stale", "torn", "mixed")
+NOTHING = {"verdict": "not offered", "detail": "", "damage": ""}  # for a file or a reader that a try is not about
 NEAR = 1 << 20  # bytes at the end of a file, where it is cut off again and again
 LIVE = 0.15  # seconds for which a reader is asked again and again while its file changes
-OVERWRITTEN = 0.3  # part of the tries with files that change in which they get other numbers, and stay as long
-CHOICES = 6  # places from which on a file may get other numbers, until it is a good file with them as well
+MIDST = 0.5  # the same if a file gets other numbers once in each call
+LEAST = 6  # calls then, for readings that take longer
+KINDS = {"cut": 6, "overwritten": 2, "midst": 2, "edited": 2}  # what happens to files that change, and how often
+CHOICES = 12  # places where a file may get other numbers, until it is a good file with another answer
+ANEW = 0.6  # part of them in which the library of the format makes the other numbers
 TICK = 0.02  # seconds after which the time of a file is surely another one
 NUMBERS = (0, 1, 2, 0x7F, 0x80, 0xFF, 0x7FFF, 0xFFFF, 1 << 31, (1 << 31) - 1, (1 << 32) - 1, 1 << 62, (1 << 63) - 1, -1)
 
@@ -102,17 +113,17 @@ def _copy(source, folder, chance, places):
     return target, f"{done} in {victim.relative_to(target)}"
 
 
-def run(family, truth, competitors, questions, tries, jobs=1, keep=None, report=print, live=False):
+def run(family, truth, competitors, questions, tries, jobs=1, keep=None, report=print, live=False, kinds=KINDS):
     """[{question, reader, try, verdict, detail, damage}, ...], where the verdict is "refused", "same", "another" or
     "alone" for an answer that is that of the truth, another one, or given where the truth has none, or one of FAILURES.
     With `live` it is about the answer after the change, "stale" is a wrong one although the content is back, and
     "killed" is a crash because of a change in the middle of a request, and "torn" an answer with wrong numbers then.
+    `kinds` says what happens to the files then, and how often.
     """
-    work = _run_live if live else _run
+    work = functools.partial(_run_live, kinds) if live else _run
     with ThreadPoolExecutor(jobs) as pool:
         parts = [
-            pool.submit(work, family, truth, competitors, questions, range(i, tries, jobs), keep, report)
-            for i in range(jobs)
+            pool.submit(work, family, truth, competitors, questions, tries[i::jobs], keep, report) for i in range(jobs)
         ]
         return [entry for part in parts for entry in part.result()]
 
@@ -134,9 +145,10 @@ def suited(family, questions, largest):
 
 
 def _places(family):
-    if not (families.folder(family) / "damage.py").exists():
+    module = families.module(family, "damage") if (families.folder(family) / "damage.py").exists() else None
+    if not hasattr(module, "places"):
         return lambda path: ()
-    find, known = families.module(family, "damage").places, {}
+    find, known = module.places, {}
 
     def places(path):
         key = path.name, path.stat().st_size
@@ -205,9 +217,9 @@ def keep_file(path, folder, name):
         (shutil.copytree if path.is_dir() else shutil.copyfile)(path, folder / name)
 
 
-def _run_live(family, _, competitors, questions, tries, keep, report):
+def _run_live(kinds, family, truth, competitors, questions, tries, keep, report):
     found, steps = [], getattr(families.module(family, "contract"), "IN_STEPS", ())
-    with scratch() as folder:
+    with scratch() as folder, Process(family, truth, folder, PATIENCE) as editor:
         processes = [Process(family, one, folder, PATIENCE, MEMORY) for one in competitors]
         try:
             for number in tries:
@@ -216,9 +228,14 @@ def _run_live(family, _, competitors, questions, tries, keep, report):
                     question = chance.choice(questions)
                     place = folder / str(number)
                     place.mkdir()
-                    is_whole = question.ask not in steps and random.Random(f"how {number}").random() < OVERWRITTEN
-                    change = _overwritten if is_whole else _live
-                    entry = change(process, question, data.path(family, question.files[0]), place, chance)
+                    (kind,) = random.Random(f"how {number}").choices(list(kinds), kinds.values())
+                    source = data.path(family, question.files[0])
+                    if kind == "cut" or question.ask in steps:
+                        entry = _live(process, question, source, place, chance)
+                    elif kind == "edited":
+                        entry = _edited(process, editor, question, source, place, chance)
+                    else:
+                        entry = _overwritten(process, editor, question, source, place, chance, kind == "midst")
                     shutil.rmtree(place)
                     if entry["verdict"] != "not offered":
                         found.append(
@@ -233,10 +250,16 @@ def _run_live(family, _, competitors, questions, tries, keep, report):
     return found
 
 
-def _victim(source, place, chance):
-    """The path of a copy of a file or a folder, and of a file in it."""
+def _copied(source, place):
+    """The path of a copy of a file or a folder."""
     path = place / f"changing{source.suffix}"
     (shutil.copytree if source.is_dir() else shutil.copyfile)(source, path)
+    return path
+
+
+def _victim(source, place, chance):
+    """The same, and the path of a file in it."""
+    path = _copied(source, place)
     files = sorted(file for file in path.rglob("*") if file.is_file() and file.stat().st_size)
     return path, chance.choice(files) if files else path
 
@@ -272,7 +295,7 @@ def _live(process, question, source, place, chance):
     instead = {question.files[0]: str(path)}
     before = ask(process, question, place / "before.npz", instead)
     if before[0] != "answered":
-        return {"verdict": before[0], "detail": before[1], "damage": "nothing yet"}
+        return NOTHING if before[0] == "refused" else {"verdict": before[0], "detail": before[1], "damage": "none yet"}
     other = threading.Timer(chance.random() * LIVE, change)
     if is_between:
         change()
@@ -298,70 +321,152 @@ def _live(process, question, source, place, chance):
     return {"verdict": verdict, "detail": detail, "damage": done}
 
 
-def _overwritten(process, question, source, place, chance):
+def _overwritten(process, editor, question, source, place, chance, is_once):
     """The same for a file that another program writes over with other numbers, and back, again and again. Each of these
     is a single long write, during which the time of the file stays what it was at the beginning. An answer has to
-    come from one of the two versions, and not from both.
+    come from one of the two versions, and not from both. With `is_once` there is one write in each call.
     """
-    path, victim = _victim(source, place, chance)
-    content, instead = victim.read_bytes(), {question.files[0]: str(path)}
-    accepted = [str(place / "other.npz"), str(place / "first.npz")]
-    with open(victim, "r+b", buffering=0) as file:
+    path = _copied(source, place)
+    instead, accepted = {question.files[0]: str(path)}, [str(place / "first.npz"), str(place / "other.npz")]
+    first = ask(process, question, Path(accepted[0]), instead)
+    if first[0] != "answered":
+        return NOTHING
+    for _ in range(CHOICES):
+        versions, done = (_anew if chance.random() < ANEW else _flipped)(path, place, editor, chance)
+        _put(versions, 1)
+        second = ask(process, question, Path(accepted[1]), instead)
+        if second[0] == "answered" and answers.difference(first[2], second[2], question.rule):
+            break  # else the question is not about these bytes, or they are packed numbers and headers
+        _put(versions, 0)
+    else:
+        return NOTHING
+    _put(versions, 0)
 
-        def put(version):
-            time.sleep(TICK)
-            os.pwrite(file.fileno(), version, 0)
+    def change():
+        until = time.monotonic() + LIVE
+        while time.monotonic() < until:
+            _put(versions, 1, 0)
+            _put(versions, 0, 0)
+        _put(versions, 1)
+        _put(versions, 0)
 
-        for _ in range(CHOICES):
-            at = chance.randrange(len(content))
-            other = content[:at] + (np.frombuffer(content, "u1", offset=at) ^ 1).tobytes()
-            put(other)
-            if ask(process, question, Path(accepted[0]), instead)[0] == "answered":
-                break
-        else:  # packed numbers and headers are nonsense then
-            return {"verdict": "not offered", "detail": "", "damage": ""}
-        done = f"the last {len(content) - at} of {len(content)} bytes written over"
-        if source.is_dir():
-            done += f" in {victim.relative_to(path)}"
-        put(content)
-        before = ask(process, question, Path(accepted[1]), instead)
-        if before[0] != "answered":
-            return {"verdict": before[0], "detail": before[1], "damage": f"nothing yet, but {done} before"}
+    def change_once():
+        which = itertools.cycle((1, 0))
+        while not is_over.is_set():
+            if select.select([pipe], [], [], 0.05)[0]:
+                seconds = float(os.read(pipe, 4096).split()[-1])
+                _put(versions, next(which), chance.uniform(0, 1.1 * seconds))
+        _put(versions, 0)
 
-        def change():
-            until = time.monotonic() + LIVE
-            while time.monotonic() < until:
-                os.pwrite(file.fileno(), other, 0)
-                os.pwrite(file.fileno(), content, 0)
-            put(other)
-            put(content)
-
-        writer = threading.Thread(target=change)
-        writer.start()
-        try:
-            during = process.ask(
-                "answer_on", question=question.name, seed=0, instead=instead, seconds=LIVE * 0.9, accepted=accepted
-            )
-        except Died as death:
-            return {"verdict": "hung" if "no answer" in str(death) else "killed", "detail": str(death), "damage": done}
-        finally:
-            writer.join()
+    more = {"seconds": LIVE * 0.9}
+    if is_once:
+        done += " once in each call"
+        os.mkfifo(place / "calls")
+        pipe, is_over = os.open(place / "calls", os.O_RDWR), threading.Event()
+        more = {"seconds": MIDST, "pipe": str(place / "calls"), "pause": TICK, "least": LEAST}
+    writer = threading.Thread(target=change_once if is_once else change)
+    writer.start()
+    try:
+        during = process.ask("answer_on", question=question.name, seed=0, instead=instead, accepted=accepted, **more)
+    except Died as death:
+        return {"verdict": "hung" if "no answer" in str(death) else "killed", "detail": str(death), "damage": done}
+    finally:
+        if is_once:
+            is_over.set()
+        writer.join()
+        if is_once:
+            os.close(pipe)
     if "not_offered" in during:
-        return {"verdict": "not offered", "detail": "", "damage": done}
+        return NOTHING
     if during.get("wrong"):
         return {"verdict": "mixed", "detail": during["wrong"], "damage": done}
     verdict, detail, answer, _ = ask(process, question, place / "after.npz", instead)
     if verdict == "answered":
-        detail = answers.difference(before[2], answer, question.rule) or ""
+        detail = answers.difference(first[2], answer, question.rule) or ""
     verdict = verdict if verdict in ("crashed", "hung") else "stale" if detail else "same"
+    done += f", asked {during['asked']} times, {during['failed']} of them refused"
     return {"verdict": verdict, "detail": detail, "damage": done}
+
+
+def _files(path):
+    return [file for file in sorted(path.rglob("*")) if file.is_file()] if path.is_dir() else [path]
+
+
+def _flipped(path, place, editor, chance):
+    """({file: (its content, another one)}, what is new) with one bit of each byte changed, somewhere in the file."""
+    files = _files(path)
+    (victim,) = chance.choices(files, [file.stat().st_size for file in files])
+    content = victim.read_bytes()
+    at, end = sorted((chance.randrange(len(content)), chance.choice((len(content), chance.randrange(len(content))))))
+    other = content[:at] + (np.frombuffer(content[at:end], "u1") ^ 1).tobytes() + content[end:]
+    where = f" in {victim.relative_to(path)}" if path.is_dir() else ""
+    return {victim: (content, other)}, f"{end - at} of {len(content)} bytes written over{where}"
+
+
+def _anew(path, place, editor, chance):
+    """The same with what the library of the format makes of the file when it changes something."""
+    other = place / f"other{path.suffix}"
+    (shutil.copytree if path.is_dir() else shutil.copyfile)(path, other)
+    try:
+        done = editor.ask("edit", seed=chance.randrange(1 << 32), path=str(other)).get("done")
+    except Died:
+        done = None
+    pairs = zip(_files(path), _files(other), strict=False) if done else ()
+    versions = {one: (one.read_bytes(), another.read_bytes()) for one, another in pairs}
+    (shutil.rmtree if path.is_dir() else Path.unlink)(other)
+    versions = {one: both for one, both in versions.items() if both[0] != both[1]}
+    return versions, f"{done}, and all of that written over the file"
+
+
+def _put(versions, which, pause=TICK):
+    """Write one of the two contents into each file, each with a single write."""
+    time.sleep(pause)
+    for path, contents in versions.items():
+        file = os.open(path, os.O_WRONLY)
+        os.pwrite(file, contents[which], 0)
+        if len(contents[0]) != len(contents[1]):
+            os.ftruncate(file, len(contents[which]))
+        os.close(file)
+
+
+def _edited(process, editor, question, source, place, chance):
+    """The same for a file that its own library changes between two requests. `editor` is a process that has it."""
+    path = _copied(source, place)
+    instead = {question.files[0]: str(path)}
+    before = _reply(process, "hold", place / "held.npz", question=question.name, seed=0, instead=instead)
+    if before[0] != "answered":
+        return NOTHING if before[0] == "refused" else {"verdict": before[0], "detail": before[1], "damage": "none yet"}
+    time.sleep(TICK)
+    try:
+        edited = editor.ask("edit", seed=chance.randrange(1 << 32), path=str(path))
+    except Died as death:
+        edited = {"error": str(death)}
+    if not edited.get("done"):
+        return NOTHING
+    done = f"{edited['done']}, with its own library, between two requests"
+    now = _reply(process, "answer_held", place / "now.npz")
+    if now[0] == "refused":  # then it has to be right at least for whoever opens the file anew
+        now = ask(process, question, place / "now.npz", instead)
+    if now[0] != "answered":
+        return {"verdict": now[0], "detail": now[1], "damage": done}
+    if not answers.difference(before[2], now[2], question.rule):
+        return {"verdict": "same", "detail": "", "damage": done}
+    new = ask(editor, question, place / "new.npz", instead)
+    if new[0] != "answered":
+        return {"verdict": "another", "detail": new[1], "damage": done}
+    detail = answers.difference(new[2], now[2], question.rule) or ""
+    return {"verdict": "mixed" if detail else "another", "detail": detail, "damage": done}
 
 
 def ask(process, question, path, instead):
     """(verdict, detail, answer, peak of the memory)"""
+    return _reply(process, "answer", path, question=question.name, seed=0, instead=instead)
+
+
+def _reply(process, do, path, **request):
     path.unlink(missing_ok=True)
     try:
-        reply = process.ask("answer", question=question.name, seed=0, path=str(path), instead=instead)
+        reply = process.ask(do, path=str(path), **request)
     except Died as death:
         return "hung" if "no answer" in str(death) else "crashed", str(death), None, None
     if "not_offered" in reply:

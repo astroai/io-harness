@@ -15,6 +15,7 @@ import random
 import re
 import resource
 import signal
+import statistics
 import sys
 import threading
 import time
@@ -69,21 +70,28 @@ class Worker:
         answers.save(path, self.reader.finish(question.ask, got))
         return {"seconds": seconds, "peak": peak}
 
-    def answer_on(self, question, seed, instead, seconds, accepted=()):
-        """Answer once, and again for so many seconds, while somebody changes the file. Tells how often that failed, and
-        whether an answer had other numbers than the first one, although nothing else about it was different. If files
-        with `accepted` answers are given, each answer has to be one of these.
+    def answer_on(self, question, seed, instead, seconds, accepted=(), pipe=None, pause=0, least=1):
+        """Answer `least` times, and again for so many seconds, while somebody changes the file. Tells how often that
+        failed, and whether an answer had other numbers than the first one, although nothing else about it was
+        different. If files with `accepted` answers are given, each answer has to be one of these. A `pipe` gets a line
+        at the beginning of each call, with the seconds that it will take, and there is a pause before.
         """
         question, work = self._prepare(question, seed, instead)
         asked, failed, first, wrong = 0, 0, None, None
         accepted = [answers.load(path) for path in accepted]
         if accepted and any(Path(path).is_relative_to(self.folder) for path in self.paths):
             raise NotOffered("it reads copies, which can be a mix themselves")
-        until = time.perf_counter() + seconds
-        while not asked or time.perf_counter() < until:
+        took, start, until = [], time.perf_counter(), time.perf_counter() + seconds
+        while asked < least or time.perf_counter() < until:
             asked += 1
+            if pipe:
+                time.sleep(pause)
+                Path(pipe).write_text(f"{statistics.median(took or [0])}\n")
+                start = time.perf_counter()
             try:
-                got = answers.plain(self.reader.finish(question.ask, work()))
+                got = self.reader.finish(question.ask, work())
+                took.append(time.perf_counter() - start)
+                got = answers.plain(got)
             except Exception:
                 failed += 1
                 continue
@@ -94,6 +102,24 @@ class Worker:
             elif answers.are_alike(first, got):
                 wrong = wrong or answers.difference(first, got, question.rule)
         return {"asked": asked, "failed": failed, "wrong": wrong}
+
+    def hold(self, question, seed, path, instead):
+        """Answer, and keep what is open for `answer_held`."""
+        self.opened.pop(question, None)
+        question, work = self._prepare(question, seed, instead)
+        answers.save(path, self.reader.finish(question.ask, work()))
+        self.held = question, work
+        return {}
+
+    def answer_held(self, path):
+        """The same call once more, with what has been open since `hold`."""
+        question, work = self.held
+        answers.save(path, self.reader.finish(question.ask, work()))
+        return {}
+
+    def edit(self, seed, path):
+        """Change a file with the library that it belongs to, as the damage.py of the family does. Tells what is new."""
+        return {"done": families.module(self.family, "damage").edit(Path(path), random.Random(seed))}
 
     def answer_threads(self, question, seed, path):
         """The same, but several threads ask for it at the same moment, and all have to get the same."""

@@ -292,13 +292,35 @@ class Reader(right.Reader):
 """
 
 
-def test_a_mix_of_two_versions(toy, tmp_path):
-    (tmp_path / "slow.py").write_text(SLOW)
+KEEPING = """
+import numpy as np
+from toy.readers import right
+
+class Reader(right.Reader):
+    def numbers(self, path):
+        now = np.load(path)
+        self.first = getattr(self, "first", now[: len(now) // 2])
+        return np.concatenate([self.first, now[len(now) // 2 :]])
+"""
+
+
+@pytest.mark.parametrize(("code", "kind"), [(SLOW, "overwritten"), (SLOW, "midst"), (KEEPING, "edited")])
+def test_a_mix_of_two_versions(toy, tmp_path, code, kind):
+    (tmp_path / "mixing.py").write_text(code)
     output = tmp_path / "live.json"
-    slow = f"slow={tmp_path / 'slow.py'}@{sys.executable}"
-    asked = ["--truth", RIGHT, "--live", "-o", str(output), "-q", "all", "--tries", "20"]
-    assert cli.main(["damage", toy, slow, *asked])
+    mixing = f"mixing={tmp_path / 'mixing.py'}@{sys.executable}"
+    asked = ["--truth", RIGHT, "--live", "--kind", kind, "-o", str(output), "-q", "all", "--tries", "6"]
+    assert cli.main(["damage", toy, mixing, *asked])
     assert "mixed" in [entry["verdict"] for entry in json.loads(output.read_text())["entries"]]
+
+
+def test_a_file_that_its_own_library_changes(toy, tmp_path):
+    again, output = f"again={RIGHT.partition('=')[2]}", tmp_path / "live.json"
+    asked = ["--truth", RIGHT, "--live", "--kind", "edited", "-o", str(output), "-q", "all", "--tries", "3"]
+    assert not cli.main(["damage", toy, again, *asked])
+    (entry, *_) = json.loads(output.read_text())["entries"]
+    assert entry["verdict"] == "another"
+    assert entry["damage"].startswith("one more everywhere")
 
 
 LONELY = """

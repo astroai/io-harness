@@ -62,8 +62,11 @@ as the truth does. A crash, a hang, or a request for all memory is a failure, an
 With `--live` the files are whole at first and get shorter while the reader has them open, as when another program writes
 them anew. The system kills a reader there that maps files into its memory, unless it handles the signal.
 `examples/safe_map.c` shows how, without a jump out of the handler.
-In some of these tries the file keeps its length, and another program writes other numbers over it again and again. An
-answer may then be that of either version, but not a mix of both.
+In some of these tries another program writes other numbers over the whole file, and the old ones again: without a pause,
+or once in the middle of each reading. The other numbers come from one bit in each byte, or from the library of the
+format, which also packs them. An answer may then be that of either version, or an error, but not a mix of both. In
+others, that library changes the file in its place between two readings, and what was known of it is no longer true.
+`--kind` asks for one of these only. h5py, fitsio and Astropy mix two versions in about every fourth try.
 
     io-harness vary fits $NEW --tries 1000 --keep found    # files that are right, but unlike those of the archives
 

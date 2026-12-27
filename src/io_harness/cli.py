@@ -69,9 +69,13 @@ def _parser():
     damage_ = add("damage", _damage, "give them damaged files")
     damage_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
     damage_.add_argument("--tries", type=int, default=200, help="so many damaged files")
+    damage_.add_argument("--first", type=int, default=0, metavar="N", help="the number of the first one")
     damage_.add_argument("--largest", type=float, default=20, metavar="MB", help="take only files up to this size")
     damage_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
     damage_.add_argument("--live", action="store_true", help="change the files while they are read")
+    damage_.add_argument(
+        "--kind", choices=damage.KINDS, action="append", help="with --live, only change them like this"
+    )
     vary_ = add("vary", _vary, "give them files that are right but unlike the real ones")
     vary_.add_argument("-j", "--jobs", type=int, default=1, help="share the work among so many processes")
     vary_.add_argument("--tries", type=int, default=200, help="so many files")
@@ -123,8 +127,10 @@ def _damage(asked):
     chosen = damage.suited(asked.family, choose(asked.family, asked.questions), asked.largest * 1e6)
     if not chosen:
         raise ValueError("no question is about a file that is small enough")
-    more = asked.tries, asked.jobs, asked.keep, _progress, asked.live
-    found = damage.run(asked.family, truth, competitors, chosen, *more)
+    tries = range(asked.first, asked.first + asked.tries)
+    more = tries, asked.jobs, asked.keep, _progress, asked.live
+    kinds = dict.fromkeys(asked.kind, 1) if asked.kind else damage.KINDS
+    found = damage.run(asked.family, truth, competitors, chosen, *more, kinds)
     if asked.output:
         _save({"command": "damage", "family": Path(asked.family).name, "entries": found}, asked.output)
     print("\n".join(report.damage([one.name for one in competitors], found, asked.live)))
