@@ -6,6 +6,7 @@ import fsspec
 import h5py
 import hdf5plugin  # noqa: F401  adds the filters that many files need, such as Blosc and bitshuffle
 import numpy as np
+import vbz_h5py_plugin  # noqa: F401  adds that of nanopores
 
 from io_harness.arrays import native
 from io_harness.hdf5 import contract, weights
@@ -54,6 +55,21 @@ class Reader(contract.Reader):
         with h5py.File(path) as file:
             table = file[name].fields(names)[()]
         return {name: native(table[name]) for name in names}
+
+    def lists(self, path, name, field=None):
+        with h5py.File(path) as file:
+            found = file[name].fields(field)[()] if field else file[name][()]
+        return [native(one) for one in found]
+
+    def frame(self, path, key):
+        with h5py.File(path) as file:
+            table = file[key]
+            levels = range(table.attrs["axis1_nlevels"])
+            return {
+                "columns": np.char.decode(table["axis0"][()]).tolist(),
+                "index": [native(table[f"axis1_level{i}"][()])[native(table[f"axis1_label{i}"][()])] for i in levels],
+                "values": native(table["block0_values"][()]),
+            }
 
     def open(self, path, name):
         return h5py.File(path, rdcc_nbytes=CACHE, rdcc_nslots=100_003)[name]
@@ -146,9 +162,9 @@ class Reader(contract.Reader):
             for name, some in datasets.items()
         }
 
-    def open_each(self, path):
+    def open_each(self, path, inner=None):
         file = h5py.File(path)
-        return file, sorted(file)
+        return file, [f"{name}/{inner}" if inner else name for name in sorted(file)]
 
     def each(self, samples, numbers):
         file, names = samples

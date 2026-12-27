@@ -141,3 +141,25 @@ def _corners(path, version):
         for i in range(2):
             view[i] = source[7 * i]
         file.create_virtual_dataset("virtual", view, fillvalue=-1)
+
+
+def zfp(path, source):
+    """A field of the atmosphere as models store it, with three of the ways that ZFP has."""
+    import h5py
+    import hdf5plugin
+
+    ways = {"accuracy": {"accuracy": 0.01}, "rate": {"rate": 8}, "reversible": {"reversible": True}}
+    with h5py.File(source) as old, h5py.File(path, "w") as new:
+        field = old["pres"][()].astype("f4")
+        for name, way in ways.items():
+            new.create_dataset(name, data=field, chunks=(24, 73, 144), **hdf5plugin.Zfp(**way))
+
+
+def jpegls(path, source):
+    """The middle of a satellite image, packed as EUMETSAT does it with those of its satellites."""
+    import h5py
+    import hdf5plugin
+
+    with h5py.File(source) as old, h5py.File(path, "w") as new:
+        image = old["CMI"][3000:8000, 3000:8000].astype("u2")
+        new.create_dataset("CMI", data=image, chunks=(500, 500), **hdf5plugin.FciDecomp())

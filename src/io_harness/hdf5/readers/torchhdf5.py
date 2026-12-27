@@ -47,6 +47,19 @@ class Reader(models.Checkpoints, contract.Reader):
     def fields(self, path, name, names):
         return h5.File(path)[name].read(names, threads=self._threads)
 
+    def lists(self, path, name, field=None):
+        dataset = h5.File(path)[name]
+        return list(dataset.read([field] if field else None, threads=self._threads))
+
+    def frame(self, path, key):
+        table = h5.File(path)[key]
+        levels = range(table.attrs["axis1_nlevels"])
+        return {
+            "columns": table["axis0"][...],
+            "index": [_level(table[f"axis1_level{i}"][...], table[f"axis1_label{i}"][...]) for i in levels],
+            "values": table["block0_values"].read(threads=self._threads),
+        }
+
     def open(self, path, name):
         return h5.File(path, cache=CACHE)[name]
 
@@ -93,8 +106,9 @@ class Reader(models.Checkpoints, contract.Reader):
     def windows(self, samples, numbers):
         return samples[numbers]
 
-    def open_each(self, path):
-        return h5.Each(h5.File(path))
+    def open_each(self, path, inner=None):
+        file = h5.File(path)
+        return h5.Each(file, [f"{name}/{inner}" for name in sorted(file.keys())]) if inner else h5.Each(file)
 
     def each(self, samples, numbers):
         return samples[numbers]
@@ -152,6 +166,11 @@ class Reader(models.Checkpoints, contract.Reader):
         model, keras = empty
         h5.load_keras(model, keras)
         return model.state_dict()
+
+
+def _level(values, places):
+    """The value of an index in each row. Texts are a list."""
+    return [values[i] for i in places.tolist()] if isinstance(values, list) else values[places.long()]
 
 
 def _shape(dataset):

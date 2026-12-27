@@ -258,3 +258,121 @@ path = "fashion-mnist-parts"
 make = "parts"
 of = ["Fashion-MNIST"]
 tests = "one dataset in 200 files"
+
+[[file]]
+name = "Nanopore"
+path = "nanopore/strand_3_u.fast5"
+address = "https://zenodo.org/records/7459451/files/strand_3_u.fast5?download=1"
+size = 29310617
+sha256 = "fa39095e6dc3ce40134cadc611fdb6dd27764b094770dde463caa78f51747021"
+tests = "The raw signals of 1,000 RNA molecules, each in a group of its own, packed with VBZ"
+
+[[file]]
+name = "Nanopore-gzip"
+path = "nanopore/HCV_IVT_004_500.fast5"
+address = "https://zenodo.org/records/10989179/files/HCV_IVT_004_500_RANDOM_READS.fast5?download=1"
+size = 108570398
+sha256 = "931fba4dc599711c223338bf7fff46c7c6302ff284e41e9b7b82e87845bbafe4"
+tests = "500 long signals of a nanopore, packed with gzip"
+
+[[file]]
+name = "Eiger"
+path = "nexus/Therm_6_1_000001.h5"
+address = "https://zenodo.org/records/3385862/files/Therm_6_1_000001.h5?download=1"
+size = 18656993
+sha256 = "e4fea221e51412591cd2df5b098d8480d65b94f0982b176d3f28bc78df59d59e"
+tests = "NeXus: 3 frames of an X-ray detector, 4362 x 4148 pixels in one chunk each, bitshuffle with LZ4"
+
+[[file]]
+name = "Jungfrau"
+path = "nexus/lyso009a_0087.JF07T32V01_master_4img.h5"
+address = "https://zenodo.org/records/7017221/files/lyso009a_0087.JF07T32V01_master_4img.h5?download=1"
+size = 94937893
+sha256 = "4070fd3c456225fcdbe3be14701705fe1c3b663b5118a335f9e69d7c04f5d048"
+tests = "NeXus: 4 images of a detector, and 1,300 tiny datasets that say where its parts are"
+
+[[file]]
+name = "MATLAB-features"
+path = "matlab/HCTSA_catch22.mat"
+address = "https://zenodo.org/records/8098150/files/HCTSA_catch22.mat?download=1"
+size = 63497049
+sha256 = "6ea6f72cb70bb173940e420ddeb367405ed2a910acbbd7a8f44e8b11c2641b0c"
+tests = "MATLAB 7.3: cell arrays, which are 9,700 datasets behind references, and texts as uint16"
+
+[[file]]
+name = "MATLAB-sleep"
+path = "matlab/sleep-waves.mat"
+address = "https://zenodo.org/records/3975771/files/Figure_4c_d_Sleep_EEG_SO_waveform_number_slope_per_state.mat?download=1"
+size = 17516309
+sha256 = "556d7855d0bb747f87426c3566467d13feea223b1a900a64bee1d9966753f8cb"
+tests = "MATLAB 7.3: averaged waves of sleep, with the axes the other way round"
+
+[[file]]
+name = "Corals"
+path = "pandas/df_spectral_and_health_plosone.h5"
+address = "https://zenodo.org/records/4941834/files/df_spectral_and_health_plosone.h5?download=1"
+size = 114143916
+sha256 = "c4ee183a8119c6167b2365ea30870e78ad86955182b1dafe58bc54a1db5b1338"
+tests = "pandas: 18,666 spectra in the fixed format of HDFStore, with an index of two levels"
+
+[[file]]
+name = "Forecasts"
+path = "pandas/nwp_data.h5"
+address = "https://zenodo.org/records/4549296/files/nwp_data.h5?download=1"
+size = 72848328
+sha256 = "2d9c5a5a6d16e501acd5e510c7c2531e7aa08610d495ce441deeaf9ef3a0d2b6"
+tests = "pandas: a column of arrays, which it pickles into a list of bytes"
+
+[[file]]
+name = "EEG-tables"
+path = "pytables/sub000eeg.h5"
+address = "https://zenodo.org/records/6596516/files/sub000eeg.h5?download=1"
+size = 13175248
+sha256 = "a443057b4fda4271b7255d4d6c81b61cc31d503d942a8362320465ca761eb8c6"
+tests = "PyTables: a recording as tables with 39 fields"
+
+[[file]]
+name = "Mouse"
+path = "anndata/mob.sc.h5ad"
+address = "https://zenodo.org/records/14616561/files/mob.sc.h5ad?download=1"
+size = 58497139
+sha256 = "adab90ea15d203317824bb9b8ff447171d336c56fcc5b99a695274f8465a6d3c"
+tests = "AnnData: 12,640 cells in 31,600 small chunks of float64, and categories as texts of any length"
+
+[[file]]
+name = "PatchCamelyon"
+path = "pathology/camelyonpatch_level_2_split_valid_x.h5"
+address = "https://zenodo.org/records/7866648/files/camelyonpatch_level_2_split_valid_x.h5?download=1"
+size = 45317120
+sha256 = "34e1d7788f92546304951f72b5ba53a9daca75fc761c704beeeca0c68ced13c9"
+tests = "Images of 96 x 96 x 3 bytes without chunks"
+
+[[file]]
+name = "PatchCamelyon-labels"
+path = "pathology/camelyonpatch_level_2_split_valid_y.h5"
+address = "https://zenodo.org/records/7866648/files/camelyonpatch_level_2_split_valid_y.h5?download=1"
+size = 3687
+sha256 = "029b841c228c3c5dd3ff3daf368c5eb8c9fe09dbbf24e34ea05b1c6a9d056731"
+tests = "The labels of these images"
+
+[[file]]
+name = "Heart"
+path = "mri/cine_tpat_8_sedona.h5"
+address = "https://zenodo.org/records/807635/files/cine_tpat_8_sedona.h5?download=1"
+size = 54036368
+sha256 = "3c5d5a5aa53ff2d33f459da1d85a8366570085f8445fa3b4c453add9fe7d4851"
+tests = "ISMRMRD: raw data of an MRI scanner, a list of floats inside of a compound for each line"
+
+[[file]]
+name = "NCEP-zfp"
+path = "packed/ncep-zfp.h5"
+make = "zfp"
+of = ["NCEP"]
+tests = "The filter ZFP with a limit for the error, with a fixed rate, and without a loss"
+
+[[file]]
+name = "GOES-jpegls"
+path = "packed/goes-jpegls.h5"
+make = "jpegls"
+of = ["GOES"]
+tests = "The filter JPEG-LS, which weather satellites use"

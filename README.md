@@ -8,6 +8,12 @@ Asks libraries that read and write scientific files the same questions about the
 Each library, and each version of it, runs in a process and an environment of its own. So two versions of one library
 can compete, and one that crashes, hangs or eats all memory is a line in the report and not the end of the run.
 
+| family | what the questions are about |
+| --- | --- |
+| `fits` | images, compressed or not, and boxes from them. Headers. Tables, also packed ones. Writing and changing files, checked by fitsverify as well. Tables for pandas, Polars, Astropy and Arrow. Training sets. Steps before a model. Commands. Files on servers |
+| `hdf5` | arrays, tables, attributes and small parts of 14 kinds of files, from satellites to brains. Models of PyTorch and Keras. Training sets. Writing. Files on servers |
+| `visibilities` | Measurement Sets of versions 2 and 4, and uvfits, of 14 telescopes: whole observations, parts of them, channels, and what describes them |
+
 ## Use
 
 It needs Linux, Python 3.11 or later with NumPy, a C compiler, and [uv](https://docs.astral.sh/uv/), which installs the
@@ -122,7 +128,8 @@ repair wrong answers. `src/io_harness/fits/readers/fitsio.py` is a short example
 
 If others can install the library, put the file into `readers/`, and add an entry to `readers.toml`.
 
-**A question.** Add a `Question` to `questions.py` of the family. `question.py` explains the fields. If no method of the
+**A question.** Add a `Question` to `questions.py` of the family. `rule` says how exact the answer has to be: to the bit,
+or with a tolerance where a codec or the order of additions decides about the last digits. `question.py` explains the fields. If no method of the
 contract fits, add one with a docstring that says exactly what the answer is, and implement it in the truth reader.
 
 **A file.** Add an entry to `data.toml`: public, from a stable https address, with size and hash, and with what a careless

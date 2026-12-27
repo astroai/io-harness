@@ -61,6 +61,18 @@ class Reader(reader.Reader):
         """Some fields of a dataset with one axis of compounds, {name: array}."""
         raise NotImplementedError
 
+    def lists(self, path, name, field=None):
+        """All of a dataset whose items are arrays of different lengths, or of one such field of compounds, as a list of
+        arrays.
+        """
+        raise NotImplementedError
+
+    def frame(self, path, key):
+        """A table of pandas in its fixed format, whose columns are all numbers of one type: the names of the columns,
+        the levels of the index as one array for each, and the numbers, {"columns", "index", "values"}.
+        """
+        raise NotImplementedError
+
     # ---- parts of datasets ----
 
     def open(self, path, name):
@@ -133,8 +145,10 @@ class Reader(reader.Reader):
         """Some of these pieces, {name: [len(numbers), length, ...]}."""
         raise NotImplementedError
 
-    def open_each(self, path):
-        """For the next one: a file in which every dataset is a sample, in the order of their names."""
+    def open_each(self, path, inner=None):
+        """For the next one: a file in which every dataset is a sample, in the order of their names. Or every group is
+        one, with its dataset `inner`.
+        """
         raise NotImplementedError
 
     def each(self, samples, numbers):

@@ -68,9 +68,9 @@ class Reader(H5py):
     def windows(self, samples, numbers):
         return {name: some[numbers] for name, some in samples.items()}
 
-    def open_each(self, path):
+    def open_each(self, path, inner=None):
         with h5py.File(path) as file:
-            return [file[name][()] for name in sorted(file)]
+            return [(file[name][inner] if inner else file[name])[()] for name in sorted(file)]
 
     def each(self, samples, numbers):
         return [samples[number] for number in numbers]
