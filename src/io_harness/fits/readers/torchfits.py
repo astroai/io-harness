@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import tempfile
+import threading
 
 import numpy as np
 import pyarrow as pa
@@ -48,10 +49,13 @@ def _loader(images, size):
     return data.make_loader(images, batch_size=size, shuffle=False, num_workers=0)
 
 
+_PRINTING = threading.Lock()  # because a process has only one standard output
+
+
 def _command(*words, may_fail=False):
     """What the command `torchfits` prints, or None if it says no."""
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with _PRINTING, contextlib.redirect_stdout(out):
         code = main([str(word) for word in words])
     if code and not may_fail:
         raise RuntimeError(f"torchfits {words[0]} returned {code}")
