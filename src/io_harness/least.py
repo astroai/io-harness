@@ -10,6 +10,7 @@ import ctypes
 import functools
 import hashlib
 import os
+import platform
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,8 @@ from io_harness.question import cached, drop
 
 SOURCE = Path(__file__).with_name("least.c")
 FLAGS = ["-std=gnu17", "-O3", "-march=native", "-ffp-contract=off", "-Wall", "-Wextra", "-shared", "-fPIC", "-pthread"]
+if platform.machine() == "x86_64":  # compilers take half of the widest registers unless one asks for all
+    FLAGS.append("-mprefer-vector-width=512")
 MAP, STREAM, WHOLE, HELP, BLOCKS, LARGE = 1, 2, 4, 8, 16, 32  # as in least.c
 # A mapping saves a copy. It takes care when another program cuts the file off: see examples/safe_map.c.
 WAYS = (0, MAP) if int(os.environ.get("IO_HARNESS_MAPS", 1)) else (0,)
@@ -62,7 +65,7 @@ def _library():
         ("least_where", [address, long, long, long, long, ctypes.c_double, address, number], long),
         ("least_boxes", [address, long, long, number, address, long, long, long, number, address], number),
         ("least_pieces", [address, address, long, number, address], number),
-        ("least_bytes", [text, long, long, address], number),
+        ("least_files", [address, long, long, long, number, address], number),
         ("least_write", [text, text, long, address, long, number, long], number),
         ("least_put", [text, long, long, long, address, number], number),
         ("least_shift", [text, long, long, long], number),
@@ -262,11 +265,13 @@ def together(source, start, ranges, dtype, big_endian=True):
     return _quickest(source, ("pieces", len(ranges)), WAYS, work)
 
 
-def once(path, start, shape, dtype, big_endian=True):
-    """The same as `numbers` for a small file that is opened for it, and closed again."""
-    answer = np.empty(shape, dtype)
-    _checked(_library().least_bytes(os.fsencode(path), start, answer.nbytes, answer.ctypes.data), path)
-    return answer.byteswap(inplace=True) if big_endian and answer.itemsize > 1 else answer
+def files(paths, start, shape, dtype):
+    """The numbers [n, *shape] at one place in each of `n` small files, which are opened for it and closed again."""
+    answer = _new((len(paths), *shape), dtype)
+    names, items = (ctypes.c_char_p * len(paths))(*map(os.fsencode, paths)), int(np.prod(shape, dtype=int))
+    failed = _library().least_files(names, len(paths), start, items, answer.itemsize, answer.ctypes.data)
+    _checked(failed, f"one of {paths[0]}, ...")
+    return answer
 
 
 def write(path, header, array, padding):

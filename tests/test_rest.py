@@ -112,6 +112,12 @@ def test_the_report_tells_builds_apart(tmp_path, monkeypatch):
         code.write_text(text)
         found.append(Reader().versions()["a_package_of_mine"])
     assert found[0] == found[2] != found[1] and found[0].startswith("unknown (build ")
+    installed = tmp_path / "a_package_of_mine-1.2.dist-info"
+    installed.mkdir()
+    (installed / "METADATA").write_text("Metadata-Version: 2.1\nName: a_package_of_mine\nVersion: 1.2\n")
+    assert Reader().versions()["a_package_of_mine"].startswith("1.2 (build ")
+    (installed / "direct_url.json").write_text('{"url": "file:///a", "vcs_info": {"commit_id": "0123456789abcdef"}}')
+    assert Reader().versions()["a_package_of_mine"].startswith("1.2 at 01234567 (build ")
 
 
 def test_a_run_removes_what_killed_runs_left(tmp_path):

@@ -9,10 +9,19 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import itertools
+import json
 import sys
 from pathlib import Path
 
 from io_harness import family as families
+
+
+def _commit(name):
+    """The commit from which a library was installed, if pip or uv took it from a repository. While somebody works on a
+    library, many states of it have the same version.
+    """
+    source = importlib.metadata.distribution(name).read_text("direct_url.json")
+    return json.loads(source or "{}").get("vcs_info", {}).get("commit_id", "")[:8]
 
 
 def _build(name):
@@ -36,6 +45,8 @@ class Reader:
         for name in self.libraries:
             try:
                 found[name] = importlib.metadata.version(name)
+                if commit := _commit(name):
+                    found[name] += f" at {commit}"
             except importlib.metadata.PackageNotFoundError:
                 found[name] = "unknown"
         for name in self.builds:

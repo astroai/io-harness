@@ -482,13 +482,25 @@ int least_pieces(const struct source *source, const int64_t *piece, int64_t n, i
     return 0;
 }
 
-/* Some bytes of a file as they are. */
-int least_bytes(const char *path, int64_t start, int64_t bytes, char *to) {
-    struct source source = {open(path, O_RDONLY | O_CLOEXEC), 0, NULL, 0};
-    if (source.file < 0)
-        return -1;
-    int failed = get(&source, to, bytes, start);
-    return close(source.file) || failed ? -1 : 0;
+/* The same place in each of some small files, `items` big-endian numbers. A size of 1 only copies. */
+int least_files(char *const *paths, int64_t files, int64_t start, int64_t items, int size, char *to) {
+    char piece[PIECE];
+    int64_t bytes = items * size;
+    for (int64_t i = 0; i < files; i++, to += bytes) {
+        struct source source = {open(paths[i], O_RDONLY | O_CLOEXEC), 0, NULL, 0};
+        if (source.file < 0)
+            return -1;
+        int failed = 0;
+        for (int64_t at = 0; at < bytes && !failed; at += PIECE) {
+            int64_t some = bytes - at < PIECE ? bytes - at : PIECE;
+            failed = get(&source, size == 1 ? to + at : piece, some, start + at);
+            if (size > 1 && !failed)
+                copy(to + at, piece, some / size, size);
+        }
+        if (close(source.file) || failed)
+            return -1;
+    }
+    return 0;
 }
 
 /* A new file with a header and big-endian items. */

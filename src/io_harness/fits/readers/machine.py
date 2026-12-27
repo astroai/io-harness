@@ -11,6 +11,7 @@ in which Python itself takes most of the time, such as a single small box.
 
 import functools
 import http.client
+import itertools
 import os
 import re
 import urllib.parse
@@ -36,23 +37,29 @@ ONES = 0xFFFFFFFF  # the sum of all words of an HDU with a right checksum
 
 class Reader(contract.Reader):
     def __init__(self):
-        self._sources, self._connections, self._threads = {}, {}, 1
+        self._sources, self._seen, self._connections, self._threads = {}, {}, {}, 1
 
     def threads(self, n):
         self._threads = n
 
     def forget(self):
-        self._sources.clear()
+        self._sources.clear(), self._seen.clear()
 
     def _source(self, path):
+        """The file, which stays open from the second request on. To hold one that nobody asks for again costs time when
+        it lets go: by then somebody may have removed the file, and its pages have to go as well.
+        """
         now = os.stat(path)
         now = now.st_ino, now.st_size, now.st_mtime_ns
         was, source = self._sources.pop(path, (None, None))
         if was != now:
             source = least.Source(path)
-        self._sources[path] = now, source
-        if len(self._sources) > OPEN:
-            del self._sources[next(iter(self._sources))]
+        if self._seen.get(path) == now:
+            self._sources[path] = now, source
+        self._seen[path] = now
+        for known in self._sources, self._seen:
+            if len(known) > OPEN:
+                del known[next(iter(known))]
         return source
 
     def finish(self, ask, answer):
@@ -72,7 +79,7 @@ class Reader(contract.Reader):
             return least.numbers(source, start, shape, dtype, self._threads, scale=scale)
 
     def images(self, paths, hdu):
-        return [least.once(path, *_pixels(path, os.stat(path).st_size, hdu)) for path in paths]
+        return [one for some, place in _alike(paths, _pixels, hdu) for one in least.files(some, *place)]
 
     def cutouts(self, path, hdu, corners, size):
         source = self._source(path)
@@ -114,12 +121,8 @@ class Reader(contract.Reader):
         return Silent()
 
     def values(self, paths, hdu, keywords):
-        def header(path):
-            values, start = _layout(path, os.stat(path).st_size, hdu)
-            return least.once(path, values["at"], (start - values["at"],), "u1")
-
-        for path in paths:
-            header(path)
+        for some, place in _alike(paths, _header, hdu):
+            least.files(some, *place)
         return Silent()
 
     def columns(self, path, hdu, names):
@@ -350,6 +353,19 @@ def _same(function):
 def _layout(path, size, hdu):
     """(the values in the header, where the data begin)"""
     return _find(path, hdu)
+
+
+@_same
+def _header(path, size, hdu):
+    """The same as `_pixels` for the bytes of a header."""
+    values, start = _layout(path, size, hdu)
+    return values["at"], (start - values["at"],), "u1"
+
+
+def _alike(paths, where, hdu):
+    """[(neighbours in `paths` with the same size, what `where` says about them), ...]"""
+    groups = itertools.groupby(paths, lambda path: os.stat(path).st_size)
+    return [(some, where(some[0], size, hdu)) for size, some in ((size, list(group)) for size, group in groups)]
 
 
 @_same

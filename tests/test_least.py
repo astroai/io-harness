@@ -24,6 +24,18 @@ def test_finds_the_numbers_in_every_way(image, dtype):
     assert all(np.array_equal(box, pixels[y : y + 64, x : x + 64]) for (y, x), box in zip(corners, boxes, strict=True))
 
 
+@pytest.mark.parametrize("dtype", ["u1", "i2", "f8"])
+def test_reads_the_same_place_in_many_files(image, dtype):
+    folder, pixels = image[0].parent, image[1].astype(dtype)
+    paths = [folder / f"{i}" for i in range(3)]
+    for i, path in enumerate(paths):
+        path.write_bytes(b"xyz" + (pixels + i).astype(pixels.dtype.newbyteorder(">")).tobytes())
+    found = least.files(paths, 3, pixels.shape, dtype)
+    assert all(np.array_equal(one, (pixels + i).astype(dtype)) for i, one in enumerate(found))
+    with pytest.raises(OSError, match="cannot read"):
+        least.files([*paths, folder / "none"], 3, pixels.shape, dtype)
+
+
 @pytest.mark.parametrize("way", [stores | how for stores in (0, least.STREAM, least.BLOCKS) for how in (0, least.MAP)])
 @pytest.mark.parametrize("shift", [0, 4, 6, 1])
 def test_each_way_of_writing_to_memory(image, monkeypatch, way, shift):
