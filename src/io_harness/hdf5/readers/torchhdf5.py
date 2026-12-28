@@ -24,7 +24,8 @@ class Reader(models.Checkpoints, contract.Reader):
 
     def attributes(self, path):
         file = h5.File(path)
-        things = [("", file), *file.walk()]
+        kinds = h5.Dataset, h5.Group
+        things = [("", file), *(one for one in file.walk() if isinstance(one[1], kinds))]
         found = {
             name: {key: value for key, value in thing.attrs.items() if not _points(value)} for name, thing in things
         }
@@ -52,13 +53,9 @@ class Reader(models.Checkpoints, contract.Reader):
         return list(dataset.read([field] if field else None, threads=self._threads))
 
     def frame(self, path, key):
-        table = h5.File(path)[key]
-        levels = range(table.attrs["axis1_nlevels"])
-        return {
-            "columns": table["axis0"][...],
-            "index": [_level(table[f"axis1_level{i}"][...], table[f"axis1_label{i}"][...]) for i in levels],
-            "values": table["block0_values"].read(threads=self._threads),
-        }
+        table = _new("load_frame")(path, key, threads=self._threads)
+        levels = table.index.values() if isinstance(table.index, dict) else [table.index]
+        return {"columns": list(table), "index": list(map(_level, levels)), "values": table.tensor(dtype="float64")}
 
     def open(self, path, name):
         return h5.File(path, cache=CACHE)[name]
@@ -119,6 +116,66 @@ class Reader(models.Checkpoints, contract.Reader):
     def each(self, samples, numbers):
         return samples[numbers]
 
+    def decoded(self, path, name):
+        return self.open_decoded(path, name)[...]
+
+    def open_decoded(self, path, name):
+        return _new("Decoded")(h5.File(path, cache=CACHE, threads=self._threads)[name])
+
+    def decoded_boxes(self, dataset, starts, size):
+        return dataset.crops(starts, size)
+
+    def matlab_table(self, path, name, names):
+        table = _new("load_matlab")(path, name, threads=self._threads)
+        return {name: table[name] for name in names}
+
+    def open_sparse(self, path, name):
+        return _new("SparseRows")(h5.File(path, cache=CACHE, threads=self._threads)[name])
+
+    def dense_rows(self, matrix, rows):
+        return matrix.read(rows, dtype="float32")
+
+    def append(self, path, name, piece):
+        with self._changed(path) as file:
+            file[name].append(piece)
+        return path
+
+    def replace(self, path, name, rows, piece):
+        with self._changed(path) as file:
+            file[name][rows] = piece
+        return path
+
+    def add(self, path, arrays):
+        with self._changed(path) as file:
+            for name, array in arrays.items():
+                file[name] = array
+        return path
+
+    def overwrite(self, path, numbers, arrays):
+        with self._changed(path) as file:
+            names = sorted(file.keys())
+            for number, array in zip(numbers, arrays, strict=True):
+                file[names[number]][...] = array
+        return path
+
+    def remove(self, path, numbers):
+        with self._changed(path) as file:
+            names = sorted(file.keys())
+            for number in numbers:
+                del file[names[number]]
+        return path
+
+    def describe(self, path, numbers, attributes):
+        with self._changed(path) as file:
+            names = sorted(file.keys())
+            for number, some in zip(numbers, attributes, strict=True):
+                file[names[number]].attrs.update(some)
+        return path
+
+    def _changed(self, path):
+        _new("Decoded")  # as old as changes are
+        return h5.File(path, "r+", threads=self._threads)
+
     def write(self, path, arrays, codec, chunks):
         how = {"compression": codec, "level": 4, "shuffle": True} if codec else {}
         with h5.Writer(path, threads=self._threads) as file:
@@ -174,9 +231,19 @@ class Reader(models.Checkpoints, contract.Reader):
         return model.state_dict()
 
 
-def _level(values, places):
-    """The value of an index in each row. Texts are a list."""
-    return [values[i] for i in places.tolist()] if isinstance(values, list) else values[places.long()]
+def _level(index):
+    """What each row is called. An index with several levels has the names of each once, and which one a row has."""
+    if not hasattr(index, "codes"):
+        return index
+    names = index.names
+    return [names[i] for i in index.codes.tolist()] if isinstance(names, list) else names[index.codes.long()]
+
+
+def _new(name):
+    """A function of torchhdf5 that its first versions do not have."""
+    if not hasattr(h5, name):
+        raise NotImplementedError
+    return getattr(h5, name)
 
 
 def _shape(dataset):

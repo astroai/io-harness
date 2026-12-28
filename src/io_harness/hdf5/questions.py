@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from io_harness.hdf5 import fields
+from io_harness.hdf5 import fields, programs
 from io_harness.question import THREADS, Question, in_three_ways
 
 # Datasets with one kind of storage each, and boxes in them of the size that one uses at once.
@@ -31,6 +31,7 @@ def questions():
         *models(),
         *replaced(),
         *fields.questions(),
+        *programs.questions(),
         *large(),
     ]
 

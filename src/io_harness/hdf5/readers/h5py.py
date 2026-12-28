@@ -192,6 +192,60 @@ class Reader(contract.Reader):
                 file.create_dataset(name, data=array, **how)
         return path
 
+    def open_sparse(self, path, name):
+        """The positions of all rows are kept in memory, the rest stays in the file."""
+        group = h5py.File(path, rdcc_nbytes=CACHE, rdcc_nslots=100_003)[name]
+        width = group.attrs["shape"][1] if "shape" in group.attrs else group["shape"][0]
+        return group["indptr"][()], group["indices"], group["data"], int(width)
+
+    def dense_rows(self, matrix, rows):
+        ends, inside, values, width = matrix
+        answer = np.zeros((len(rows), width), "f4")
+        for one, row in zip(answer, rows, strict=True):
+            some = slice(ends[row], ends[row + 1])
+            one[inside[some]] = values[some]
+        return answer
+
+    def append(self, path, name, piece):
+        with h5py.File(path, "r+") as file:
+            dataset = file[name]
+            n = len(dataset)
+            dataset.resize(n + len(piece), axis=0)
+            dataset[n:] = piece
+        return path
+
+    def replace(self, path, name, rows, piece):
+        with h5py.File(path, "r+") as file:
+            file[name][rows] = piece
+        return path
+
+    def add(self, path, arrays):
+        with h5py.File(path, "r+") as file:
+            for name, array in arrays.items():
+                file[name] = array
+        return path
+
+    def overwrite(self, path, numbers, arrays):
+        with h5py.File(path, "r+") as file:
+            names = sorted(file)
+            for number, array in zip(numbers, arrays, strict=True):
+                file[names[number]][...] = array
+        return path
+
+    def remove(self, path, numbers):
+        with h5py.File(path, "r+") as file:
+            names = sorted(file)
+            for number in numbers:
+                del file[names[number]]
+        return path
+
+    def describe(self, path, numbers, attributes):
+        with h5py.File(path, "r+") as file:
+            names = sorted(file)
+            for number, some in zip(numbers, attributes, strict=True):
+                file[names[number]].attrs.update(some)
+        return path
+
     def state(self, path):
         found = weights.read(path)
         if any(isinstance(one, tuple) for one in found.values()):

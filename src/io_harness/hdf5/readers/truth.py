@@ -5,6 +5,7 @@ import shutil
 import zipfile
 
 import h5py
+import matio
 import numpy as np
 import torch
 
@@ -13,6 +14,7 @@ from io_harness.arrays import native
 from io_harness.hdf5 import models
 from io_harness.hdf5.readers.h5py import Reader as H5py
 from io_harness.hdf5.readers.h5py import datasets
+from io_harness.hdf5.readers.matio import column
 
 
 class Reader(H5py):
@@ -88,6 +90,43 @@ class Reader(H5py):
 
     def each(self, samples, numbers):
         return [samples[number] for number in numbers]
+
+    # ---- what files of other programs mean ----
+
+    def decoded(self, path, name):
+        with h5py.File(path) as file:
+            dataset = file[name]
+            about = {key: dataset.attrs[key][0] for key in ("scale_factor", "add_offset", "_FillValue")}
+            numbers, about["type"] = native(dataset[()]), "i2"
+            if dataset.attrs.get("_Unsigned") == b"true":
+                numbers = numbers.astype("u2")
+                about["_FillValue"] = about["_FillValue"].astype("u2")
+            least, most = np.asarray(dataset.attrs.get("valid_range", (-np.inf, np.inf)))
+        found = numbers * about["scale_factor"].astype("f8") + about["add_offset"]
+        found[(numbers == about["_FillValue"]) | (numbers < least) | (numbers > most)] = np.nan
+        return found.astype("f4")
+
+    open_decoded = decoded
+    decoded_boxes = boxes
+
+    def matlab_table(self, path, name, names):
+        found = matio.load_from_mat(path, variable_names=[name])[name]
+        return {name: column(found[name]) for name in names}
+
+    def open_sparse(self, path, name):
+        with h5py.File(path) as file:
+            group = file[name]
+            return [group[part][()] for part in ("indptr", "indices", "data")], (
+                group.attrs["shape"][1] if "shape" in group.attrs else group["shape"][0]
+            )
+
+    def dense_rows(self, matrix, rows):
+        (ends, inside, values), width = matrix
+        found = np.zeros((len(rows), width), "f4")
+        for i, row in enumerate(rows):
+            for at in range(ends[row], ends[row + 1]):
+                found[i, inside[at]] += values[at]
+        return found
 
     # ---- models: the truth is what was there before anybody wrote it ----
 

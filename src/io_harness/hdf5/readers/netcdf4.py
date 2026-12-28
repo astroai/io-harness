@@ -15,9 +15,9 @@ class Reader(contract.Reader):
     def versions(self):
         return super().versions() | {"hdf5": netCDF4.__hdf5libversion__}
 
-    def _variable(self, path, name):
-        file = netCDF4.Dataset(path, auto_complex=True)
-        file.set_auto_maskandscale(False)
+    def _variable(self, path, name, mode="r", decoded=False):
+        file = netCDF4.Dataset(path, mode, auto_complex=True)
+        file.set_auto_maskandscale(decoded)
         *groups, name = name.split("/")
         for group in groups:
             file = file[group]
@@ -43,3 +43,30 @@ class Reader(contract.Reader):
 
     def pieces(self, dataset, ranges):
         return [native(dataset[start:stop]) for start, stop in ranges]
+
+    def decoded(self, path, name):
+        return np.ma.filled(self._variable(path, name, decoded=True)[...], np.nan)
+
+    def open_decoded(self, path, name):
+        variable = self._variable(path, name, decoded=True)
+        variable.set_var_chunk_cache(size=CACHE, nelems=100_003)
+        return variable
+
+    def decoded_boxes(self, dataset, starts, size):
+        places = [tuple(map(slice, start, np.add(start, size))) for start in starts]
+        return np.stack([np.ma.filled(dataset[place], np.nan) for place in places])
+
+    # A variable can have the attribute least_significant_digit. Then netCDF4 rounds what it writes, and h5py does not.
+
+    def append(self, path, name, piece):
+        variable = self._variable(path, name, "a")
+        n = len(variable)
+        variable[n : n + len(piece)] = piece
+        variable.group().close()
+        return path
+
+    def replace(self, path, name, rows, piece):
+        variable = self._variable(path, name, "a")
+        variable[rows] = piece
+        variable.group().close()
+        return path

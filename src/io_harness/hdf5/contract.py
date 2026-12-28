@@ -3,7 +3,8 @@
 A dataset is named by its path without the slash at the beginning, "group/dataset". Numbers come in the type of the file
 and in the byte order of the machine. The booleans of h5py and pandas, which are enumerations of FALSE and TRUE, are
 truth values, and compounds of the numbers r and i are complex numbers. Nothing is scaled, also not what the conventions
-of netCDF ask to scale. Text comes without the zeros or blanks that fill it up.
+of netCDF ask to scale. Only the questions about what files of other programs mean want more. Text comes without the
+zeros or blanks that fill it up.
 """
 
 import hashlib
@@ -170,6 +171,64 @@ class Reader(reader.Reader):
 
     def each(self, samples, numbers):
         """Some of these datasets, as a list."""
+        raise NotImplementedError
+
+    # ---- what files of other programs mean ----
+
+    def decoded(self, path, name):
+        """What the numbers of a dataset of netCDF stand for, with their scale and offset, and NaN where there is
+        nothing. For whole numbers of two bytes with a scale of float32 that is float32.
+        """
+        raise NotImplementedError
+
+    def open_decoded(self, path, name):
+        """Whatever the library wants to keep for the next one."""
+        raise NotImplementedError
+
+    def decoded_boxes(self, dataset, starts, size):
+        """Boxes of such a dataset, one array [box, ...]."""
+        raise NotImplementedError
+
+    def matlab_table(self, path, name, names):
+        """Some columns of a table of MATLAB, {name: column}. A column of numbers is an array with one axis, one of
+        texts a list, and one of cells a list of arrays, which have two axes as everything in MATLAB.
+        """
+        raise NotImplementedError
+
+    def open_sparse(self, path, name):
+        """For the next one: a matrix with a row for each cell, stored by rows without the zeros, as AnnData or 10x
+        Genomics do it.
+        """
+        raise NotImplementedError
+
+    def dense_rows(self, matrix, rows):
+        """Some of its rows as float32, with all zeros."""
+        raise NotImplementedError
+
+    # ---- changes in a file that is there. All of them return its path ----
+
+    def append(self, path, name, piece):
+        """Put rows behind those of a dataset."""
+        raise NotImplementedError
+
+    def replace(self, path, name, rows, piece):
+        """Write other numbers into some rows. Their places ascend."""
+        raise NotImplementedError
+
+    def add(self, path, arrays):
+        """Write new datasets, {name: array}."""
+        raise NotImplementedError
+
+    def overwrite(self, path, numbers, arrays):
+        """Write other numbers into some of the datasets of a file. These are their places in the alphabet, from 0."""
+        raise NotImplementedError
+
+    def remove(self, path, numbers):
+        """Delete some of the datasets, which are named in the same way."""
+        raise NotImplementedError
+
+    def describe(self, path, numbers, attributes):
+        """Write attributes of some of the datasets, a dictionary for each."""
         raise NotImplementedError
 
     # ---- models of PyTorch, for which torch.save and safetensors have formats of their own ----
