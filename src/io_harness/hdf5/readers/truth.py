@@ -101,7 +101,8 @@ class Reader(H5py):
             if dataset.attrs.get("_Unsigned") == b"true":
                 numbers = numbers.astype("u2")
                 about["_FillValue"] = about["_FillValue"].astype("u2")
-            least, most = np.asarray(dataset.attrs.get("valid_range", (-np.inf, np.inf)))
+            limits = [dataset.attrs.get(key, one) for key, one in (("valid_min", -np.inf), ("valid_max", np.inf))]
+            least, most = np.ravel(dataset.attrs.get("valid_range", limits))
         found = numbers * about["scale_factor"].astype("f8") + about["add_offset"]
         found[(numbers == about["_FillValue"]) | (numbers < least) | (numbers > most)] = np.nan
         return found.astype("f4")

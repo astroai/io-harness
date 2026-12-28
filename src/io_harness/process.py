@@ -83,7 +83,11 @@ class Process:
     def _death(self):
         code = self._process.wait()
         self._process = None
-        return Died(f"crashed with {signal.Signals(-code).name}" if code < 0 else f"ended with status {code}")
+        if code < 0:
+            return Died(f"crashed with {signal.Signals(-code).name}")
+        # For instance a panic of a library in Rust, which is no Exception for Python. The last line says what it was.
+        last = self.log.read_text(errors="replace").strip().rpartition("\n")[2]
+        return Died(f"ended with status {code}" + (f": {last[:300]}" if last else ""))
 
     def _signal(self, number):
         """To the worker and to what it has started."""

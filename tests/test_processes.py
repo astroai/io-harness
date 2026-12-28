@@ -140,10 +140,34 @@ def test_a_reader_that_fails_closes_its_files_before_the_others_go_on(monkeypatc
     assert seen[:3] == ["bad", "bad closes", "good"]
 
 
+LEAVING = """
+from toy.readers import right
+
+
+class Panic(BaseException):
+    pass
+
+
+class Reader(right.Reader):
+    def numbers(self, path):
+        raise Panic("at 4096")
+"""
+
+
 def test_a_reader_works_again_after_its_death(wrong):
     with pytest.raises(Died, match="no answer in 2 s"):
         wrong.ask("answer", question="part", seed=0, path=str(wrong.folder / "x"))
     assert "seconds" in wrong.ask("answer", question="all", seed=0, path=str(wrong.folder / "x"))
+
+
+def test_a_reader_that_leaves_says_why(toy, tmp_path):
+    (tmp_path / "leaving.py").write_text(LEAVING)
+    leaving = Competitor("leaving", str(tmp_path / "leaving.py"), sys.executable)
+    with (
+        Process(toy, leaving, tmp_path) as process,
+        pytest.raises(Died, match=r"^ended with status 1: .*Panic: at 4096$"),
+    ):
+        process.ask("answer", question="all", seed=0, path=str(tmp_path / "x"))
 
 
 def test_a_reader_is_stopped_while_nobody_asks(wrong):
