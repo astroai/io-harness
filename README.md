@@ -14,6 +14,9 @@ can compete, and one that crashes, hangs or eats all memory is a line in the rep
 | `hdf5` | arrays, tables, attributes and small parts of 14 kinds of files, from satellites to brains. What the files of netCDF, MATLAB, pandas and AnnData mean. Models of PyTorch and Keras. Training sets. Writing and changing. Files on servers |
 | `visibilities` | Measurement Sets of versions 2 and 4, and uvfits, of 14 telescopes: whole observations, parts of them, channels, and what describes them |
 
+[The census](census/README.md) counts which codecs, layouts and tile shapes the FITS files of public archives really have,
+over 1,512 files, and so which questions about them matter most.
+
 ## Use
 
 It needs Linux, Python 3.11 or later with NumPy, a C compiler, and [uv](https://docs.astral.sh/uv/), which installs the

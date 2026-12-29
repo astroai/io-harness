@@ -1,0 +1,99 @@
+uri,host,bytes,wrapper,end,hdus,stored,kind,codec,bitpix,shape,ztile,quantiz,blocksize,bytepix,smooth,scale,descriptor,columns,notes
+Pan-STARRS stack,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.fits,65520000,,complete,1,2880,empty,,16,,,,,,,,,,
+Pan-STARRS stack,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.fits,65520000,,complete,1,65517120,tiled image,RICE_1,16,6240x6243,6240x1,,32,2,,,P,,ZBLANK BZERO BSCALE
+Pan-STARRS stack weight,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.wt.fits,49236480,,complete,1,2880,empty,,16,,,,,,,,,,
+Pan-STARRS stack weight,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.wt.fits,49236480,,complete,1,49204800,tiled image,RICE_1,16,6240x6243,6240x1,,32,2,,,P,,ZBLANK BZERO BSCALE
+Pan-STARRS stack weight,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.wt.fits,49236480,,complete,1,28800,image,,-32,11x11,,,,,,,,,
+Pan-STARRS stack mask,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.mask.fits,711360,,complete,1,2880,empty,,16,,,,,,,,,,
+Pan-STARRS stack mask,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.stk.r.unconv.mask.fits,711360,,complete,1,708480,tiled image,GZIP_1,16,6240x6243,6240x1,,,,,,P,,BZERO
+Pan-STARRS warp,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.wrp.r.55191_53391.fits,29851200,,complete,1,2880,empty,,16,,,,,,,,,,
+Pan-STARRS warp,https://ps1images.stsci.edu/rings.v3.skycell/1360/059/rings.v3.skycell.1360.059.wrp.r.55191_53391.fits,29851200,,complete,1,29848320,tiled image,RICE_1,16,6240x6243,6240x1,,32,2,,,P,,ZBLANK BZERO BSCALE
+HST ACS raw,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_raw.fits,34344000,,complete,5,43200,empty,,16,,,,,,,,,,
+HST ACS raw,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_raw.fits,34344000,,complete,2,34300800,image,,16,4144x2068,,,,,,,,,BZERO
+HST ACS calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_flc.fits,168448320,,complete,1,25920,empty,,16,,,,,,,,,,
+HST ACS calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_flc.fits,168448320,,complete,4,134274240,image,,-32,4096x2048,,,,,,,,,
+HST ACS calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_flc.fits,168448320,,complete,2,33569280,image,,16,4096x2048,,,,,,,,,
+HST ACS calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_flc.fits,168448320,,complete,1,11520,image,,8,8640,,,,,,,,,
+HST ACS calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_flc.fits,168448320,,complete,4,460800,image,,8,112320,,,,,,,,,
+HST ACS calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_flc.fits,168448320,,complete,1,14400,table,,8,455x14,,,,,,,,,
+HST ACS calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/hst/public/j8pu/j8pu42ecq/j8pu42ecq_flc.fits,168448320,,complete,8,92160,image,,-32,64x32,,,,,,,,,
+JWST NIRCam raw,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_uncal.fits,58780800,,complete,1,17280,empty,,8,,,,,,,,,,
+JWST NIRCam raw,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_uncal.fits,58780800,,complete,1,50342400,image,,16,2048x2048x6x1,,,,,,,,,BZERO
+JWST NIRCam raw,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_uncal.fits,58780800,,complete,1,8392320,image,,16,2048x2048x1,,,,,,,,,BZERO
+JWST NIRCam raw,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_uncal.fits,58780800,,complete,1,8640,table,,8,100x7,,,,,,,,,
+JWST NIRCam raw,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_uncal.fits,58780800,,complete,1,5760,table,,8,52x1,,,,,,,,,
+JWST NIRCam raw,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_uncal.fits,58780800,,complete,1,14400,table,,8,8848x1,,,,,,,,,
+JWST NIRCam calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_cal.fits,117578880,,complete,1,23040,empty,,8,,,,,,,,,,
+JWST NIRCam calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_cal.fits,117578880,,complete,6,100702080,image,,-32,2048x2048,,,,,,,,,
+JWST NIRCam calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_cal.fits,117578880,,complete,1,16781760,image,,32,2048x2048,,,,,,,,,BZERO
+JWST NIRCam calibrated,https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02733/jw02733001001/jw02733001001_02101_00001_nrcb1_cal.fits,117578880,,complete,1,72000,table,,8,66498x1,,,,,,,,,
+Legacy Survey DR10 image,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-r.fits.fz,11911680,,complete,1,2880,empty,,16,,,,,,,,,,
+Legacy Survey DR10 image,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-r.fits.fz,11911680,,complete,1,11908800,tiled image,RICE_ONE,-32,3600x3600,100x100,SUBTRACTIVE_DITHER_2,32,4,,,P,ZSCALE ZZERO,ZDITHER0
+Legacy Survey DR10 weight,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-invvar-r.fits.fz,11263680,,complete,1,2880,empty,,16,,,,,,,,,,
+Legacy Survey DR10 weight,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-invvar-r.fits.fz,11263680,,complete,1,11260800,tiled image,RICE_1,-32,3600x3600,100x100,NO_DITHER,32,4,,,P,ZSCALE ZZERO,
+Legacy Survey DR10 mask,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-maskbits.fits.fz,449280,,complete,1,2880,empty,,16,,,,,,,,,,
+Legacy Survey DR10 mask,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-maskbits.fits.fz,449280,,complete,1,224640,tiled image,HCOMPRESS_1,32,3600x3600,100x100,,,,0,0.0,P,,
+Legacy Survey DR10 mask,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-maskbits.fits.fz,449280,,complete,2,221760,tiled image,HCOMPRESS_1,8,3600x3600,100x100,,,,0,0.0,P,,
+Legacy Survey DR10 exposures,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-nexp-r.fits.fz,331200,,complete,1,2880,empty,,16,,,,,,,,,,
+Legacy Survey DR10 exposures,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-nexp-r.fits.fz,331200,,complete,1,328320,tiled image,HCOMPRESS_1,16,3600x3600,100x100,,,,0,0.0,P,,
+Legacy Survey DR10 WISE image,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-W1.fits.fz,279360,,complete,1,2880,empty,,16,,,,,,,,,,
+Legacy Survey DR10 WISE image,https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/south/coadd/000/0001m002/legacysurvey-0001m002-image-W1.fits.fz,279360,,complete,1,276480,tiled image,RICE_ONE,-32,342x342,100x100,SUBTRACTIVE_DITHER_2,32,4,,,P,ZSCALE ZZERO,ZDITHER0
+DES DR2 coadd,https://desdr-server.ncsa.illinois.edu/despublic/dr2_tiles/DES0000-0207/DES0000-0207_r4907p01_r.fits.fz,172296000,,complete,1,2880,empty,,16,,,,,,,,,,
+DES DR2 coadd,https://desdr-server.ncsa.illinois.edu/despublic/dr2_tiles/DES0000-0207/DES0000-0207_r4907p01_r.fits.fz,172296000,,complete,2,171996480,tiled image,RICE_ONE,-32,10000x10000,10000x1,SUBTRACTIVE_DITHER_2,32,4,,,P,ZSCALE ZZERO,ZDITHER0
+DES DR2 coadd,https://desdr-server.ncsa.illinois.edu/despublic/dr2_tiles/DES0000-0207/DES0000-0207_r4907p01_r.fits.fz,172296000,,complete,1,296640,tiled image,PLIO_1,32,10000x10000,10000x1,,,,,,P,,
+DES DR2 detection image,https://desdr-server.ncsa.illinois.edu/despublic/dr2_tiles/DES0000-0207/DES0000-0207_r4907p01_det.fits.fz,176774400,,complete,1,2880,empty,,16,,,,,,,,,,
+DES DR2 detection image,https://desdr-server.ncsa.illinois.edu/despublic/dr2_tiles/DES0000-0207/DES0000-0207_r4907p01_det.fits.fz,176774400,,complete,2,176472000,tiled image,RICE_ONE,-32,10000x10000,10000x1,SUBTRACTIVE_DITHER_2,32,4,,,P,ZSCALE ZZERO,ZDITHER0
+DES DR2 detection image,https://desdr-server.ncsa.illinois.edu/despublic/dr2_tiles/DES0000-0207/DES0000-0207_r4907p01_det.fits.fz,176774400,,complete,1,299520,tiled image,PLIO_1,32,10000x10000,10000x1,,,,,,P,,
+SDSS frame,https://data.sdss.org/sas/dr17/eboss/photoObj/frames/301/3712/3/frame-r-003712-3-0100.fits.bz2,3135295,bzip2,no header,1,12208320,image,,-32,2048x1489,,,,,,,,,
+SDSS spectrum,https://data.sdss.org/sas/dr17/eboss/spectro/redux/v5_13_2/spectra/lite/4055/spec-4055-55359-0596.fits,218880,,complete,1,11520,empty,,8,,,,,,,,,,
+SDSS spectrum,https://data.sdss.org/sas/dr17/eboss/spectro/redux/v5_13_2/spectra/lite/4055/spec-4055-55359-0596.fits,218880,,complete,1,152640,table,,8,32x4618,,,,,,,,,
+SDSS spectrum,https://data.sdss.org/sas/dr17/eboss/spectro/redux/v5_13_2/spectra/lite/4055/spec-4055-55359-0596.fits,218880,,complete,1,46080,table,,8,4016x1,,,,,,,,,
+SDSS spectrum,https://data.sdss.org/sas/dr17/eboss/spectro/redux/v5_13_2/spectra/lite/4055/spec-4055-55359-0596.fits,218880,,complete,1,8640,table,,8,89x32,,,,,,,,,
+ZTF raw,https://irsa.ipac.caltech.edu/ibe/data/ztf/products/raw/2018/0714/212465/ztf_20180714212465_000681_zr_c01_o.fits.fz,,,no header,1,11520,empty,,-32,,,,,,,,,,
+ZTF raw,https://irsa.ipac.caltech.edu/ibe/data/ztf/products/raw/2018/0714/212465/ztf_20180714212465_000681_zr_c01_o.fits.fz,,,no header,1,5967360,tiled image,RICE_1,-32,3072x3080,3072x3080,SUBTRACTIVE_DITHER_1,32,4,,,P,ZSCALE ZZERO,ZDITHER0
+ZTF science image,https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2018/0714/212465/ztf_20180714212465_000681_zr_c01_o_q1_sciimg.fits,,,no header,1,37872000,image,,-32,3072x3080,,,,,,,,,
+ZTF science mask,https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2018/0714/212465/ztf_20180714212465_000681_zr_c01_o_q1_mskimg.fits,,,no header,1,18941760,image,,16,3072x3080,,,,,,,,,
+ZTF difference image,https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2018/0714/212465/ztf_20180714212465_000681_zr_c01_o_q1_scimrefdiffimg.fits.fz,,,no header,1,2880,empty,,16,,,,,,,,,,
+ZTF difference image,https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/2018/0714/212465/ztf_20180714212465_000681_zr_c01_o_q1_scimrefdiffimg.fits.fz,,,no header,1,6998400,tiled image,RICE_1,-32,3072x3080,3072x3080,SUBTRACTIVE_DITHER_1,32,4,,,P,ZSCALE ZZERO,ZBLANK ZDITHER0
+ZTF reference image,https://irsa.ipac.caltech.edu/ibe/data/ztf/products/ref/000/field000679/zr/ccd15/q1/ztf_000679_zr_c15_q1_refimg.fits,,,no header,1,40970880,image,,-32,3200x3200,,,,,,,,,
+Euclid Q1 NISP raw,https://nasa-irsa-euclid-q1.s3.us-east-1.amazonaws.com/q1/RAW/2681/EUC_LE1_NISP-02681-1-D_20240717T160629.000000Z_01_01_01.00.fits,201470400,,complete,1,8640,empty,,8,,,,,,,,,,
+Euclid Q1 NISP raw,https://nasa-irsa-euclid-q1.s3.us-east-1.amazonaws.com/q1/RAW/2681/EUC_LE1_NISP-02681-1-D_20240717T160629.000000Z_01_01_01.00.fits,201470400,,complete,16,134277120,image,,16,2048x2048,,,,,,,,,BZERO
+Euclid Q1 NISP raw,https://nasa-irsa-euclid-q1.s3.us-east-1.amazonaws.com/q1/RAW/2681/EUC_LE1_NISP-02681-1-D_20240717T160629.000000Z_01_01_01.00.fits,201470400,,complete,16,67184640,image,,8,2048x2048,,,,,,,,,
+Euclid Q1 VIS exposure,https://nasa-irsa-euclid-q1.s3.us-east-1.amazonaws.com/q1/VIS/2681/EUC_VIS_SWL-DET-002681-00-1-0000000__20241017T042839.727728Z.fits,7315678080,,too many HDUs,1,17280,empty,,16,,,,,,,,,,
+Euclid Q1 VIS exposure,https://nasa-irsa-euclid-q1.s3.us-east-1.amazonaws.com/q1/VIS/2681/EUC_VIS_SWL-DET-002681-00-1-0000000__20241017T042839.727728Z.fits,7315678080,,too many HDUs,80,1354752000,image,,-32,2048x2066,,,,,,,,,
+Euclid Q1 VIS exposure,https://nasa-irsa-euclid-q1.s3.us-east-1.amazonaws.com/q1/VIS/2681/EUC_VIS_SWL-DET-002681-00-1-0000000__20241017T042839.727728Z.fits,7315678080,,too many HDUs,39,660441600,image,,32,2048x2066,,,,,,,,,
+Euclid Q1 VIS mosaic,https://nasa-irsa-euclid-q1.s3.us-east-1.amazonaws.com/q1/MER/102018211/VIS/EUC_MER_BGSUB-MOSAIC-VIS_TILE102018211-ACBD03_20241018T142710.276838Z_00.00.fits,1474565760,,complete,1,1474565760,image,,-32,19200x19200,,,,,,,,,
+ESO OmegaCAM raw,https://dataportal.eso.org/dataPortal/file/OMEGA.2011-04-05T08:27:45.557,233049233,compress,no header,1,51840,empty,,16,,,,,,,,,,
+ESO OmegaCAM raw,https://dataportal.eso.org/dataPortal/file/OMEGA.2011-04-05T08:27:45.557,233049233,compress,no header,1,18017280,image,,16,2144x4200,,,,,,,,,BZERO
+ESO VST ATLAS image,https://dataportal.eso.org/dataPortal/file/ADP.2013-10-15T15:59:51.190,,,no header,1,23040,empty,,8,,,,,,,,,,
+ESO VST ATLAS image,https://dataportal.eso.org/dataPortal/file/ADP.2013-10-15T15:59:51.190,,,no header,1,7392960,tiled image,RICE_1,32,2159x4503,2159x1,,32,4,,,P,,BSCALE
+ESO KiDS image,https://dataportal.eso.org/dataPortal/file/ADP.2015-02-05T12:41:23.050,1495707840,,complete,1,1495707840,image,,-32,18685x20012,,,,,,,,,
+ESO VPHAS+ image,https://dataportal.eso.org/dataPortal/file/ADP.2013-08-19T15:03:41.750,,,no header,1,17280,empty,,16,,,,,,,,,,
+ESO VPHAS+ image,https://dataportal.eso.org/dataPortal/file/ADP.2013-08-19T15:03:41.750,,,no header,1,5659200,tiled image,RICE_1,32,2048x4100,2048x1,,32,4,,,P,,
+ESO VHS image,https://dataportal.eso.org/dataPortal/file/ADP.2011-10-01T03:32:02.140,54279360,,complete,1,28800,empty,,8,,,,,,,,,,
+ESO VHS image,https://dataportal.eso.org/dataPortal/file/ADP.2011-10-01T03:32:02.140,54279360,,complete,6,20318400,tiled image,RICE_1,32,2107x2107,2107x1,,32,4,,,P,,BSCALE
+ESO VHS image,https://dataportal.eso.org/dataPortal/file/ADP.2011-10-01T03:32:02.140,54279360,,complete,7,23731200,tiled image,RICE_1,32,2107x2106,2107x1,,32,4,,,P,,BSCALE
+ESO VHS image,https://dataportal.eso.org/dataPortal/file/ADP.2011-10-01T03:32:02.140,54279360,,complete,1,3346560,tiled image,RICE_1,32,2106x2106,2106x1,,32,4,,,P,,BSCALE
+ESO VHS image,https://dataportal.eso.org/dataPortal/file/ADP.2011-10-01T03:32:02.140,54279360,,complete,1,3421440,tiled image,RICE_1,32,2108x2106,2108x1,,32,4,,,P,,BSCALE
+ESO VHS image,https://dataportal.eso.org/dataPortal/file/ADP.2011-10-01T03:32:02.140,54279360,,complete,1,3432960,tiled image,RICE_1,32,2108x2107,2108x1,,32,4,,,P,,BSCALE
+ESO HAWK-I image,https://dataportal.eso.org/dataPortal/file/ADP.2016-07-18T09:00:02.473,,,no header,1,73805760,image,,-32,4302x4284,,,,,,,,,
+ESO MUSE cube,https://dataportal.eso.org/dataPortal/file/ADP.2016-06-01T14:07:30.134,,,no header,1,103680,empty,,8,,,,,,,,,,
+ESO MUSE cube,https://dataportal.eso.org/dataPortal/file/ADP.2016-06-01T14:07:30.134,,,no header,1,1470271680,image,,-32,317x315x3681,,,,,,,,,
+NOIRLab,https://astroarchive.noirlab.edu/api/,,,ConnectionError,0,0,empty,,,,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,60480,empty,,8,,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,2,2885760,image,,-32,600x600,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,1445760,image,,32,600x600,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,72000,table,,8,148x429,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,5760,table,,8,65x1,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,14400,table,,8,176x1,,,,,,,,,heap
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,43200,table,,8,68x411,,,,,,,,,heap
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,636480,table,,8,16x412,,,,,,,,,heap
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,23040,table,,8,221x16,,,,,,,,,heap
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,5760,table,,8,16x5,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,17280,table,,8,16x1,,,,,,,,,heap
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,8640,table,,8,44x1,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,172800,table,,8,165488x1,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,5760,table,,8,68x6,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,8640,table,,8,28x5,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,8640,table,,8,92x2,,,,,,,,,
+Rubin stamp of 3I/ATLAS,https://zenodo.org/records/19244429/files/Rubin_3I_ATLAS_Chandler%2B26.tar,526100480,,complete,1,8640,table,,8,25x1,,,,,,,,,
