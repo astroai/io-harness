@@ -153,7 +153,8 @@ class Reader(contract.Reader):
         return torch.stack(self.cutout_of(image, corners, size))
 
     def header(self, path, hdu):
-        return list(torchfits.read_header(path, hdu).items())
+        # The cards as they are in the file. From 2.0 on, a compressed image has the header that funpack restores.
+        return list(torchfits.read_header(path, hdu, decompress=False).items())
 
     def headers(self, paths, hdu):
         return [self.header(path, hdu) for path in paths]
