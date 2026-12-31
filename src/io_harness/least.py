@@ -123,6 +123,30 @@ class Source:
     __del__ = close
 
 
+def state(path):
+    """What is different after another program has written a file."""
+    now = os.stat(path)
+    return now.st_ino, now.st_size, now.st_mtime_ns
+
+
+class Sources:
+    """The files that were asked for last, open for as long as no other program puts something else in their place."""
+
+    def __init__(self, most=8):
+        self._most, self._found = most, {}
+
+    def __getitem__(self, path):
+        now = state(path)
+        was, source = self._found.pop(path, (None, None))
+        self._found[path] = now, source if was == now else Source(path)
+        if len(self._found) > self._most:
+            del self._found[next(iter(self._found))]
+        return self._found[path][1]
+
+    def clear(self):
+        self._found.clear()
+
+
 def _quickest(source, kind, ways, work):
     """The answer of `work(way)` in the way that is the best for requests of this kind."""
     kind = (*kind, source.size, source.cold)

@@ -1,0 +1,16 @@
+# Readers that anybody can install. io_harness/environments.py explains the fields.
+
+[lsdb]
+reader = "lsdb"
+requires = ["lsdb==0.12.0", "lsst-sphgeom", "aiohttp", "s3fs"]
+
+[pyarrow]
+reader = "pyarrow"
+requires = ["pyarrow==27.0.0", "numpy"]
+
+[truth]
+reader = "truth"
+requires = ["pyarrow==27.0.0", "numpy", "scipy"]
+
+[make]
+requires = ["lsdb==0.12.0"]

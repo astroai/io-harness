@@ -1,0 +1,98 @@
+# Public files that need no login. io_harness/data.py explains the fields. Only some pixels of the sky are kept of the
+# large catalogs, and make.py turns those into catalogs that have no others.
+
+[[file]]
+name = "Cepheids"
+path = "Cepheids"
+address = "https://data.lsdb.io/hats/gaia_dr4_vari_cepheid"
+parts = [
+    "collection.properties",
+    "gaia_dr4_vari_cepheid/hats.properties",
+    "gaia_dr4_vari_cepheid/partition_info.csv",
+    "gaia_dr4_vari_cepheid/dataset/_common_metadata",
+    "gaia_dr4_vari_cepheid/dataset/_metadata",
+    "gaia_dr4_vari_cepheid/dataset/Norder=0/Dir=0/Npix={0..11}.parquet",
+    "gaia_dr4_vari_cepheid_10arcs/hats.properties",
+    "gaia_dr4_vari_cepheid_10arcs/partition_info.csv",
+    "gaia_dr4_vari_cepheid_10arcs/dataset/_common_metadata",
+    "gaia_dr4_vari_cepheid_10arcs/dataset/_metadata",
+    "gaia_dr4_vari_cepheid_10arcs/dataset/Norder=0/Dir=0/Npix={8..10}.parquet",
+    "gaia_dr4_vari_cepheid_source_id/hats.properties",
+    "gaia_dr4_vari_cepheid_source_id/dataset/_common_metadata",
+    "gaia_dr4_vari_cepheid_source_id/dataset/_metadata",
+    "gaia_dr4_vari_cepheid_source_id/dataset/index/part.0.parquet",
+]
+size = 6528530
+sha256 = "18b8432b233c7261005a87effa68dae7f4ecfaa346ae3943b187a8e23a06b352"
+tests = "the Cepheids of Gaia DR4, a whole collection with its margin and its index: texts, and missing numbers"
+
+[[file]]
+name = "Gaia-pixels"
+path = "Gaia-pixels"
+address = "https://data.lsdb.io/hats/gaia_dr4/gaia"
+parts = [
+    "hats.properties",
+    "partition_info.csv",
+    "dataset/_common_metadata",
+    "dataset/Norder=5/Dir=0/Npix={8320..8322}.parquet",
+]
+size = 73448474
+sha256 = "8ca511975a32b62520ba810fcba1207746885f1050946b2e1f415e97e1b241aa"
+tests = "3 of the pixels of Gaia DR4"
+
+[[file]]
+name = "Curves-pixels"
+path = "Curves-pixels"
+address = "https://data.lsdb.io/hats/gaia_dr4_epoch_photometry/gaia_dr4_epoch_photometry"
+parts = [
+    "hats.properties",
+    "partition_info.csv",
+    "dataset/_common_metadata",
+    "dataset/Norder=7/Dir=110000/Npix=116849.parquet",
+]
+size = 102887401
+sha256 = "ff6d17a2ee7cc2843844f9ed0d3a83839ba43d86be943c8f76755ac35b8fdcbd"
+tests = "1 of the pixels of the epoch photometry of Gaia DR4"
+
+[[file]]
+name = "VSX-pixels"
+path = "VSX-pixels"
+address = "https://data.lsdb.io/hats/vsx/2026-10"
+parts = [
+    "hats.properties",
+    "partition_info.csv",
+    "dataset/_common_metadata",
+    "dataset/Norder=0/Dir=0/Npix={1..2}.parquet",
+    "dataset/Norder=0/Dir=0/Npix=4.parquet",
+    "dataset/Norder=0/Dir=0/Npix=6.parquet",
+]
+size = 20246012
+sha256 = "e4797872153fbceb49b89b3f6a3c0d088e9d8f24f99f2ce885cf2a3e0cedcf60"
+tests = "4 of the pixels of the catalog of variable stars of the AAVSO"
+
+[[file]]
+name = "Gaia"
+path = "Gaia"
+make = "catalog"
+of = ["Gaia-pixels"]
+tests = "the 240,000 stars in them, with 124 columns, as a catalog of its own"
+
+[[file]]
+name = "Curves"
+path = "Curves"
+make = "catalog"
+of = ["Curves-pixels"]
+tests = "the 84,000 light curves in it, with 2 million epochs"
+
+[[file]]
+name = "VSX"
+path = "VSX"
+make = "catalog"
+of = ["VSX-pixels"]
+tests = "the variable stars in them, most columns of which are texts, and whose places have other names"
+
+[[file]]
+name = "Corners"
+path = "Corners"
+make = "corners"
+tests = "a small catalog with all types of numbers, missing values, texts, days, and lists of the same length"

@@ -1,0 +1,20 @@
+# Readers that anybody can install. io_harness/environments.py explains the fields.
+
+[asdf]
+reader = "asdf"
+requires = ["asdf[lz4,http]==6.0.0", "asdf-compression[all]==0.1.0", "s3fs"]
+
+[roman]
+reader = "roman"
+requires = ["roman-datamodels==1.2.0", "asdf[lz4,http]==6.0.0", "s3fs"]
+
+[machine]
+reader = "machine"
+requires = []
+
+[truth]
+reader = "truth"
+requires = ["asdf[lz4]==6.0.0", "asdf-compression[all]==0.1.0"]
+
+[make]
+requires = ["asdf[lz4]==6.0.0", "asdf-compression[all]==0.1.0"]

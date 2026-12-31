@@ -1,0 +1,32 @@
+# Readers that anybody can install. io_harness/environments.py explains the fields.
+
+[sigpyproc]
+reader = "sigpyproc"
+requires = ["sigpyproc==2.0.0"]
+
+[your]
+reader = "your"
+requires = ["your==0.6.7"]
+
+[blimpy]
+reader = "blimpy"
+requires = ["blimpy==2.1.4", "setuptools<81"]
+
+[pypulse]
+reader = "pypulse"
+requires = ["pypulse==0.1.2", "numpy<2.4"]  # which it needs for trapz
+
+[astropy]
+reader = "astropy"
+requires = ["astropy==8.0.1"]
+
+[machine]
+reader = "machine"
+requires = []
+
+[truth]
+reader = "truth"
+requires = ["astropy==8.0.1"]
+
+[make]
+requires = ["astropy==8.0.1"]

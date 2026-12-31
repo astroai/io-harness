@@ -5,7 +5,6 @@ decoded, it has no answer.
 """
 
 import functools
-import os
 import shutil
 from pathlib import Path
 
@@ -16,12 +15,10 @@ from io_harness import least
 from io_harness.hdf5 import contract
 from io_harness.question import Silent
 
-OPEN = 8  # files
-
 
 class Reader(contract.Reader):
     def __init__(self):
-        self._sources, self._threads = {}, 1
+        self._sources, self._threads = least.Sources(), 1
 
     def threads(self, n):
         self._threads = n
@@ -29,23 +26,14 @@ class Reader(contract.Reader):
     def forget(self):
         self._sources.clear()
 
-    def _source(self, path):
-        now = os.stat(path)
-        now = now.st_ino, now.st_size, now.st_mtime_ns
-        was, source = self._sources.pop(path, (None, None))
-        self._sources[path] = now, source if was == now else least.Source(path)
-        if len(self._sources) > OPEN:
-            del self._sources[next(iter(self._sources))]
-        return self._sources[path][1]
-
     def array(self, path, name):
         start, shape, dtype = _place(path, name)
-        return least.numbers(self._source(path), start, shape, dtype, self._threads, big_endian=False)
+        return least.numbers(self._sources[path], start, shape, dtype, self._threads, big_endian=False)
 
     def fields(self, path, name, names):
         start, (n,), dtype = _place(path, name)
         some = [(dtype.fields[name][1], dtype[name].base, dtype[name].shape) for name in names]
-        found = least.rows(self._source(path), start, dtype.itemsize, n, some, self._threads, big_endian=False)
+        found = least.rows(self._sources[path], start, dtype.itemsize, n, some, self._threads, big_endian=False)
         return dict(zip(names, found, strict=True))
 
     def open(self, path, name):
@@ -56,13 +44,13 @@ class Reader(contract.Reader):
         across = int(np.prod(shape[1:], dtype=int))
         corners = [(row, 0) for row in rows]
         found = least.boxes(
-            self._source(path), start, (shape[0], across), dtype, corners, (1, across), big_endian=False
+            self._sources[path], start, (shape[0], across), dtype, corners, (1, across), big_endian=False
         )
         return found.reshape(len(rows), *shape[1:])
 
     def pieces(self, dataset, ranges):
         path, start, _, dtype = dataset
-        return least.pieces(self._source(path), start, ranges, dtype, big_endian=False)
+        return least.pieces(self._sources[path], start, ranges, dtype, big_endian=False)
 
     # ---- models: a file of safetensors has all numbers in one piece already, and nobody can do with less ----
 
@@ -79,7 +67,7 @@ class Reader(contract.Reader):
     empty = saved
 
     def largest(self, saved):
-        source = self._source(saved)
+        source = self._sources[saved]
         least.numbers(source, 0, (source.size,), "u1", self._threads)
         return Silent()
 

@@ -60,7 +60,8 @@ def describe(package):
     top, found = importlib.import_module(package), {}
     modules = [package]
     for module in pkgutil.walk_packages(getattr(top, "__path__", ()), f"{package}."):
-        if not any(part.startswith("_") for part in module.name.split(".")):
+        # The tests of a package are not for its users, and those of NumPy end whatever imports them without meson.
+        if not any(part.startswith("_") or part == "tests" for part in module.name.split(".")):
             modules.append(module.name)
     for name in modules:
         try:
