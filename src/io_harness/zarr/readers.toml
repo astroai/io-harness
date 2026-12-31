@@ -1,0 +1,24 @@
+# Readers that anybody can install. io_harness/environments.py explains the fields.
+
+[zarr]
+reader = "zarr"
+requires = ["zarr==3.5.0", "cast-value-rs>=0.5.1", "fsspec[http]", "s3fs"]
+
+[zarrs]
+reader = "zarrs"
+requires = ["zarr==3.5.0", "zarrs==0.2.4", "cast-value-rs>=0.5.1", "fsspec[http]", "s3fs"]
+
+[tensorstore]
+reader = "tensorstore"
+requires = ["tensorstore==0.1.87"]
+
+[machine]
+reader = "machine"
+requires = []
+
+[truth]
+reader = "truth"
+requires = ["zarr==3.5.0", "cast-value-rs>=0.5.1", "deflate==0.9.0", "isal==1.9.1"]
+
+[make]
+requires = ["zarr==3.5.0", "cast-value-rs>=0.5.1"]

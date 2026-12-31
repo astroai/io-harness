@@ -1,0 +1,77 @@
+"""torchzarr, which reads Zarr in Rust, straight into tensors of PyTorch."""
+
+import torch  # noqa: F401  # torchzarr imports it for the first tensor, which would count as time and memory of that
+import torchzarr as tz
+
+from io_harness.zarr import contract
+
+
+class Reader(contract.Reader):
+    libraries = ("torchzarr", "torch")
+    builds = ("torchzarr",)
+
+    def __init__(self):
+        self._threads = 1
+
+    def threads(self, n):
+        self._threads = n
+
+    def about(self, path):
+        found = dict(_all(tz.open(path)))
+        arrays = {name: one for name, one in found.items() if isinstance(one, tz.Dataset)}
+        return {name: [list(one.shape), _named(one), list(one.chunks)] for name, one in sorted(arrays.items())}
+
+    def attributes(self, path):
+        store = tz.open(path)
+        return {"": store.attributes} | {name: one.attributes for name, one in sorted(_all(store))}
+
+    def open(self, path, name, keep):
+        tz.keep_unpacked(keep)  # this is for all of the process
+        return tz.open(path)[name]
+
+    def array(self, path, name):
+        return self.open(path, name, 0).read(threads=self._threads)
+
+    def texts(self, path, name):
+        return self.open(path, name, 0)[...]
+
+    def part(self, path, name, start, stop):
+        return self.box(self.open(path, name, 0), start, stop)
+
+    def together(self, path, names, rows):
+        tz.keep_unpacked(0)
+        return tz.open(path).read(names, rows, threads=self._threads)
+
+    def box(self, array, start, stop, step=None):
+        return array.read(tuple(map(slice, start, stop, step or [None] * len(start))), threads=self._threads)
+
+    def boxes(self, array, starts, size):
+        return array.crops(starts, size, threads=self._threads)
+
+    def rows(self, array, rows):
+        return array.read(rows, threads=self._threads)
+
+    def points(self, array, places):
+        return array.crops(places, (1,), threads=self._threads)[:, 0]
+
+    def epoch(self, path, name, batches, keep):
+        tz.keep_unpacked(0)  # what is left of the last epoch
+        array = self.open(path, name, keep)
+        return [self.rows(array, rows) for rows in batches]
+
+    def distant(self, url, name, ask, given):
+        array = self.open(url, name, 0)
+        return array.read(threads=self._threads) if ask == "array" else getattr(self, ask)(array, **given)
+
+
+def _all(group, above=""):
+    """Everything in a group and in the groups in it, with the names from the top."""
+    for name in group.keys():  # noqa: SIM118  # it is no dictionary
+        one = group[name]
+        yield above + name, one
+        if isinstance(one, tz.Group):
+            yield from _all(one, f"{above}{name}/")
+
+
+def _named(array):
+    return "text" if array.dtype == "str" else array.time_type or array.dtype

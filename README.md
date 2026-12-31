@@ -13,6 +13,10 @@ can compete, and one that crashes, hangs or eats all memory is a line in the rep
 | `fits` | images, compressed or not, and boxes from them. Headers. Tables, also packed ones. Writing and changing files, checked by fitsverify as well. Tables for pandas, Polars, Astropy and Arrow. Training sets. Steps before a model. Commands. Files on servers |
 | `hdf5` | arrays, tables, attributes and small parts of 14 kinds of files, from satellites to brains. What the files of netCDF, MATLAB, pandas and AnnData mean. Models of PyTorch and Keras. Training sets. Writing and changing. Files on servers |
 | `visibilities` | Measurement Sets of versions 2 and 4, and uvfits, of 14 telescopes: whole observations, parts of them, channels, and what describes them |
+| `zarr` | stores of versions 2 and 3, with shards or without, of weather, the Sun and microscopes: whole arrays, cutouts, points, and training sets. All types, codecs and filters that are common. Writing. Stores on servers |
+| `asdf` | images of the Roman Space Telescope and its mosaics, the reference files of the standard, and what is in the trees: values, tags, arrays in blocks or in the text, tables, masks. Cutouts, training sets, writing. Files on servers |
+| `pulsar` | recordings in SIGPROC and PSRFITS, with 1 to 32 bits for each number, and folded pulses: the numbers of the file, and scaled and weighted ones. Windows, bands, dispersion, training sets, writing. Files on servers |
+| `hats` | catalogs of Gaia and of variable stars, some with light curves: whole ones, cones, boxes, polygons, ids, the nearest neighbour in another catalog. Training sets. Catalogs on servers |
 
 [The census](census/README.md) counts which codecs, layouts and tile shapes the FITS files of public archives really have,
 over 1,512 files, and so which questions about them matter most.
@@ -69,6 +73,7 @@ In some of these tries another program writes other numbers over the whole file,
 or once in the middle of each reading. The other numbers come from one bit in each byte, or from the library of the
 format, which also packs them. An answer may then be that of either version, or an error, but not a mix of both. In
 others, that library changes the file in its place between two readings, and what was known of it is no longer true.
+Where a question is about a folder, one file in it is changed, and mostly one that the question needs.
 `--kind` asks for one of these only. h5py, fitsio and Astropy mix two versions in about every fourth try.
 
     io-harness vary fits $NEW --tries 1000 --keep found    # files that are right, but unlike those of the archives
@@ -142,6 +147,9 @@ contract fits, add one with a docstring that says exactly what the answer is, an
 
 **A file.** Add an entry to `data.toml`: public, from a stable https address, with size and hash, and with what a careless
 reader gets wrong there. `io-harness data fetch` tells the hash when it is missing.
+
+A folder of which only some files are needed, such as the chunks of a few hours in a store of 40 years, gets the address
+of the folder and a list of its `parts`.
 
 If it has to be made from others, name a function of `make.py` instead of an address. It runs in an environment of its
 own, with what `[make]` in `readers.toml` requires.

@@ -1,0 +1,80 @@
+# Public files that need no login. io_harness/data.py explains the fields.
+
+[[file]]
+name = "Parkes"
+path = "Parkes.sf"
+address = "https://zenodo.org/records/25181976/files/PM0063_034C1.sf"
+size = 104195520
+sha256 = "979d9ec2f8dd7c70369686f70814b8c4bda08b8bde229adb06e5538d4c24adb4"
+tests = "35 minutes of the Parkes Multibeam Survey, 96 channels with 1 bit, in a column of bits"
+
+[[file]]
+name = "One-bit"
+path = "One-bit.fil"
+make = "one_bit"
+of = ["Parkes"]
+tests = "a million samples of it as SIGPROC, because nobody but torchpulsar reads the column of bits"
+
+[[file]]
+name = "GreenBank-archive"
+path = "GreenBank.head"
+address = "https://zenodo.org/records/16293240/files/J0358.tar.gz"
+size = 60000000
+whole = 29902958914
+sha256 = "d2759cd064d2e29fb1753d742e09b673ec6ae7ab810f060970262def7ab2e209"
+tests = "the beginning of an archive with recordings of J0358"
+
+[[file]]
+name = "GreenBank"
+path = "GreenBank.fil"
+make = "green_bank"
+of = ["GreenBank-archive"]
+tests = "6 seconds of the Green Bank Telescope, 4096 channels with 8 bits: the samples in that beginning"
+
+[[file]]
+name = "Two-bits"
+path = "Two-bits.fil"
+make = "two_bits"
+of = ["GreenBank"]
+tests = "the same with 2 bits"
+
+[[file]]
+name = "Scaled"
+path = "Scaled.sf"
+make = "scaled"
+of = ["GreenBank"]
+tests = "PSRFITS with 4 polarizations of 512 channels, and scales, offsets and weights in each row"
+
+[[file]]
+name = "GreenBank-array"
+path = "GreenBank.npy"
+make = "numbers"
+of = ["GreenBank"]
+tests = "a quarter of the channels as an array, to be written"
+
+[[file]]
+name = "Pulses"
+path = "Pulses"
+address = "https://zenodo.org/records/10622185/files/Rcvr_800-VEGAS-fits.tar.gz"
+size = 57262577
+sha256 = "3d7ab94c34809399033b532b254700532d63702f9bcad5a18d16fee2ec11513d"
+unpack = true
+tests = "38 averages of the pulse of J1713+0747 over 3 years, with 4 polarizations, 128 channels and 2048 bins"
+
+[[file]]
+name = "Corners"
+path = "Corners"
+make = "corners"
+tests = "small files with all numbers of bits and polarizations, signs, scales, and folded pulses of all types"
+
+[[file]]
+name = "One"
+path = "One.fil"
+make = "one"
+tests = "a small file"
+
+[[file]]
+name = "Other"
+path = "Other.fil"
+make = "other"
+tests = "a file of the same length with other numbers"

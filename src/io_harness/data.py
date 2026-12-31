@@ -12,6 +12,8 @@ whole    the length of the archive's file, when only a part is kept
 sha256   of what is kept
 unpack   the download is a tar or zip archive, and `path` a folder with its content, or with that of the folder
          `inside` it
+parts    the address is a folder, and these files of it are kept, such as the chunks of an array: "t/{0..47}.0.0" are
+         48 of them. Their size is that of all together, and their hash that of the list of their names and hashes
 large    it has some GB, so it is fetched only with --large or by its name, and questions about it wait until then
 make     instead of an address: the function of the family's `make.py` that writes the file, from the files in `of`
 tests    what a careless reader gets wrong here
@@ -19,9 +21,11 @@ tests    what a careless reader gets wrong here
 
 import argparse
 import contextlib
+import dataclasses
 import fcntl
 import hashlib
 import http.client
+import itertools
 import json
 import os
 import re
@@ -37,7 +41,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from io_harness import family as families
 
@@ -58,6 +62,7 @@ class File:
     whole: int | None = None
     unpack: bool = False
     inside: str = "."
+    parts: tuple = ()
     large: bool = False
     make: str | None = None
     of: tuple = ()
@@ -69,7 +74,7 @@ class File:
     @property
     def is_here(self):
         """Whether the file is there in full. Only `check` reads its content."""
-        if self.make or self.unpack:
+        if self.make or self.unpack or self.parts:
             return self.local.exists()
         return self.local.is_file() and self.local.stat().st_size == self.size
 
@@ -81,7 +86,11 @@ def folder():
 def files(family, names=None):
     """The files of a family with these names, or all of them."""
     listed = tomllib.loads((families.folder(family) / "data.toml").read_text()).get("file", [])
-    known = {entry["name"]: File(family, **{**entry, "of": tuple(entry.get("of", ()))}) for entry in listed}
+    lists = {"of", "parts"}
+    known = {
+        entry["name"]: File(family, **{key: tuple(value) if key in lists else value for key, value in entry.items()})
+        for entry in listed
+    }
     if unknown := sorted(set(names or ()) - set(known)):
         raise KeyError(f"not among the files of {family}: {', '.join(unknown)}")
     return [known[name] for name in (known if names is None else names)]
@@ -98,7 +107,7 @@ def check(file):
     """Raise an error unless the local copy has the right content."""
     if not file.is_here:
         raise FileNotFoundError(f"it is not at {file.local}")
-    if not (file.make or file.unpack) and _sha256(file.local) != file.sha256:
+    if not (file.make or file.unpack) and _hash(file, file.local) != file.sha256:
         raise OSError(f"{file.local} is not the file that data.toml describes")
 
 
@@ -117,13 +126,11 @@ def fetch(file):
                 fetch(source)
             _make(file, part)
         else:
-            _download(file, part)
+            (_download_parts if file.parts else _download)(file, part)
             if file.sha256 is None:
-                raise OSError(
-                    f"data.toml has no hash for it. Of what came it is {_sha256(part)}, {part.stat().st_size}"
-                )
-            if (found := _sha256(part)) != file.sha256:
-                part.unlink()
+                raise OSError(f"data.toml has no hash for it. Of what came it is {_hash(file, part)}, {_size(part)}")
+            if (found := _hash(file, part)) != file.sha256:
+                shutil.rmtree(part) if file.parts else part.unlink()
                 raise OSError(f"{file.address} does not send the file that data.toml describes, but {found}")
             if file.unpack:
                 (_unpack(part) / file.inside).replace(file.local)
@@ -136,6 +143,9 @@ def _make(file, part):
     """Let the function of the family write it, in the environment that readers.toml names for that."""
     from io_harness import environments
 
+    if part.is_dir():  # what is left of a time when it failed
+        shutil.rmtree(part)
+    part.unlink(missing_ok=True)
     python = environments.for_making(file.family)
     sources = [str(source.local) for source in files(file.family, file.of)]
     run = "import sys; from io_harness import family; name, make, *paths = sys.argv[1:]; "
@@ -163,16 +173,44 @@ def _unpack(archive):
     return inside[0] if len(inside) == 1 and inside[0].is_dir() else target
 
 
+def _download_parts(file, part):
+    """Those that are there already are whole, because they get their names last."""
+
+    def get(name):
+        path = part / name
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            new = path.with_name(f"{path.name}.new")
+            new.unlink(missing_ok=True)  # nobody knows how long it has to be
+            _download(dataclasses.replace(file, address=f"{file.address}/{quote(name)}", size=None, parts=()), new)
+            new.replace(path)
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(get, names(file.parts)))
+
+
+def names(patterns):
+    """The names that patterns such as "t/{0..47}.0" stand for."""
+    found = []
+    for pattern in patterns:
+        texts = re.split(r"\{(\d+)\.\.(\d+)\}", pattern)
+        ranges = [range(int(first), int(last) + 1) for first, last in zip(texts[1::3], texts[2::3], strict=True)]
+        for numbers in itertools.product(*ranges):
+            found.append(texts[0] + "".join(f"{n}{text}" for n, text in zip(numbers, texts[3::3], strict=True)))
+    return found
+
+
 def _download(file, part):
     """Append what is missing to `part`, and try again when the connection breaks or the server is in trouble."""
     for left in reversed(range(TRIES)):
         try:
             return _append(file, part)
         except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as error:
-            refused = isinstance(error, urllib.error.HTTPError) and error.code < 500
-            if refused or not left:
+            status = error.code if isinstance(error, urllib.error.HTTPError) else 500
+            if (status < 500 and status != 429) or not left:
                 raise
-            time.sleep(2 ** (TRIES - left))
+            later = error.headers.get("Retry-After", "") if status == 429 else ""  # some archives count the requests
+            time.sleep(min(int(later), 300) if later.isdecimal() else 2 ** (TRIES - left))
 
 
 def _append(file, part):
@@ -208,6 +246,20 @@ def _open(address, byte_range=None):
     if byte_range:
         headers["Range"] = byte_range
     return urllib.request.urlopen(urllib.request.Request(address, headers=headers), timeout=60)
+
+
+def _hash(file, path):
+    if not file.parts:
+        return _sha256(path)
+    with ThreadPoolExecutor(4) as pool:
+        some = sorted(names(file.parts))
+        hashes = pool.map(_sha256, [path / name for name in some])
+        text = "".join(f"{name} {one}\n" for name, one in zip(some, hashes, strict=True))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _size(path):
+    return sum(one.stat().st_size for one in path.rglob("*") if one.is_file()) if path.is_dir() else path.stat().st_size
 
 
 def _sha256(path):
@@ -249,7 +301,7 @@ def main(arguments=None):
         for file in several:
             results[file.name] = act(file)
             with contextlib.suppress(OSError):
-                size = file.size or (file.local.stat().st_size if file.is_here else 0)
+                size = file.size or (_size(file.local) if file.is_here else 0)
                 state, about = results[file.name]
                 print(f"{file.name:24}{size / 1e6:9.1f} MB  {state:8}{about}", flush=True)
 

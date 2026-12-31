@@ -1,0 +1,126 @@
+# Public files that need no login. io_harness/data.py explains the fields.
+
+[[file]]
+name = "ERA5"
+path = "ERA5.zarr"
+address = "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
+parts = [
+    ".zgroup",
+    "2m_temperature/.zarray",
+    "2m_temperature/.zattrs",
+    "2m_temperature/{1051896..1051927}.0.0",
+    "10m_u_component_of_wind/.zarray",
+    "10m_u_component_of_wind/.zattrs",
+    "10m_u_component_of_wind/{1051896..1051927}.0.0",
+    "latitude/.zarray",
+    "latitude/.zattrs",
+    "latitude/0",
+    "longitude/.zarray",
+    "longitude/.zattrs",
+    "longitude/0",
+]
+size = 181171787
+sha256 = "8e38fd39c7476e410d03414cd7265fe08308447c1a65f1af649520bdcdd36dcb"
+tests = "Zarr 2: 32 hours of the weather on 1 January 2020, a map in each chunk, Blosc with LZ4. All other hours are not there"
+
+[[file]]
+name = "HRRR"
+path = "HRRR.zarr"
+address = "https://hrrrzarr.s3.us-west-1.amazonaws.com/sfc/20240101/20240101_00z_fcst.zarr/surface/TMP"
+parts = [
+    ".zattrs",
+    ".zgroup",
+    ".zmetadata",
+    "forecast_period/.zarray",
+    "forecast_period/.zattrs",
+    "forecast_period/0",
+    "forecast_reference_time/.zarray",
+    "forecast_reference_time/.zattrs",
+    "forecast_reference_time/0",
+    "projection_x_coordinate/.zarray",
+    "projection_x_coordinate/.zattrs",
+    "projection_x_coordinate/0",
+    "projection_y_coordinate/.zarray",
+    "projection_y_coordinate/.zattrs",
+    "projection_y_coordinate/0",
+    "surface/.zgroup",
+    "surface/.zmetadata",
+    "surface/TMP/.zarray",
+    "surface/TMP/.zattrs",
+    "surface/TMP/0.{0..7}.{0..11}",
+    "time/.zarray",
+    "time/.zattrs",
+    "time/0",
+]
+size = 58952385
+sha256 = "88f246a1ef97bd0cf02720dfa1b58571e7f910c300a32a7b7b4667aa33fdffe7"
+tests = "Zarr 2: a whole forecast of 48 hours in floats of 16 bits, chunks that go past the end, a group in a group"
+
+[[file]]
+name = "SDO"
+path = "SDO.zarr"
+address = "https://gov-nasa-hdrl-data1.s3.amazonaws.com/contrib/fdl-sdoml/fdl-sdoml-v2/sdomlv2_small.zarr"
+parts = [".zgroup", "2010/.zgroup", "2010/171A/.zarray", "2010/171A/.zattrs", "2010/171A/{0..7}.0.0"]
+size = 113242380
+sha256 = "78425dba7952aae0ef22a2c7a0ea8c2173cb34d1ffbd9dbf03e991bf08cf846c"
+tests = "Zarr 2: 120 images of the Sun, bits shuffled by Blosc before Zstandard, and attributes of 18 MB"
+
+[[file]]
+name = "Water"
+path = "Water.zarr"
+address = "https://noaa-nwm-retrospective-3-0-pds.s3.us-east-1.amazonaws.com/CONUS/zarr/ldasout.zarr"
+parts = [".zgroup", "SNEQV/.zarray", "SNEQV/.zattrs", "SNEQV/300.{5..6}.{5..6}"]
+size = 24217847
+sha256 = "7c0758cfb71142617d2217532f8560d65f6672d1728dffc9ad3fbb696b8b7a93"
+tests = "Zarr 2: snow in the Rocky Mountains as integers of 32 bits, Zstandard without Blosc, chunks deep in time"
+
+[[file]]
+name = "Embryo"
+path = "Embryo.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.5/idr0066/ExpD_chicken_embryo_MIP.ome.zarr"
+parts = [
+    "zarr.json",
+    "{0..7}/zarr.json",
+    "0/c/{0..4}/{0..3}",
+    "1/c/{0..2}/{0..1}",
+    "2/c/{0..1}/0",
+    "{3..7}/c/0/0",
+]
+size = 27055031
+sha256 = "0d87aa912f5e739411c6dfe50a3641edf27675d3a1dccd66494782e7a6947718"
+tests = "Zarr 3: an image of 8978 x 6510 pixels in 8 sizes, 64 chunks of 256 x 256 in each shard"
+
+[[file]]
+name = "Nuclei"
+path = "Nuclei.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.5/idr0066/ExpA_VIP_ASLM_on.zarr"
+parts = ["zarr.json", "0/zarr.json", "0/c/{100..102}/0/0"]
+size = 130211109
+sha256 = "a840bd0a11cfe84c22f084836e67a138c454db7c19d33752a9355767c51b928f"
+tests = "Zarr 3: 30 layers of a volume under the microscope, 640 chunks in each shard"
+
+[[file]]
+name = "ERA5-plain"
+path = "ERA5-plain.zarr"
+make = "plain"
+of = ["ERA5"]
+tests = "Zarr 3: the maps of the temperature without a codec, so that the least of the machine is known"
+
+[[file]]
+name = "ERA5-array"
+path = "ERA5.npy"
+make = "numbers"
+of = ["ERA5"]
+tests = "the same as an array, to be written"
+
+[[file]]
+name = "Corners-2"
+path = "Corners-2.zarr"
+make = "corners_2"
+tests = "Zarr 2: small arrays of all types, codecs, filters and layouts"
+
+[[file]]
+name = "Corners-3"
+path = "Corners-3.zarr"
+make = "corners_3"
+tests = "Zarr 3: the same, and shards, the codecs that extensions add, and chunks of different sizes"

@@ -147,3 +147,17 @@ def test_a_short_file_is_an_error(tmp_path):
     (tmp_path / "short").write_bytes(bytes(100))
     with pytest.raises(OSError, match="cannot read"):
         least.numbers(least.Source(tmp_path / "short"), 0, (1000,), "f8")
+
+
+def test_a_file_in_the_place_of_another(tmp_path):
+    path, other, sources = tmp_path / "a", tmp_path / "b", least.Sources(most=2)
+    path.write_bytes(b"\x01" * 100)
+    first = sources[path]
+    assert sources[path] is first
+    other.write_bytes(b"\x02" * 100)
+    other.replace(path)
+    assert least.numbers(sources[path], 0, (100,), "u1").tolist() == [2] * 100
+    for name in ("c", "d"):
+        (tmp_path / name).write_bytes(b"\x03")
+        sources[tmp_path / name]
+    assert len(sources._found) == 2

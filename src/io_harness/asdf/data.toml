@@ -1,0 +1,82 @@
+# Public files that need no login. io_harness/data.py explains the fields.
+
+[[file]]
+name = "Roman"
+path = "Roman.asdf"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1006/L2/r0100601001001001001_0001_wfi01_f213_cal.asdf"
+size = 207322492
+sha256 = "453bec74890088bca077ac20eefc696abaaf7e8c1e58ec87520fa5c99848b0a7"
+tests = "a calibrated image of the Roman Space Telescope, 4088 x 4088 pixels in LZ4, and what describes it"
+
+[[file]]
+name = "Mosaic"
+path = "Mosaic.asdf"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1006/L3/r01006_p_v01001001001001_082m68x28y40_f213_coadd.asdf"
+size = 67923423
+sha256 = "048c2f076c2c72854d7a684e51ae184c5a26ecbe517b1aa2c6d9c282dd662b9d"
+tests = "a part of the sky that several images of Roman were added up for"
+
+[[file]]
+name = "Segments"
+path = "Segments.asdf"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1006/L4/r0100601001001001001_0001_wfi01_f213_segm.asdf"
+size = 71348267
+sha256 = "69c4364a10d30126112c024509a431123f89c6628a25856e0d77c4064d2d2313"
+tests = "which pixel of an image belongs to which source"
+
+[[file]]
+name = "WCS"
+path = "WCS.asdf"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/roman/public/1006/L2/r0100601001001001001_0001_wfi01_f213_wcs.asdf"
+size = 51374
+sha256 = "3e551b5a31bf7c9b6f87693ba7f6ef15bfb0a2193749a2569cd0e5cd2661ac0c"
+tests = "how pixels become places on the sky: a deep tree with many tags"
+
+[[file]]
+name = "Reference"
+path = "Reference"
+address = "https://files.pythonhosted.org/packages/c2/2f/e0eac7d5fc26a24d91f904c261b8a8b7e0582c81ab0d012944870d4cfc72/asdf_standard-1.5.0.tar.gz"
+size = 286692
+sha256 = "5942caf7d143f39f72f634484373c7f40ce48571d1db3c271e13858e33fe5966"
+unpack = true
+inside = "reference_files/1.6.0"
+tests = "the files of those who define the format, each for one thing that a reader has to know"
+
+[[file]]
+name = "Plain"
+path = "Plain.asdf"
+make = "plain"
+of = ["Roman"]
+tests = "the image and its flags without compression, so that the least of the machine is known"
+
+[[file]]
+name = "Packed"
+path = "Packed.asdf"
+make = "packed"
+of = ["Roman"]
+tests = "a quarter of the image in zlib, bzip2 and LZ4"
+
+[[file]]
+name = "Roman-array"
+path = "Roman.npy"
+make = "numbers"
+of = ["Roman"]
+tests = "the image as an array, to be written"
+
+[[file]]
+name = "Corners"
+path = "Corners.asdf"
+make = "corners"
+tests = "small arrays of all types and layouts, masks, records, texts, and arrays within the tree"
+
+[[file]]
+name = "Blocks"
+path = "Blocks.asdf"
+make = "blocks"
+tests = "small arrays with all compressions, also those that the package asdf-compression adds"
+
+[[file]]
+name = "Objects"
+path = "Objects.asdf"
+make = "objects"
+tests = "what a tree can have beside arrays: numbers, texts that look like numbers, days, the same object twice"

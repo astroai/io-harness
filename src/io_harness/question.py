@@ -2,7 +2,6 @@
 nothing but Python.
 """
 
-import contextlib
 import ctypes
 import functools
 import itertools
@@ -163,8 +162,8 @@ class Draw:
     def new(self, name):
         """A path to write to, where nothing is."""
         path = self.folder / name
-        with contextlib.suppress(FileNotFoundError):
-            path.unlink()
+        shutil.rmtree(path, ignore_errors=True)  # some formats are folders
+        path.unlink(missing_ok=True)
         self.made.append(str(path))
         return str(path)
 

@@ -36,6 +36,7 @@ import numpy as np
 from io_harness import answers, data
 from io_harness import family as families
 from io_harness.process import Died, Process
+from io_harness.question import Draw
 from io_harness.scratch import scratch
 
 PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
@@ -99,7 +100,20 @@ def _place(content, chance, places):
     return chance.randrange(min(4096, len(content)) if where < 0.8 else len(content))
 
 
-def _copy(source, folder, chance, places):
+def _concerned(question, folder, chance):
+    """The files in a folder, or most often only those that a question is about, as far as its arguments tell: a path
+    in the folder, or the name of something there.
+    """
+    files = [file for file in _files(folder) if file.stat().st_size]
+    draw = Draw(lambda name: folder, folder.parent)
+    given = (question.opened[1](draw) if question.opened else {}) | question.given(draw)
+    names = [given.get("name"), given.get("path"), *given.get("paths", ())]
+    places = {folder / name for name in names if isinstance(name, str)} - {folder}
+    near = [file for file in files if places & {file, *file.parents}]
+    return near if near and chance.random() < 0.8 else files or [folder]
+
+
+def _copy(source, question, folder, chance, places):
     """The path of a damaged copy of a file, or of a folder in which one file is damaged, and what was done."""
     target = folder / f"damaged{source.suffix}"
     if source.is_file():
@@ -107,7 +121,7 @@ def _copy(source, folder, chance, places):
         target.write_bytes(content)
         return target, done
     shutil.copytree(source, target)
-    victim = chance.choice(sorted(file for file in target.rglob("*") if file.is_file() and file.stat().st_size))
+    victim = chance.choice(_concerned(question, target, chance))
     content, done = damage(victim.read_bytes(), chance, places(victim))
     victim.write_bytes(content)
     return target, f"{done} in {victim.relative_to(target)}"
@@ -130,7 +144,7 @@ def run(family, truth, competitors, questions, tries, jobs=1, keep=None, report=
 
 def suited(family, questions, largest):
     """The questions about one file that is not larger than so many bytes, without those that need the disk to be cold,
-    or that only differ in the number of threads.
+    or a server, which has only the files as they are.
     """
 
     def size(name):
@@ -138,7 +152,7 @@ def suited(family, questions, largest):
         return sum(file.stat().st_size for file in path.rglob("*")) if path.is_dir() else path.stat().st_size
 
     def fits(question):
-        is_other = question.cold or question.look or len(question.files) != 1
+        is_other = question.cold or question.look or question.ask == "distant" or len(question.files) != 1
         return not is_other and size(question.files[0]) <= largest
 
     return [question for question in questions if fits(question)]
@@ -176,7 +190,7 @@ def _run(family, truth, competitors, questions, tries, keep, report):
                 (name,) = question.files
                 place = folder / str(number)
                 place.mkdir()
-                path, done = _copy(data.path(family, name), place, chance, places)
+                path, done = _copy(data.path(family, name), question, place, chance, places)
                 expected = None
                 for process in processes:
                     key = process.competitor.name, question.name
@@ -259,16 +273,15 @@ def _copied(source, place):
     return path
 
 
-def _victim(source, place, chance):
+def _victim(source, question, place, chance):
     """The same, and the path of a file in it."""
     path = _copied(source, place)
-    files = sorted(file for file in path.rglob("*") if file.is_file() and file.stat().st_size)
-    return path, chance.choice(files) if files else path
+    return path, chance.choice(_concerned(question, path, chance)) if path.is_dir() else path
 
 
 def _live(process, question, source, place, chance):
     """{verdict, detail, damage} for one reader and one file that gets shorter."""
-    path, victim = _victim(source, place, chance)
+    path, victim = _victim(source, question, place, chance)
     content = victim.read_bytes()
     at, is_back, is_between = chance.randrange(len(content)), chance.random() < 0.5, chance.random() < 0.5
     if chance.random() < 0.3:  # behind the end of a file, its last page is full of zeros in a mapping, without a signal
@@ -334,7 +347,7 @@ def _overwritten(process, editor, question, source, place, chance, is_once):
     if first[0] != "answered":
         return NOTHING
     for _ in range(CHOICES):
-        versions, done = (_anew if chance.random() < ANEW else _flipped)(path, place, editor, chance)
+        versions, done = (_anew if chance.random() < ANEW else _flipped)(path, question, place, editor, chance)
         _put(versions, 1)
         second = ask(process, question, Path(accepted[1]), instead)
         if second[0] == "answered" and answers.difference(first[2], second[2], question.rule):
@@ -394,9 +407,9 @@ def _files(path):
     return [file for file in sorted(path.rglob("*")) if file.is_file()] if path.is_dir() else [path]
 
 
-def _flipped(path, place, editor, chance):
+def _flipped(path, question, place, editor, chance):
     """({file: (its content, another one)}, what is new) with one bit of each byte changed, somewhere in the file."""
-    files = _files(path)
+    files = _concerned(question, path, chance) if path.is_dir() else [path]
     (victim,) = chance.choices(files, [file.stat().st_size for file in files])
     content = victim.read_bytes()
     at, end = sorted((chance.randrange(len(content)), chance.choice((len(content), chance.randrange(len(content))))))
@@ -405,7 +418,7 @@ def _flipped(path, place, editor, chance):
     return {victim: (content, other)}, f"{end - at} of {len(content)} bytes written over{where}"
 
 
-def _anew(path, place, editor, chance):
+def _anew(path, question, place, editor, chance):
     """The same with what the library of the format makes of the file when it changes something."""
     other = place / f"other{path.suffix}"
     (shutil.copytree if path.is_dir() else shutil.copyfile)(path, other)
