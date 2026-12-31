@@ -153,10 +153,8 @@ def _ask(process, one, path, place):
 
 
 def chosen(family, patterns):
-    """The files of more.toml whose names fit one of the patterns, or all, but for those that others are made of."""
-    files = data.files(family, listed=LIST)
-    sources = {name for file in files for name in file.of}
-    files = [file for file in files if file.name not in sources]
+    """The files of more.toml whose names fit one of the patterns, or all, but for those that nobody can read."""
+    files = [file for file in data.files(family, listed=LIST) if not file.material]
     for pattern in patterns:
         if not any(fnmatch.fnmatchcase(file.name, pattern) for file in files):
             raise ValueError(f"no file in {LIST} is like {pattern!r}")

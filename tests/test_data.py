@@ -1,3 +1,4 @@
+import dataclasses
 import hashlib
 import io
 import random
@@ -26,7 +27,7 @@ class Archive:
         self.files, self.busy, self.asked = files, dict.fromkeys(files, busy), []
 
     def __call__(self, address, byte_range=None):
-        name = address.removeprefix("https://archive/")
+        name = address.split("://archive/")[1]
         self.asked.append(name)
         if self.busy[name]:
             self.busy[name] -= 1
@@ -85,6 +86,17 @@ def test_adds_a_file_to_the_list(tmp_path, monkeypatch):
     assert not file.is_here
     with pytest.raises(ValueError, match="has a file One already"):
         data.main(asked)
+
+
+def test_takes_http_only_with_a_hash(tmp_path, monkeypatch):
+    monkeypatch.setenv("IO_HARNESS_DATA", str(tmp_path))
+    monkeypatch.setattr(data, "_open", Archive({"a": b"four"}))
+    file = data.File("small", "A", "a", "", "http://archive/a", 4)
+    with pytest.raises(ValueError, match="no hash"):
+        data.fetch(file)
+    file = dataclasses.replace(file, sha256=hashlib.sha256(b"four").hexdigest())
+    data.fetch(file)
+    data.check(file)
 
 
 def test_new_paths_are_free(tmp_path):

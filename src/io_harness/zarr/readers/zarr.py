@@ -1,5 +1,7 @@
 """zarr-python, the library of those who define the format."""
 
+from pathlib import Path
+
 import numcodecs.blosc
 import numpy as np
 import zarr
@@ -17,8 +19,17 @@ CODECS = {
 
 
 def store_of(path):
-    """What the library opens: it does not know by itself that a file with this ending is a zip file."""
-    return ZipStore(path, mode="r") if str(path).endswith(".zip") else path
+    """What the library opens: it does not know by itself that a file with this ending is a zip file, or that a folder
+    is a store of Icechunk.
+    """
+    if str(path).endswith(".zip"):
+        return ZipStore(path, mode="r")
+    if (Path(path) / "snapshots").is_dir():
+        import icechunk
+
+        repository = icechunk.Repository.open(icechunk.local_filesystem_storage(str(path)))
+        return repository.readonly_session("main").store
+    return path
 
 
 class Reader(contract.Reader):

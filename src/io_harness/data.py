@@ -5,7 +5,7 @@
 
 name     how questions refer to the file
 path     where it lies below the folder of the family
-address  where it comes from. https only
+address  where it comes from. https only, or http where an archive has nothing else and there is a `sha256`
 link     the address answers with JSON, and this field of it holds the link to the file
 size     bytes that are kept. When the archive's file is longer, only its first `size` bytes are fetched
 whole    the length of the archive's file, when only a part is kept
@@ -16,6 +16,7 @@ parts    the address is a folder, and these files of it are kept, such as the ch
          48 of them. Their size is that of all together, and their hash that of the list of their names and hashes
 large    it has some GB, so it is fetched only with --large or by its name, and questions about it wait until then
 make     instead of an address: the function of the family's `make.py` that writes the file, from the files in `of`
+material  true for what others are made of and nobody can read by itself
 tests    what a careless reader gets wrong here
 """
 
@@ -66,6 +67,7 @@ class File:
     large: bool = False
     make: str | None = None
     of: tuple = ()
+    material: bool = False
     listed: str = "data.toml"  # where it and those that it is made of are
 
     @property
@@ -254,11 +256,12 @@ def _append(file, part):
     have = part.stat().st_size if part.exists() else 0
     if file.size and have >= file.size:
         return
-    address = file.address
+    address = _allowed(file, file.address)
     if file.link:
         with _open(address) as answer:
             address = json.load(answer)[file.link]
-    with _open(address, f"bytes={have}-{file.size - 1 if file.size else ''}" if have or file.size else None) as answer:
+    wanted = f"bytes={have}-{file.size - 1 if file.size else ''}" if have or file.size else None
+    with _open(_allowed(file, address), wanted) as answer:
         if answer.status == 206:
             sent = re.fullmatch(r"bytes (\d+)-\d+/(\d+|\*)", answer.headers.get("Content-Range", ""))
             if not sent or int(sent[1]) != have:
@@ -276,9 +279,13 @@ def _append(file, part):
         raise ConnectionError(f"the connection ended {left} bytes before the end")
 
 
+def _allowed(file, address):
+    if not address.startswith("https://") and not (file.sha256 and address.startswith("http://")):
+        raise ValueError(f"not an https address, and no hash that could tell whether it is the file: {address}")
+    return address
+
+
 def _open(address, byte_range=None):
-    if not address.startswith("https://"):
-        raise ValueError(f"not an https address: {address}")
     headers = {"User-Agent": "io-harness", "Accept-Encoding": "identity"}
     if byte_range:
         headers["Range"] = byte_range

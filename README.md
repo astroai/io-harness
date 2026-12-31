@@ -15,7 +15,7 @@ can compete, and one that crashes, hangs or eats all memory is a line in the rep
 | `visibilities` | Measurement Sets of versions 2 and 4, and uvfits, of 14 telescopes: whole observations, parts of them, channels, and what describes them |
 | `zarr` | stores of versions 2 and 3, with shards or without, of weather, the Sun and microscopes: whole arrays, cutouts, points, and training sets. All types, codecs and filters that are common. Writing. Stores on servers |
 | `asdf` | images of the Roman Space Telescope and its mosaics, the reference files of the standard, and what is in the trees: values, tags, arrays in blocks or in the text, tables, masks. Cutouts, training sets, writing. Files on servers |
-| `pulsar` | recordings in SIGPROC and PSRFITS, with 1 to 32 bits for each number, and folded pulses: the numbers of the file, and scaled and weighted ones. Windows, bands, dispersion, training sets, writing. Files on servers |
+| `pulsar` | recordings in SIGPROC and PSRFITS, with 1 to 32 bits for each number, and folded pulses: the numbers of the file, and scaled and weighted ones. Windows, bands, dispersion, training sets, writing. Files on servers. `sweep` also has filterbanks in HDF5, time series of PRESTO, and voltages in GUPPI, DADA, VDIF, Mark 5B and Mark 4 |
 | `hats` | catalogs of Gaia and of variable stars, some with light curves: whole ones, cones, boxes, polygons, ids, the nearest neighbour in another catalog. Training sets. Catalogs on servers |
 
 [The census](census/README.md) counts which codecs, layouts and tile shapes the FITS files of public archives really have,

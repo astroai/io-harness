@@ -2,7 +2,7 @@
 
 [zarr]
 reader = "zarr"
-requires = ["zarr==3.5.0", "cast-value-rs>=0.5.1", "fsspec[http]", "s3fs"]
+requires = ["zarr==3.5.0", "icechunk==2.6.1", "cast-value-rs>=0.5.1", "fsspec[http]", "s3fs"]
 
 [zarrs]
 reader = "zarrs"
@@ -18,7 +18,7 @@ requires = []
 
 [truth]
 reader = "truth"
-requires = ["zarr==3.5.0", "cast-value-rs>=0.5.1", "deflate==0.9.0", "isal==1.9.1"]
+requires = ["zarr==3.5.0", "icechunk==2.6.1", "cast-value-rs>=0.5.1", "deflate==0.9.0", "isal==1.9.1"]
 
 [make]
-requires = ["zarr==3.5.0", "cast-value-rs>=0.5.1"]
+requires = ["zarr==3.5.0", "icechunk==2.6.1", "cast-value-rs>=0.5.1"]

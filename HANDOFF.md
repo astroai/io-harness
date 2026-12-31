@@ -18,15 +18,16 @@ and [AGENTS.md](AGENTS.md) has the rules.
   out one of two names for the same array, and the arrays in other files. What each library does not offer yet is in the
   output of `parity`.
 - **Many real files.** `io-harness sweep` asks everything about each file in the `more.toml` of a family, without a question
-  that somebody wrote. On 31 December it asked `main` of torchhdf5 about 58 files and that of torchasdf about 70.
-  torchhdf5 had no fault. torchasdf refuses one reference file of Webb whose brackets go on without indentation, and takes
-  an ordered map (`!!omap`) for a list, and leaves out second names of arrays. Its thread knows.
+  that somebody wrote. MORE_TABLE
+- **Damaged copies of them.** `io-harness damage FAMILY READER --more` takes the small ones, with the same questions. 400
+  tries for each of the six libraries gave no crash, no hang and no large use of memory.
 
 ## Open
 
-1. Not asked about the four new formats yet: ASDF inside of FITS, as the files of JWST have it. Files of fast radio
-   bursts in HDF5, as blimpy and CHIME write them. Stores of Zarr in one zip file, and Icechunk. Catalogs of HATS whose
-   pixels are folders, and joins of two catalogs that somebody has made before. HATS has no `varied.py`.
+1. Not asked about yet: fast radio bursts in HDF5 as CHIME writes them (Zenodo 13954067 has one of 786 MB). Catalogs of
+   HATS whose pixels are folders (LIneA's `ztf_dr23`), and torchhats' concat, outer joins, joins through an association,
+   maps and extensions, for which LSDB has answers. Files of Webb, Icechunk and zip files on servers. Icechunk with chunks
+   in other files. HATS has no `varied.py`.
 2. There are no questions about tables on servers that come in parts, which torchfits can do since 29 December.
 3. Of the 330 questions about torchfits, 34 are short of twice as fast without the machine being the limit: 14 wait for
    pandas, Astropy, Arrow or Parquet, 7 for a server, and the rest for the system.

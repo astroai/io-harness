@@ -39,9 +39,23 @@ class Reader(contract.Reader):
         return {
             "shape": [rows * shape[0], *shape[1:]] if table.is_search else [rows, *shape],
             "bits": table.bits,
-            "step": float(table.header["TBIN"]) if table.is_search else None,
+            "step": table.step if table.is_search else None,
             "frequencies": table.rows["DAT_FREQ"][0].astype("f8"),
         }
+
+    def begin(self, path):
+        if one := plain(path):
+            return one.begin
+        if sigproc.is_one(path):
+            return _date(sigproc.header(path)[0].get("tstart"))
+        table = Table(path)
+        if "STT_IMJD" not in table.first:
+            return None
+        before = 0
+        if table.is_search:
+            before = float(_number(table.header.get("NSUBOFFS")) * table.shape[1] * table.step)
+        seconds = _number(table.first.get("STT_SMJD")) + _number(table.first.get("STT_OFFS"))
+        return voltages.moment(table.first["STT_IMJD"], seconds + before)
 
     def samples(self, path):
         if one := plain(path):
@@ -120,11 +134,22 @@ class Reader(contract.Reader):
         return path
 
 
+def _date(date):
+    return None if date is None else voltages.moment(date // 1, date % 1 * voltages.DAY)
+
+
+def _number(value):
+    """0 for what is not there, and for the "*" of PSRFITS that says that nobody knows."""
+    return value if isinstance(value, int | float) else 0
+
+
 # ---- files whose numbers only have to be found ----
 
 
 def plain(path):
-    """Voltages, or a filterbank in HDF5, or None for the other formats."""
+    """Voltages, a filterbank in HDF5, or a time series, or None for the other formats."""
+    if Path(path).is_dir():
+        return Series(path)
     if voltages.kind(path):
         return voltages.open_(path)
     with open(path, "rb") as file:
@@ -143,6 +168,30 @@ class Filterbank(voltages.Voltages):
         self.shape, self.bits, self.step = list(self.numbers.shape), int(said["nbits"]), float(said["tsamp"])
         self.frequencies = said["fch1"] + said["foff"] * np.arange(self.shape[2])
 
+        self.begin = _date(said.get("tstart"))
+
+    def window(self, start, n):
+        return self.numbers[start : start + n]
+
+
+class Series(voltages.Voltages):
+    """A time series of PRESTO, which are two files in a folder: floats, and lines that say what they are."""
+
+    bits = 32
+
+    def __init__(self, folder):
+        (lines,) = Path(folder).glob("*.inf")
+        found = [line.split("=", 1) for line in lines.read_text().splitlines() if "=" in line[40:]]
+        said = {name.split("(")[0].strip(): value.strip() for name, value in found}
+        numbers = lines.with_suffix(".dat")
+        n = numbers.stat().st_size // 4
+        self.numbers = np.memmap(numbers, "<f4", "r", shape=(n, 1, 1)) if n else np.zeros((0, 1, 1), "f4")
+        self.shape, self.step = [n, 1, 1], float(said["Width of each time series bin"])
+        low, width = float(said["Central freq of low channel"]), float(said["Channel bandwidth"])
+        self.frequencies = np.array([low + (int(said["Number of channels"]) - 1) / 2 * width])
+        day, part = said["Epoch of observation"].split(".")
+        self.begin = voltages.moment(int(day), float(f"0.{part}") * voltages.DAY)
+
     def window(self, start, n):
         return self.numbers[start : start + n]
 
@@ -157,6 +206,7 @@ class Table:
 
     def __init__(self, path, mode="r"):
         with fits.open(path) as file:
+            self.first = file[0].header
             self.is_search = file[0].header.get("OBS_MODE", "SEARCH").strip() == "SEARCH"
             self.header, start = file["SUBINT"].header, file["SUBINT"].fileinfo()["datLoc"]
         fields = []
@@ -168,6 +218,7 @@ class Table:
         self.rows = np.memmap(path, np.dtype(fields), mode, start, self.header["NAXIS2"])
         names = ("NSBLK", "NPOL", "NCHAN") if self.is_search else ("NPOL", "NCHAN", "NBIN")
         self.shape = self.header["NAXIS2"], *(int(self.header[name]) for name in names)
+        self.step = float(self.header["TBIN"]) if self.is_search else None
         self.bits = int(self.header["NBITS"]) if self.is_search else 8 * self.rows.dtype["DATA"].base.itemsize
 
     def numbers(self, first=0, last=None):

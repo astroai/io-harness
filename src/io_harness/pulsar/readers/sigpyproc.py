@@ -9,7 +9,7 @@ from sigpyproc.io.pfits import PFITSFile
 from sigpyproc.readers import FilReader, PFITSReader
 
 from io_harness.arrays import native
-from io_harness.pulsar import contract
+from io_harness.pulsar import contract, voltages
 
 
 class Reader(contract.Reader):
@@ -46,6 +46,8 @@ class Reader(contract.Reader):
             return file.dedisperse(dm, parallel=numba.get_num_threads() > 1, quiet=True).data
 
     def open(self, path):
+        if voltages.is_other(path):
+            raise NotImplementedError("only SIGPROC and PSRFITS")
         try:
             return FilReader(path) if _is_sigproc(path) else PFITSFile(path)
         except ValueError as error:

@@ -5,13 +5,15 @@ import math
 from io_harness import plans
 from io_harness.pulsar.readers.truth import Reader, Table, plain
 from io_harness.pulsar.sigproc import is_one
-from io_harness.pulsar.voltages import Vdif
 
 RAW, SCALED = "values", "near"
+TIMES = 1e-7  # seconds, and MHz
 
 
 def questions(path, chance):
-    yield {"title": "what it is", "ask": "about", "rule": "near"}
+    yield {"title": "what it is", "ask": "about", "rule": TIMES}
+    if Reader().begin(path) is not None:
+        yield {"title": "when it begins", "ask": "begin", "rule": TIMES}
     about, other = Reader().about(path), plain(path)
     shape, bits = about["shape"], about["bits"]
     across = math.prod(shape[1:]) * max(1, bits // 8)
@@ -19,11 +21,13 @@ def questions(path, chance):
         for name in Table(path).rows.dtype.names:
             if name != "DATA":
                 yield {"title": f"the column {name}", "ask": "column", "given": {"name": name}, "rule": RAW}
-    has_numbers = not isinstance(other, Vdif)  # and not only the voltages that they stand for
+    has_numbers = not other or other.has_numbers
     if has_numbers and shape[0] * across < plans.WHOLE:
         yield {"title": "all numbers", "ask": "samples", "rule": RAW}
     if about["step"] is None and not other:
         yield {"title": "all pulses, scaled", "ask": "folded", "several": True, "rule": SCALED}
+        return
+    if not shape[0]:
         return
     for i in range(3):
         n = chance.randint(1, max(1, min(shape[0], 4 * plans.SOME // across)))

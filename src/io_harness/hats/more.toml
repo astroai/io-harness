@@ -99,6 +99,7 @@ tests = "Gaia DR4: the quasars of the reference frame"
 
 [[file]]
 name = "eROSITA-pixels"
+material = true
 path = "more/eROSITA-pixels"
 address = "https://data.lsdb.io/hats/erosita/erass_dr1"
 size = 54712694
@@ -115,6 +116,7 @@ tests = "eROSITA: X-ray sources"
 
 [[file]]
 name = "AGN-pixels"
+material = true
 path = "more/AGN-pixels"
 address = "https://data.lsdb.io/hats/agndb/agndb_v1p0p1"
 size = 43461072
@@ -131,6 +133,7 @@ tests = "a database of active galaxies"
 
 [[file]]
 name = "Rubin-PPDB-pixels"
+material = true
 path = "more/Rubin-PPDB-pixels"
 address = "https://data.lsdb.io/hats/rubin_ppdb/dia_object_lc"
 size = 54803344
@@ -147,6 +150,7 @@ tests = "Rubin: light curves in alerts"
 
 [[file]]
 name = "Rubin-alerts-pixels"
+material = true
 path = "more/Rubin-alerts-pixels"
 address = "https://data.lsdb.io/hats/rubin_alert_archive/rubin_alert_archive"
 size = 74954641
@@ -163,6 +167,7 @@ tests = "Rubin: the archive of alerts"
 
 [[file]]
 name = "Euclid-pixels"
+material = true
 path = "more/Euclid-pixels"
 address = "https://data.lsdb.io/hats/euclid_q1/euclid_q1_merFinalCatalog"
 size = 75793601
@@ -179,6 +184,7 @@ tests = "Euclid Q1, by an old hats-import"
 
 [[file]]
 name = "ALeRCE-pixels"
+material = true
 path = "more/ALeRCE-pixels"
 address = "https://data.lsdb.io/hats/alerce/alerce"
 size = 66403966
@@ -195,6 +201,7 @@ tests = "ALeRCE: light curves of ZTF"
 
 [[file]]
 name = "DESI-pixels"
+material = true
 path = "more/DESI-pixels"
 address = "https://data.lsdb.io/hats/desi/desi_dr1_zcat/desi_dr1_zcat"
 size = 78447908
@@ -211,6 +218,7 @@ tests = "DESI: redshifts"
 
 [[file]]
 name = "Distances-pixels"
+material = true
 path = "more/Distances-pixels"
 address = "https://data.lsdb.io/hats/gaia_edr3_distances/gaia_edr3_distances"
 size = 91771072
@@ -227,6 +235,7 @@ tests = "distances of Gaia EDR3, by hipscat-import"
 
 [[file]]
 name = "ZTF-14-pixels"
+material = true
 path = "more/ZTF-14-pixels"
 address = "https://data.lsdb.io/hats/ztf_dr14/ztf_object"
 size = 93193138
@@ -243,6 +252,7 @@ tests = "ZTF DR14, by hipscat-import"
 
 [[file]]
 name = "HSC-pixels"
+material = true
 path = "more/HSC-pixels"
 address = "https://data.lsdb.io/hats/hsc_pdr3/hsc_pdr3-forced-Y_10arcs"
 size = 67335634
@@ -259,6 +269,7 @@ tests = "a margin of Hyper Suprime-Cam"
 
 [[file]]
 name = "2MASS-pixels"
+material = true
 path = "more/2MASS-pixels"
 address = "https://data.lsdb.io/hats/two_mass/two_mass"
 size = 58316290
@@ -275,6 +286,7 @@ tests = "2MASS"
 
 [[file]]
 name = "Orbits-pixels"
+material = true
 path = "more/Orbits-pixels"
 address = "https://data.lsdb.io/hats/gaia_dr4_nss_two_body_orbit/gaia_dr4_nss_two_body_orbit"
 size = 55861877
@@ -291,6 +303,7 @@ tests = "Gaia DR4: orbits of two bodies"
 
 [[file]]
 name = "SDSS-spectra-pixels"
+material = true
 path = "more/SDSS-spectra-pixels"
 address = "https://data.lsdb.io/hats/sdss_dr7_spectra/sdss_dr7_spectra"
 size = 145696353
@@ -307,6 +320,7 @@ tests = "SDSS: spectra in lists"
 
 [[file]]
 name = "MACHO-pixels"
+material = true
 path = "more/MACHO-pixels"
 address = "https://data.lsdb.io/hats/macho/macho"
 size = 54753948
@@ -323,6 +337,7 @@ tests = "MACHO: light curves"
 
 [[file]]
 name = "SSO-pixels"
+material = true
 path = "more/SSO-pixels"
 address = "https://data.lsdb.io/hats/gaia_dr4_sso_observation/gaia_dr4_sso_observation"
 size = 55918257
@@ -339,6 +354,7 @@ tests = "Gaia DR4: asteroids"
 
 [[file]]
 name = "TESS-curves-pixels"
+material = true
 path = "more/TESS-curves-pixels"
 address = "https://data.lsdb.io/hats/tess/tess_lightcurve/tess_lightcurve"
 size = 147130001
@@ -352,3 +368,54 @@ path = "more/TESS-curves"
 make = "catalog"
 of = ["TESS-curves-pixels"]
 tests = "TESS: light curves"
+
+[[file]]
+name = "Webb-images-pixels"
+material = true
+path = "more/Webb-images-pixels"
+address = "https://huggingface.co/datasets/UniverseTBD/mmu_jwst_primer_uds/resolve/main/mmu_jwst_primer_uds"
+size = 27877614
+sha256 = "46afef27f61b697b021691ac9ea45c9272acc80588aa1b7efce4341fd165ff56"
+parts = ["dataset/Norder=10/Dir=4520000/Npix=4528299.parquet", "dataset/Norder=10/Dir=4520000/Npix=4528684.parquet", "dataset/Norder=10/Dir=4520000/Npix=4528688.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "3 of the 22 pixels of it"
+
+[[file]]
+name = "Webb-images"
+path = "more/Webb-images"
+make = "catalog"
+of = ["Webb-images-pixels"]
+tests = "the Multimodal Universe: galaxies with images of Webb"
+
+[[file]]
+name = "Hubble-images-pixels"
+material = true
+path = "more/Hubble-images-pixels"
+address = "https://huggingface.co/datasets/MaxRonce/MMU_candels_wfc3/resolve/main/candels_wfc3"
+size = 50163728
+sha256 = "8acc413187815a686d89bced6d680481c811ab40e66d0e2979010f336807fd70"
+parts = ["dataset/Norder=10/Dir=2920000/Npix=2924964.parquet", "dataset/Norder=9/Dir=2290000/Npix=2299896.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "2 of the 101 pixels of it"
+
+[[file]]
+name = "Hubble-images"
+path = "more/Hubble-images"
+make = "catalog"
+of = ["Hubble-images-pixels"]
+tests = "the Multimodal Universe: 3808 columns and images of Hubble as large lists"
+
+[[file]]
+name = "SDSS-photometry-pixels"
+material = true
+path = "more/SDSS-photometry-pixels"
+address = "https://vizcat.cds.unistra.fr/hats:n=10000/SDSS16/main"
+size = 6548560
+sha256 = "db652c7d1ea39d0cc1f30db8303de47fbc9a6a730b39d75e621a3a237f12eee5"
+parts = ["dataset/Norder=7/Dir=40000/Npix=46186.parquet", "dataset/Norder=7/Dir=40000/Npix=46187.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "2 pixels of it"
+
+[[file]]
+name = "SDSS-photometry"
+path = "more/SDSS-photometry"
+make = "catalog"
+of = ["SDSS-photometry-pixels"]
+tests = "CDS: files that differ in which columns may lack numbers"
