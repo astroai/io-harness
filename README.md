@@ -86,6 +86,7 @@ where another run has stopped.
     io-harness sweep hdf5 $NEW h5py -j 4                   # everything about many files that no question was made for
     io-harness sweep asdf $NEW -f "Webb-*" --drop          # some of them, without keeping what had to be fetched
     io-harness data add hdf5 NAME https://… "what it has"  # one more such file
+    io-harness damage hdf5 $NEW --more --tries 1000        # damaged copies of those that are here and small
 
 `sweep` needs no questions. The `plan.py` of a family looks into each file of `more.toml` and asks for everything, for
 random parts, rows and boxes of each kind of array that it finds, and twice, because a library may remember something.

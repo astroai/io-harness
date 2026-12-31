@@ -461,3 +461,227 @@ address = "https://dandiarchive.s3.amazonaws.com/blobs/f73/492/f73492da-da7c-464
 size = 37008693
 sha256 = "6d39aede0dd8e8018e846c7815c832e6626e95aad0237c5e6e5d90419f9a374a"
 tests = "NWB: 20260623_AIBS_Patchseq_BICAN_R01_Neuromodulation_mouse"
+
+[[file]]
+name = "MATLAB-STEM"
+path = "more/MATLAB-STEM.mat"
+address = "https://zenodo.org/api/records/5113235/files/conf_1.mat/content"
+size = 15856073
+sha256 = "2c865c9120ce5ab0f81487820ec54f43fa1504ac3bc4b94e8028887211f560fa"
+tests = "MATLAB 7.3: a microscope for electrons, simulated"
+
+[[file]]
+name = "Magnetosphere"
+path = "more/Magnetosphere.h5"
+address = "https://zenodo.org/api/records/17375827/files/Field2d_movie.h5/content"
+size = 42112000
+sha256 = "3e1b36b9483a9fa7ad606f68cbaabdc72d40669823a9cdd6047451913dc078cd"
+tests = "a simulation of waves in the magnetosphere"
+
+[[file]]
+name = "NeXus-metal"
+path = "more/NeXus-metal.nxs"
+address = "https://zenodo.org/api/records/10548892/files/VT210118_E1_0006.nxs/content"
+size = 6346950
+sha256 = "281e637caf631904af4e32e66c3cd3cafb9e3e8d024f443c666cca0e5bc6ac40"
+tests = "NeXus: X-rays through a metal"
+
+[[file]]
+name = "NeXus-water"
+path = "more/NeXus-water.nxs"
+address = "https://zenodo.org/api/records/22872289/files/Figure%202.nxs/content"
+size = 23088714
+sha256 = "e226b8174a513f28819f8577c47bdbb386fcd0c7f5aae911261e642a9a21f78d"
+tests = "NeXus: water split by light"
+
+[[file]]
+name = "Loom-cells"
+path = "more/Loom-cells.loom"
+address = "https://zenodo.org/api/records/17937109/files/3001.loom/content"
+size = 22559931
+sha256 = "039ab738d6c881272398f620ba6b2003f4304f241fb4f301c7ea64069f006b63"
+tests = "Loom: genes of single cells, with layers"
+
+[[file]]
+name = "Loom-graphs"
+path = "more/Loom-graphs.loom"
+address = "https://zenodo.org/api/records/10944066/files/pbmc3k_small_pyscenic_integrated-output.loom/content"
+size = 33355070
+sha256 = "1eb0ae5ec16f923e9f505e0586816593c1e0e3e288aed977b61ee8b92afe9df0"
+tests = "Loom: with graphs between the columns"
+
+[[file]]
+name = "Cooler-small"
+path = "more/Cooler-small.cool"
+address = "https://zenodo.org/api/records/17749038/files/4DNFI6HDY7WZ.stripepy.chr16.5000.cool/content"
+size = 4839402
+sha256 = "130299e501d52320d50fc384080c7ba44c4b2a430a545a5941fa0c3b692ee07b"
+tests = "contacts of one chromosome"
+
+[[file]]
+name = "Julia-fluid"
+path = "more/Julia-fluid.jld2"
+address = "https://zenodo.org/api/records/15970710/files/data_2.jld2/content"
+size = 13800253
+sha256 = "f1b91d77935e9be356a0f5e0064b5de0ef986a061ebbca9ff04b6b109c061999"
+tests = "Julia (JLD2): a fluid that breaks up"
+
+[[file]]
+name = "Julia-glacier"
+path = "more/Julia-glacier.jld2"
+address = "https://zenodo.org/api/records/15279196/files/aletsch_25m.jld2/content"
+size = 17484142
+sha256 = "4c657c329f5b48c8b842e099ae0989e415839f4df4c999d6ed5182a00557ecbc"
+tests = "Julia (JLD2): a glacier"
+
+[[file]]
+name = "Julia-waves"
+path = "more/Julia-waves.jld2"
+address = "https://zenodo.org/api/records/17226629/files/Data_Monte_Carlo-5000_iterations.jld2/content"
+size = 4008199
+sha256 = "12136b0d18fad82cdd64b9c603ed748445cbcca56e6645a200aa9ff46e630914"
+tests = "Julia (JLD2): lists of objects as references"
+
+[[file]]
+name = "Julia-theory"
+path = "more/Julia-theory.jld2"
+address = "https://zenodo.org/api/records/18193737/files/data_G4L_Vz43_ne0p52.jld2/content"
+size = 165646
+sha256 = "9d76f3b83c7308806b07f4fdc5398b9a1652871f3993f7e90d59efe59fa8d297"
+tests = "Julia (JLD2): small, with committed types"
+
+[[file]]
+name = "PyTables-day"
+path = "more/PyTables-day.h5"
+address = "https://zenodo.org/api/records/23296272/files/CESNET-TimeSeries24-institutions-day.h5/content"
+size = 10051872
+sha256 = "95578cf52b9fb7926cfe74ba9b8c6869d47e1d4f0e4b3a5824e771e03a22fc9f"
+tests = "PyTables: tables of network traffic, with blosc"
+
+[[file]]
+name = "PyTables-small"
+path = "more/PyTables-small.h5"
+address = "https://zenodo.org/api/records/22721975/files/Vigo-NetworkOperatorKPIs-vpn-network_operator-5_minutes.h5/content"
+size = 2434127
+sha256 = "bc75f5184603eba242b25677410dc98bd26f17877e629fcd01dde40c02b0f991"
+tests = "PyTables: tables of network traffic"
+
+[[file]]
+name = "Cooler"
+path = "more/Cooler.mcool"
+address = "https://zenodo.org/api/records/10906240/files/LEUK_HEK_PJA30_inter_30.mcool/content"
+size = 31218257
+sha256 = "818d54bf610bc75b270670d340596cf5cb6ed8d07de49d8f36d5170a96ca40e2"
+tests = "contacts of a genome in several resolutions, with enumerations"
+
+[[file]]
+name = "EMsoft"
+path = "more/EMsoft.h5"
+address = "https://zenodo.org/api/records/7628365/files/al_mc_mp_20kv.h5/content"
+size = 210056336
+sha256 = "7f4b03aa5a7d9b9d9896918d2cdc1eb2cc8cd851c25a5db864b4a48eba307b7e"
+tests = "EMsoft: patterns of aluminium"
+
+[[file]]
+name = "SOFA-pinna"
+path = "more/SOFA-pinna.sofa"
+address = "https://zenodo.org/api/records/3250072/files/hrtf_M_normal%20pinna.sofa/content"
+size = 5616849
+sha256 = "aa8a579c24e69cd4a9199ef5bbc22b8d1b0c5ccdf4bbb8b01458c38ed8109732"
+tests = "SOFA: how sound reaches an ear, in netCDF"
+
+[[file]]
+name = "SOFA-heads"
+path = "more/SOFA-heads.sofa"
+address = "https://zenodo.org/api/records/3767044/files/KEMAR_s.sofa/content"
+size = 53302643
+sha256 = "aa9cf9439e3450446ca18126e197b6d1fe8950cb504d1ed6a3e29be3c944a6cd"
+tests = "SOFA: how sound reaches the ears of a dummy"
+
+[[file]]
+name = "H5MD-RNA"
+path = "more/H5MD-RNA.h5md"
+address = "https://zenodo.org/api/records/23399239/files/hexabc_a001u2_rna_protein__nvt-vrescale.h5md/content"
+size = 7562156
+sha256 = "eb698bbbefc3bf7ccf79d43f27a2e98f8b2bbe27ea8daa58b028f28a2b445c8a"
+tests = "H5MD: molecules in motion, from GROMACS"
+
+[[file]]
+name = "Photon-HDF5"
+path = "more/Photon-HDF5.hdf5"
+address = "https://zenodo.org/api/records/49071/files/smFRET_cc04ed_P_20_s0_20_s20_D_3.0e-11_6.0e-11_E_75_30_EmTot_160k_160k_BgD1500_BgA800_t_max_600s.hdf5/content"
+size = 4289852
+sha256 = "4168ab4354635ebca97c6d5976488b31dfc721b37e7a8fc94894d0de4ff6cbda"
+tests = "Photon-HDF5: times of single photons"
+
+[[file]]
+name = "Keras-generator"
+path = "more/Keras-generator.hdf5"
+address = "https://zenodo.org/api/records/400706/files/lagan-generator.hdf5/content"
+size = 14364088
+sha256 = "34f558cf965fe130cae5464f3805973063946785b25ec9c2e317cd5b8cd1af47"
+tests = "Keras: weights of a network"
+
+[[file]]
+name = "Keras-genes"
+path = "more/Keras-genes.hdf5"
+address = "https://zenodo.org/api/records/20099951/files/pretrained.hdf5/content"
+size = 1390888
+sha256 = "27eb5aee40317b012a17a6a409f545825292eb1787c2ad506d6d37b97990f006"
+tests = "Keras: weights of a small network"
+
+[[file]]
+name = "Imaris-retina"
+path = "more/Imaris-retina.ims"
+address = "https://zenodo.org/api/records/17975750/files/Ms_63x_SuperResolution.ims/content"
+size = 30602096
+sha256 = "5e0e0ec964929c20f9b4cceba213ae1eda7dd5e4f9feac6303369ea9b4905e1b"
+tests = "Imaris: a microscope, texts as single letters"
+
+[[file]]
+name = "Imaris-neuron"
+path = "more/Imaris-neuron.ims"
+address = "https://zenodo.org/api/records/20758452/files/460_c3_ko_10w_x60.ims/content"
+size = 12007422
+sha256 = "e45bc297b05082dac632c6119fb60fd10bc07b071da3691bede999bca3254a28"
+tests = "Imaris: a small volume"
+
+[[file]]
+name = "STEM-aluminium"
+path = "more/STEM-aluminium.h5"
+address = "https://zenodo.org/api/records/7041997/files/Al_irradiated_calibration.h5/content"
+size = 14351000
+sha256 = "7b3da7768c23ccfac7936342a367df2cdaff2d7c6e9c9fb38d810b9a777e956d"
+tests = "EMD: 4D-STEM of py4DSTEM"
+
+[[file]]
+name = "STEM-nanowire"
+path = "more/STEM-nanowire.hdf5"
+address = "https://zenodo.org/api/records/21790591/files/twinned_nanowire.hdf5/content"
+size = 34472456
+sha256 = "da7b123938eae009ca85ed32aef9cd6ba5fe0ab9be4cb8d2d316c06cd9b23b77"
+tests = "HyperSpy: 4D-STEM of a wire"
+
+[[file]]
+name = "InSAR-velocity"
+path = "more/InSAR-velocity.h5"
+address = "https://zenodo.org/api/records/4661725/files/VEL_ALOS2_D023_20171211_20190819.h5/content"
+size = 2395568
+sha256 = "bdd65b4b5909f1c4438edfe6ae225172c906904fc19ac3d2f57238b5c425ff52"
+tests = "MintPy: how the ground moves"
+
+[[file]]
+name = "InSAR-series"
+path = "more/InSAR-series.he5"
+address = "https://zenodo.org/api/records/4743058/files/ALOS_SM_131_7160_7180_20070115_20110313.he5/content"
+size = 138617932
+sha256 = "bb36a78fa4a99077abdafa9dc6ff3bfb99ed4c997a5821707a80c748669f6729"
+tests = "HDF-EOS5: how a volcano moves"
+
+[[file]]
+name = "Pandas-children"
+path = "more/Pandas-children.hdf"
+address = "https://zenodo.org/api/records/22261085/files/pakistan.hdf/content"
+size = 63704994
+sha256 = "9cbdd26884d1cf433f70f234f82f4e6dd24d3dc00beb70cc7d38358b569d3038"
+tests = "pandas: tables of a simulation"

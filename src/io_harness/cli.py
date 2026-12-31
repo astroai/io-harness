@@ -73,6 +73,7 @@ def _parser():
     damage_.add_argument("--first", type=int, default=0, metavar="N", help="the number of the first one")
     damage_.add_argument("--largest", type=float, default=20, metavar="MB", help="take only files up to this size")
     damage_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
+    damage_.add_argument("--more", action="store_true", help="damage the files of more.toml that are here")
     damage_.add_argument("--live", action="store_true", help="change the files while they are read")
     damage_.add_argument(
         "--kind", choices=damage.KINDS, action="append", help="with --live, only change them like this"
@@ -130,7 +131,14 @@ def _truth(asked):
 def _damage(asked):
     competitors = [environments.find(asked.family, reader) for reader in asked.reader]
     truth = _truth(asked)
-    chosen = damage.suited(asked.family, choose(asked.family, asked.questions), asked.largest * 1e6)
+    if asked.more and asked.live:
+        raise ValueError("--live is only about the files of data.toml")
+    if asked.more:
+        chosen = damage.plans(asked.family, truth, sweep.chosen(asked.family, []), asked.largest * 1e6)
+        wanted = asked.questions or ["*"]
+        chosen = [one for one in chosen if any(fnmatch.fnmatchcase(one.name, pattern) for pattern in wanted)]
+    else:
+        chosen = damage.suited(asked.family, choose(asked.family, asked.questions), asked.largest * 1e6)
     if not chosen:
         raise ValueError("no question is about a file that is small enough")
     tries = range(asked.first, asked.first + asked.tries)

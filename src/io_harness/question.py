@@ -92,6 +92,26 @@ class Question:
             raise ValueError(f"{self.name}: no rule {self.rule!r}")
 
 
+@dataclass(frozen=True)
+class Planned(Question):
+    """A question about one file that a plan.py has made, see sweep.py: also what it said, and where the file is."""
+
+    said: dict | None = None
+    path: str = ""
+
+
+def planned(said, name, file="file", path=""):
+    given, opened = said.get("given") or {}, said.get("opened")
+
+    def whole(draw):
+        path = str(draw.file(file))
+        return ({} if opened else {"paths": [path]} if said.get("several") else {"path": path}) | given
+
+    first = opened and (opened[0], lambda draw: {"path": draw.file(file)} | opened[1])
+    more = {"files": (file,), "rule": said.get("rule", "exact"), "said": said, "path": str(path)}
+    return Planned(name, "", said["ask"], whole, first, **more)
+
+
 def in_three_ways(name, group, ask, **more):
     """A question for one thread, for several, and for one with a cold disk."""
     yield Question(name, group, ask, **more)

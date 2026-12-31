@@ -306,6 +306,18 @@ def test_sweep_finds_faults(toy, tmp_path, capsys, monkeypatch):
     assert "no file in more.toml is like 'nobody'" in capsys.readouterr().err
 
 
+def test_damage_of_many_files(toy, tmp_path):
+    output, again = tmp_path / "damage.json", f"again={RIGHT.partition('=')[2]}"
+    asked = ["damage", toy, again, "--truth", RIGHT, "--more", "--tries", "12", "-o", str(output)]
+    cli.main(["sweep", toy, again, "--truth", RIGHT])  # which fetches them
+    assert not cli.main(asked)
+    found = json.loads(output.read_text())["entries"]
+    assert {entry["question"].partition(":")[0] for entry in found} == {"another", "one more"}
+    assert {entry["verdict"] for entry in found} <= {"refused", "same"}
+    with pytest.raises(SystemExit):
+        cli.main([*asked, "--live"])
+
+
 MAPPED = """
 import numpy as np
 from toy.readers import right

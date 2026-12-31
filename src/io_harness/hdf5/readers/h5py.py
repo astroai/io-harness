@@ -12,6 +12,7 @@ from io_harness.arrays import native
 from io_harness.hdf5 import contract, weights
 
 BUFFER = 256 << 20  # bytes of rows to mix
+PAIRS = ("re", "im"), ("real", "imag")  # what Julia and MATLAB call the two parts of a complex number
 CACHE = 1 << 28  # bytes of chunks that stay decoded while a dataset is open. The default is 1 or 8 MB
 
 
@@ -40,12 +41,12 @@ class Reader(contract.Reader):
 
     def array(self, path, name):
         with h5py.File(path) as file:
-            return native(file[name][()])
+            return plain(file[name][()])
 
     def tree(self, path, group):
         with h5py.File(path) as file:
             below = f"{group}/" if group else ""
-            return {below + name: native(data[()]) for name, data in datasets(file[group or "/"]) if _is_number(data)}
+            return {below + name: plain(data[()]) for name, data in datasets(file[group or "/"]) if _is_number(data)}
 
     def texts(self, path, name):
         with h5py.File(path) as file:
@@ -76,21 +77,21 @@ class Reader(contract.Reader):
         return h5py.File(path, rdcc_nbytes=CACHE, rdcc_nslots=100_003)[name]
 
     def box(self, dataset, start, stop, step=None):
-        return native(dataset[tuple(map(slice, start, stop, step or [None] * len(start)))])
+        return plain(dataset[tuple(map(slice, start, stop, step or [None] * len(start)))])
 
     def boxes(self, dataset, starts, size):
         answer = np.empty((len(starts), *size), dataset.dtype.newbyteorder("="))
         for box, start in zip(answer, starts, strict=True):
             place = tuple(slice(first, first + length) for first, length in zip(start, size, strict=True))
             dataset.read_direct(box, place)
-        return answer
+        return plain(answer)
 
     def rows(self, dataset, rows):
         # It takes a list of rows only in ascending order and without repeats, and is slow with long lists.
         answer = np.empty((len(rows), *dataset.shape[1:]), dataset.dtype.newbyteorder("="))
         for i, row in enumerate(rows):
             dataset.read_direct(answer, np.s_[row], np.s_[i])
-        return answer
+        return plain(answer)
 
     def some_lists(self, dataset, rows):
         return [native(dataset[row]) for row in rows]
@@ -293,8 +294,20 @@ def datasets(group):
     return sorted(found, key=lambda one: one[0])
 
 
+def plain(found):
+    """Numbers in the order of the machine, and complex ones as such."""
+    return native(found.view(kind) if (kind := _number(found.dtype)) != found.dtype else found)
+
+
+def _number(dtype):
+    """The type itself, or complex numbers for two parts of one. h5py knows only those that it calls r and i."""
+    if dtype.names in PAIRS and dtype[0] == dtype[1] and dtype[0].kind == "f" and dtype.itemsize in (8, 16):
+        return np.dtype(f"c{dtype.itemsize}").newbyteorder(dtype[0].byteorder)
+    return dtype
+
+
 def _is_number(dataset):
-    return dataset.dtype.kind in "biufc" and dataset.shape is not None
+    return _number(dataset.dtype).kind in "biufc" and dataset.shape is not None
 
 
 def _shape(dataset):
@@ -302,6 +315,7 @@ def _shape(dataset):
 
 
 def _named(dtype):
+    dtype = _number(dtype)
     if h5py.check_string_dtype(dtype):
         return "text"
     if dtype.names:
