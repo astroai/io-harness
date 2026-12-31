@@ -269,6 +269,43 @@ def test_vary(toy, tmp_path, capsys):
     assert all(path.suffix == ".npy" for path in keep.iterdir())
 
 
+LATE = """
+import time
+from toy.readers import right
+
+class Reader(right.Reader):
+    def part(self, opened, start, stop):
+        time.sleep(0.03)
+        return super().part(opened, start, stop)
+"""
+
+
+def test_sweep(toy, tmp_path, capsys):
+    (tmp_path / "slow.py").write_text(LATE)
+    slow, again = f"slow={tmp_path / 'slow.py'}@{sys.executable}", f"again={RIGHT.partition('=')[2]}"
+    output = tmp_path / "sweep.json"
+    assert not cli.main(["sweep", toy, slow, again, "--truth", RIGHT, "-j", "2", "--drop", "-o", str(output)])
+    found = json.loads(output.read_text())["entries"]
+    assert [entry["file"] for entry in found] == ["another"] * 4 + ["one more"] * 4
+    assert {entry["verdict"] for entry in found} == {"equal"}
+    assert {(e["question"], e["reader"]) for e in found if "slower" in e} == {("a part", "slow")}
+    assert not list((tmp_path / "data").rglob("more/*.npy"))
+    assert "| slow | 4 | 0 | 0 | 0 | 0 | 0 | 2 |" in capsys.readouterr().out
+
+
+def test_sweep_finds_faults(toy, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr("io_harness.sweep.PATIENCE", 2)
+    assert cli.main(["sweep", toy, WRONG, "--truth", RIGHT, "-f", "ano*"])
+    printed = capsys.readouterr()
+    assert "- another: all numbers: wrong: different" in printed.out
+    assert "1 of 1,000 differ, the first at (7,)" in printed.out
+    assert "- another: a part: wrong: died" in printed.out
+    assert "another: 2 answers, 2 to look at" in printed.err
+    with pytest.raises(SystemExit):
+        cli.main(["sweep", toy, WRONG, "--truth", RIGHT, "-f", "nobody"])
+    assert "no file in more.toml is like 'nobody'" in capsys.readouterr().err
+
+
 MAPPED = """
 import numpy as np
 from toy.readers import right

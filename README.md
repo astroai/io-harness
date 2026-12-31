@@ -83,6 +83,15 @@ packed with any setting of DEFLATE. The answers have to be those of the truth. T
 no real file of a small collection needs. The number of a try always stands for the same file, and `--first` goes on
 where another run has stopped.
 
+    io-harness sweep hdf5 $NEW h5py -j 4                   # everything about many files that no question was made for
+    io-harness sweep asdf $NEW -f "Webb-*" --drop          # some of them, without keeping what had to be fetched
+    io-harness data add hdf5 NAME https://… "what it has"  # one more such file
+
+`sweep` needs no questions. The `plan.py` of a family looks into each file of `more.toml` and asks for everything, for
+random parts, rows and boxes of each kind of array that it finds, and twice, because a library may remember something.
+Where the first reader takes 1.5 times as long as the best of the others, the report says so. So a file of an instrument
+that nobody has tried yet costs one line, and its faults show up before anybody knows what is special about it.
+
 Some questions are about files on a server, http:// and s3://. The harness has one of its own (`server.py`), which can be
 near, far away, or in trouble: it is busy once, breaks a connection, or only sends whole files. A question about
 distance is a matter of how many requests a library makes, and in what order, so it needs no network and gives the same
@@ -148,11 +157,15 @@ contract fits, add one with a docstring that says exactly what the answer is, an
 **A file.** Add an entry to `data.toml`: public, from a stable https address, with size and hash, and with what a careless
 reader gets wrong there. `io-harness data fetch` tells the hash when it is missing.
 
+A file that is only one more of its kind, or from an instrument that nobody has tried, goes to `more.toml` instead, with
+`io-harness data add`, which finds out its size and hash. `sweep` asks about it at once.
+
 A folder of which only some files are needed, such as the chunks of a few hours in a store of 40 years, gets the address
 of the folder and a list of its `parts`.
 
 If it has to be made from others, name a function of `make.py` instead of an address. It runs in an environment of its
 own, with what `[make]` in `readers.toml` requires.
 
-**Another kind of files.** A family is a folder with a contract, questions, files and readers, and with a `varied.py` if
-it can write files for `vary`. `tests/toy` is a complete one with small files. It does not have to be in this package: a path such as `./checks/myfamily` works as well.
+**Another kind of files.** A family is a folder with a contract, questions, files and readers, with a `varied.py` if it can
+write files for `vary`, and a `plan.py` for `sweep`. `tests/toy` is a complete one with small files. It does not have to
+be in this package: a path such as `./checks/myfamily` works as well.

@@ -1,0 +1,559 @@
+[[file]]
+name = "Webb-miri-emicorr"
+path = "more/Webb-miri-emicorr.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_emicorr_0006.asdf"
+size = 17462
+sha256 = "610bc829553c2d95bb6c398e99cd1e9ef61679acc8db4b76c47020b19985594f"
+tests = "a reference file of the Webb telescope: emicorr of MIRI"
+
+[[file]]
+name = "Webb-miri-filteroffset"
+path = "more/Webb-miri-filteroffset.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_filteroffset_0021.asdf"
+size = 3234
+sha256 = "82ae3c2eae46db1ae9d5bba5aeea290699648acb4946cea49fb49d48a436210a"
+tests = "a reference file of the Webb telescope: filteroffset of MIRI"
+
+[[file]]
+name = "Webb-fgs-distortion"
+path = "more/Webb-fgs-distortion.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_fgs_distortion_0008.asdf"
+size = 9296
+sha256 = "fb1d8d2d71a8f62eec7ad29158b9d09c5e2dc5e79b73db4ec5c4468a7b943e64"
+tests = "a reference file of the Webb telescope: distortion of FGS"
+
+[[file]]
+name = "Webb-miri-abvegaoffset"
+path = "more/Webb-miri-abvegaoffset.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_abvegaoffset_0002.asdf"
+size = 1781
+sha256 = "ef7ab013edb479d49f747e4adc3af694252c5abcfda545071cc95605e01df29f"
+tests = "a reference file of the Webb telescope: abvegaoffset of MIRI"
+
+[[file]]
+name = "Webb-fgs-abvegaoffset"
+path = "more/Webb-fgs-abvegaoffset.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_fgs_abvegaoffset_0001.asdf"
+size = 1469
+sha256 = "c6bf04f831706ea65b27467aca619f5cef324c4079155067b5c7ccb0d50f60f7"
+tests = "a reference file of the Webb telescope: abvegaoffset of FGS"
+
+[[file]]
+name = "Webb-miri-distortion"
+path = "more/Webb-miri-distortion.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_distortion_0122.asdf"
+size = 123852
+sha256 = "75b1b73c4e02f4fff189175b9b43bb6af62b9cf0280ec8929a854d7cdaeda22a"
+tests = "a reference file of the Webb telescope: distortion of MIRI"
+
+[[file]]
+name = "Webb-miri-specwcs"
+path = "more/Webb-miri-specwcs.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_specwcs_0110.asdf"
+size = 52496
+sha256 = "1347d17711b0775a7fadb82c02498cf51732c5b2e4df3ddcceddaebf0284270a"
+tests = "a reference file of the Webb telescope: specwcs of MIRI"
+
+[[file]]
+name = "Webb-miri-tsophot"
+path = "more/Webb-miri-tsophot.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_tsophot_0001.asdf"
+size = 1050
+sha256 = "35e4da94b147ff29a55e29df8c94abbc06cba9bd0227aeab9dd774ad27c1f4d2"
+tests = "a reference file of the Webb telescope: tsophot of MIRI"
+
+[[file]]
+name = "Webb-miri-extract1d"
+path = "more/Webb-miri-extract1d.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_extract1d_0004.asdf"
+size = 250908
+sha256 = "87969436d9c8677807d4aac820f7fd59598e77110338dcd7ca1ae9595f490452"
+tests = "a reference file of the Webb telescope: extract1d of MIRI"
+
+[[file]]
+name = "Webb-miri-apcorr"
+path = "more/Webb-miri-apcorr.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_apcorr_0006.asdf"
+size = 810292
+sha256 = "5108e2418b55227c215f5fa9730f5b6e9b408c538bf98461734f671cc06773e8"
+tests = "a reference file of the Webb telescope: apcorr of MIRI"
+
+[[file]]
+name = "Webb-nircam-abvegaoffset"
+path = "more/Webb-nircam-abvegaoffset.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_abvegaoffset_0003.asdf"
+size = 3788
+sha256 = "c26b6335a6c5651f0ccc1a0135fbe1445521ad853bc318bb9acadfff3b11ee00"
+tests = "a reference file of the Webb telescope: abvegaoffset of NIRCAM"
+
+[[file]]
+name = "Webb-miri-wavelengthrange"
+path = "more/Webb-miri-wavelengthrange.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_wavelengthrange_0011.asdf"
+size = 3675
+sha256 = "150b913128214da194684db892a91d1b3a237b46379920c45b703a11703fda2d"
+tests = "a reference file of the Webb telescope: wavelengthrange of MIRI"
+
+[[file]]
+name = "Webb-nircam-distortion"
+path = "more/Webb-nircam-distortion.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_distortion_0222.asdf"
+size = 11309
+sha256 = "4a3dd1ae0dbf8301736a7474c7ab3f65260b423cd15663f912c750fecc2d9691"
+tests = "a reference file of the Webb telescope: distortion of NIRCAM"
+
+[[file]]
+name = "Webb-nircam-filteroffset"
+path = "more/Webb-nircam-filteroffset.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_filteroffset_0011.asdf"
+size = 12015
+sha256 = "6f58bf7d276f9730d00520a69fe642e37e46665f52c902cc514f06b16fc4512e"
+tests = "a reference file of the Webb telescope: filteroffset of NIRCAM"
+
+[[file]]
+name = "Webb-nircam-specwcs"
+path = "more/Webb-nircam-specwcs.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_specwcs_0292.asdf"
+size = 11797
+sha256 = "b0ac79d07bd9d604b3e8710da474ca8d61c9f5b2b812ff9da87f108a9a11c90c"
+tests = "a reference file of the Webb telescope: specwcs of NIRCAM"
+
+[[file]]
+name = "Webb-nircam-tsophot"
+path = "more/Webb-nircam-tsophot.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_tsophot_0001.asdf"
+size = 1135
+sha256 = "2bd6180ad2b1060729909d4242f4edb33faa5d09a08c97916ed0735026ef4b5a"
+tests = "a reference file of the Webb telescope: tsophot of NIRCAM"
+
+[[file]]
+name = "Webb-nircam-wavelengthrange"
+path = "more/Webb-nircam-wavelengthrange.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_wavelengthrange_0008.asdf"
+size = 4216
+sha256 = "2a9a6bde06d8dfbdd5cde1e1baa62885deb0cb46b7c48c5207336ead85f349ef"
+tests = "a reference file of the Webb telescope: wavelengthrange of NIRCAM"
+
+[[file]]
+name = "Webb-niriss-distortion"
+path = "more/Webb-niriss-distortion.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_niriss_distortion_0040.asdf"
+size = 9844
+sha256 = "ee5aa6661d3128fce257d87e9206c7a63f4c6924ec964fafc90bd2b0f69ee1a2"
+tests = "a reference file of the Webb telescope: distortion of NIRISS"
+
+[[file]]
+name = "Webb-niriss-filteroffset"
+path = "more/Webb-niriss-filteroffset.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_niriss_filteroffset_0006.asdf"
+size = 5408
+sha256 = "9f1dc947edb58d4f1f1fdce28fdbee6bd36b767f0f4d9d4504ffd15675b1a2a8"
+tests = "a reference file of the Webb telescope: filteroffset of NIRISS"
+
+[[file]]
+name = "Webb-niriss-abvegaoffset"
+path = "more/Webb-niriss-abvegaoffset.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_niriss_abvegaoffset_0003.asdf"
+size = 2093
+sha256 = "31a8f2e85217c10d33e03c4ea4c4dab1d994692f077c4417e24c6a3ab74e5431"
+tests = "a reference file of the Webb telescope: abvegaoffset of NIRISS"
+
+[[file]]
+name = "Webb-nircam-sirskernel"
+path = "more/Webb-nircam-sirskernel.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_sirskernel_0002.asdf"
+size = 661021
+sha256 = "89081d1c79862bff543fb1f4d706d4dd7d6e2a8b5da21042667651daa75a6541"
+tests = "a reference file of the Webb telescope: sirskernel of NIRCAM"
+
+[[file]]
+name = "Webb-niriss-sirskernel"
+path = "more/Webb-niriss-sirskernel.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_niriss_sirskernel_0001.asdf"
+size = 67445
+sha256 = "3791362776cc35a36e181e1d57624af65a926f2d62774c2499f8723ef211ab65"
+tests = "a reference file of the Webb telescope: sirskernel of NIRISS"
+
+[[file]]
+name = "Webb-niriss-specwcs"
+path = "more/Webb-niriss-specwcs.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_niriss_specwcs_0014.asdf"
+size = 9058
+sha256 = "978ae221a408fe1dfdc3f89b0baf152563c6c0217f8703b3e1a05d121949d9a4"
+tests = "a reference file of the Webb telescope: specwcs of NIRISS"
+
+[[file]]
+name = "Webb-niriss-wavelengthrange"
+path = "more/Webb-niriss-wavelengthrange.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_niriss_wavelengthrange_0003.asdf"
+size = 1897
+sha256 = "3b7a04ff0e0158af84d24fc3f572fc7aea08ae6f5d338edcd486c0592f8e26a8"
+tests = "a reference file of the Webb telescope: wavelengthrange of NIRISS"
+
+[[file]]
+name = "Webb-niriss-pastasoss"
+path = "more/Webb-niriss-pastasoss.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_niriss_pastasoss_0006.asdf"
+size = 263437
+sha256 = "9cc0cf74bbf8b39cba816b742b724c140ed3d11c106520d98100cf7c0a007e22"
+tests = "a reference file of the Webb telescope: pastasoss of NIRISS"
+
+[[file]]
+name = "Webb-nirspec-camera"
+path = "more/Webb-nirspec-camera.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_camera_0007.asdf"
+size = 5821
+sha256 = "6483b8b9fd14dd7557fa5dfc49bbb7aaaacd1e2b04af83aa003a15e5e05afb51"
+tests = "a reference file of the Webb telescope: camera of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-apcorr"
+path = "more/Webb-nirspec-apcorr.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_apcorr_0005.asdf"
+size = 177946
+sha256 = "89be1faee555d772f8e683ea7b390cc50f5cf89d02fe1349ca0192c8541ece73"
+tests = "a reference file of the Webb telescope: apcorr of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-chromcorr"
+path = "more/Webb-nirspec-chromcorr.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_chromcorr_0003.asdf"
+size = 7720
+sha256 = "854fc3c560205c6d05f5613144e1d028b815205405bcf6c592144315f80b5c1a"
+tests = "a reference file of the Webb telescope: chromcorr of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-collimator"
+path = "more/Webb-nirspec-collimator.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_collimator_0007.asdf"
+size = 5872
+sha256 = "83b5cd64ef3c685b645771290b3e61a7ec3586c6d24530810de8c31ff9b00638"
+tests = "a reference file of the Webb telescope: collimator of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-disperser"
+path = "more/Webb-nirspec-disperser.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_disperser_0059.asdf"
+size = 2304
+sha256 = "57c9a21716fa5342cb6d493df57f2fd29fd2dd1795e4e9adaaf715a48cac2725"
+tests = "a reference file of the Webb telescope: disperser of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-fore"
+path = "more/Webb-nirspec-fore.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_fore_0046.asdf"
+size = 12804
+sha256 = "7756fd9f5fe1a78df38b6c7f6a2447251586da7b5d3f0fbef905194689d288f8"
+tests = "a reference file of the Webb telescope: fore of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-extract1d"
+path = "more/Webb-nirspec-extract1d.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_extract1d_0002.asdf"
+size = 112640
+sha256 = "72996d41971259f6612271b8e97aa314acc18a7daf2fb5a13af55e640b0c384f"
+tests = "a reference file of the Webb telescope: extract1d of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-fpa"
+path = "more/Webb-nirspec-fpa.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_fpa_0008.asdf"
+size = 4311
+sha256 = "f5ac6054f00f2ca71a2332dd890e08128dab7196056b86f634a0a17ae83a0daa"
+tests = "a reference file of the Webb telescope: fpa of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-ifufore"
+path = "more/Webb-nirspec-ifufore.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_ifufore_0011.asdf"
+size = 17197
+sha256 = "122a3170929cda260001762addc3744078e26b2380ceefbf7d75ef5f6fdf4251"
+tests = "a reference file of the Webb telescope: ifufore of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-ifuslicer"
+path = "more/Webb-nirspec-ifuslicer.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_ifuslicer_0020.asdf"
+size = 3548
+sha256 = "ddfa87411c80e91b2a07cc0716b1a44a5eff94ca62e593b05bb68a82463ea653"
+tests = "a reference file of the Webb telescope: ifuslicer of NIRSPEC"
+
+[[file]]
+name = "Webb-miri-regions"
+path = "more/Webb-miri-regions.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_miri_regions_0118.asdf"
+size = 38045154
+sha256 = "cd1b5a5e3e3cc09bf3b89057e451ea7b4121a9ee4cacb2974c9a50531b23e3df"
+tests = "a reference file of the Webb telescope: regions of MIRI"
+
+[[file]]
+name = "Webb-nirspec-ote"
+path = "more/Webb-nirspec-ote.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_ote_0010.asdf"
+size = 7587
+sha256 = "505c8843cc8ff804a206d62a43c1e655436c83d823bd93e0b2aed30cfcec4287"
+tests = "a reference file of the Webb telescope: ote of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-ifupost"
+path = "more/Webb-nirspec-ifupost.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_ifupost_0021.asdf"
+size = 168653
+sha256 = "84d7cff046ec51e2d95f111e1e6a91e1372570aac1a1f5b7b6a560e3f37e3b8b"
+tests = "a reference file of the Webb telescope: ifupost of NIRSPEC"
+
+[[file]]
+name = "Webb-nircam-regions"
+path = "more/Webb-nircam-regions.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nircam_regions_0031.asdf"
+size = 33555912
+sha256 = "82144b11f32f54085091bee3e0f7832f007262bb1d04692f28a09de37fc135fd"
+tests = "a reference file of the Webb telescope: regions of NIRCAM"
+
+[[file]]
+name = "Webb-nirspec-wavecorr"
+path = "more/Webb-nirspec-wavecorr.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_wavecorr_0004.asdf"
+size = 16453
+sha256 = "869d4279137b1c7dea5e8bb4b4980d72fd0aa8423c87814050bfa710cd2b58f3"
+tests = "a reference file of the Webb telescope: wavecorr of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-wavelengthrange"
+path = "more/Webb-nirspec-wavelengthrange.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_wavelengthrange_0005.asdf"
+size = 2881
+sha256 = "44abfe077b220686005cd101c7ee5b5d4ab787930da2fd6c7cebf31a3be3b5f9"
+tests = "a reference file of the Webb telescope: wavelengthrange of NIRSPEC"
+
+[[file]]
+name = "Webb-nirspec-sirskernel"
+path = "more/Webb-nirspec-sirskernel.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_sirskernel_0001.asdf"
+size = 133402
+sha256 = "de7f4f864c64023e214975087a06810a506b9a1dc0d0c8b7ccb349fedcac1469"
+tests = "a reference file of the Webb telescope: sirskernel of NIRSPEC"
+
+[[file]]
+name = "Roman-abvegaoffset"
+path = "more/Roman-abvegaoffset.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_abvegaoffset_0008.asdf"
+size = 3088
+sha256 = "a5fa431367d1b9a79d8530fc67b2eb31cd2417ace0b7e0239961b57b7a4fc1a3"
+tests = "a reference file of the Roman telescope: abvegaoffset"
+
+[[file]]
+name = "Roman-apcorr"
+path = "more/Roman-apcorr.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_apcorr_0036.asdf"
+size = 46854
+sha256 = "34cd1c13ac88c28bef610b1050bb855f4465ab99f39bc777c211a7689e752ce7"
+tests = "a reference file of the Roman telescope: apcorr"
+
+[[file]]
+name = "Webb-nirspec-msa"
+path = "more/Webb-nirspec-msa.asdf"
+address = "https://jwst-crds.stsci.edu/unchecked_get/references/jwst/jwst_nirspec_msa_0008.asdf"
+size = 4998529
+sha256 = "e5512fc7ff3c7ed209994f075fe9b5bbacc0674c08807014575725222b2a916a"
+tests = "a reference file of the Webb telescope: msa of NIRSPEC"
+
+[[file]]
+name = "Roman-darkdecaysignal"
+path = "more/Roman-darkdecaysignal.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_darkdecaysignal_0001.asdf"
+size = 2769
+sha256 = "d02f7e6700b557965dd39f61d7c690507e0435e43c7555dddc4793a36653d583"
+tests = "a reference file of the Roman telescope: darkdecaysignal"
+
+[[file]]
+name = "Roman-bam"
+path = "more/Roman-bam.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_bam_0010.asdf"
+size = 2066
+sha256 = "6dfa179c49b027f71f4f1046c2fa5260449f6eeaf07b716f073c55cc19b4897b"
+tests = "a reference file of the Roman telescope: bam"
+
+[[file]]
+name = "Roman-distortion"
+path = "more/Roman-distortion.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_distortion_0129.asdf"
+size = 12073
+sha256 = "e199888fd91bbf5d22f5d2a83206de5751015c0776e0f397183f70d8c39187b1"
+tests = "a reference file of the Roman telescope: distortion"
+
+[[file]]
+name = "Roman-detectorstatus"
+path = "more/Roman-detectorstatus.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_detectorstatus_0001.asdf"
+size = 2455
+sha256 = "150dd74cde758ee9ef58d4778ff530117b1f893a7e47eb84bac9a764c69d834c"
+tests = "a reference file of the Roman telescope: detectorstatus"
+
+[[file]]
+name = "Roman-ipc"
+path = "more/Roman-ipc.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_ipc_0018.asdf"
+size = 2149
+sha256 = "eac641123201bf7eb0f6300a5747e937350141d29b829e7f3f9593708d69ed80"
+tests = "a reference file of the Roman telescope: ipc"
+
+[[file]]
+name = "Roman-etc"
+path = "more/Roman-etc.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_etc_0016.asdf"
+size = 2545
+sha256 = "fc7d969530f37860e8b7a6d9cba033d91bedb0848e72f7fcd978ea39084406eb"
+tests = "a reference file of the Roman telescope: etc"
+
+[[file]]
+name = "Roman-matable"
+path = "more/Roman-matable.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_matable_0003.asdf"
+size = 728307
+sha256 = "6cec7564a6a0ab9beb34e9b5c4826b2db9c475d0fd166cdfe5ac6415c3b6c365"
+tests = "a reference file of the Roman telescope: matable"
+
+[[file]]
+name = "Roman-integralnonlinearity"
+path = "more/Roman-integralnonlinearity.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_integralnonlinearity_0018.asdf"
+size = 16917298
+sha256 = "c32a60d3615636a9b0ec11d31518b2975bad8223cc6c6a87160878d522337a5c"
+tests = "a reference file of the Roman telescope: integralnonlinearity"
+
+[[file]]
+name = "Roman-pars-exposurepipeline"
+path = "more/Roman-pars-exposurepipeline.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_pars-exposurepipeline_0002.asdf"
+size = 1886
+sha256 = "28bfffb33aebc998063592243edda93a361c1fae42dc8a3e8133a5ba459cb058"
+tests = "a reference file of the Roman telescope: pars-exposurepipeline"
+
+[[file]]
+name = "Roman-pars-refpixstep"
+path = "more/Roman-pars-refpixstep.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_pars-refpixstep_0001.asdf"
+size = 1619
+sha256 = "93c1482b788c731be436fce629cb51386d605978c26aebf0ba4399d383d30430"
+tests = "a reference file of the Roman telescope: pars-refpixstep"
+
+[[file]]
+name = "Roman-photom"
+path = "more/Roman-photom.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_photom_0101.asdf"
+size = 117837
+sha256 = "a82e0e8c2717c20b294ff406787e28a7e16fd28f956f85881ee8f88807961f1b"
+tests = "a reference file of the Roman telescope: photom"
+
+[[file]]
+name = "Roman-area"
+path = "more/Roman-area.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_area_0089.asdf"
+size = 66849203
+sha256 = "85ff338669b22e7e6015d3d87dfd72ce5c869608be9561a084c028bdfcf78441"
+tests = "a reference file of the Roman telescope: area"
+
+[[file]]
+name = "Roman-gain"
+path = "more/Roman-gain.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_gain_0058.asdf"
+size = 67681963
+sha256 = "0323f1f9abb97df687d2cd612be87ff8a7e151d25255ad8b4d43413e0ef5f211"
+tests = "a reference file of the Roman telescope: gain"
+
+[[file]]
+name = "Roman-mask"
+path = "more/Roman-mask.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_mask_0036.asdf"
+size = 67110702
+sha256 = "c43ff02a7e2b1caf9d78c07ea2f426324d8d74f3a361ff870318f877665cb0a8"
+tests = "a reference file of the Roman telescope: mask"
+
+[[file]]
+name = "Roman-prism-wcs"
+path = "more/Roman-prism-wcs.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/public/1042/L2/r0104201001001001001_0001_wfi01_prism_wcs.asdf"
+size = 34809
+sha256 = "21b83db78945eda58dba5d4b9ea792913f6381c4e19a85418a96cc85717f530d"
+tests = "only the coordinates of an image through the prism"
+
+[[file]]
+name = "Roman-readnoise"
+path = "more/Roman-readnoise.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_readnoise_0070.asdf"
+size = 67374887
+sha256 = "17b8e9b1a0a4fa1640d9d0083ffe820b4b75a06c4a4fcf67ffbd709da1e23445"
+tests = "a reference file of the Roman telescope: readnoise"
+
+[[file]]
+name = "Roman-saturation"
+path = "more/Roman-saturation.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_saturation_0036.asdf"
+size = 134219929
+sha256 = "f543098c92d1ad0a38505f01a555c7645d736a448f7df00fdde08cbb103209a7"
+tests = "a reference file of the Roman telescope: saturation"
+
+[[file]]
+name = "Roman-dark"
+path = "more/Roman-dark.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_dark_0632.asdf"
+size = 201443970
+sha256 = "bc063bc82537332cd4a49f53e70a8b996125a5bbe7c0afe4ffb97485b118d766"
+tests = "a reference file of the Roman telescope: dark"
+
+[[file]]
+name = "Roman-flat"
+path = "more/Roman-flat.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_flat_0132.asdf"
+size = 200543295
+sha256 = "70b192916f2a863c630cdce8bf5bc3cf78fa5c97e8cc4026b83865ec64cc8a37"
+tests = "a reference file of the Roman telescope: flat"
+
+[[file]]
+name = "Roman-epsf"
+path = "more/Roman-epsf.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/crds/references/roman/roman_wfi_epsf_0196.asdf"
+size = 178891536
+sha256 = "5cd83aecfea2e2770110aae94b40367d1f3ea643859a098e7cbff3a9c3a79dfd"
+tests = "a reference file of the Roman telescope: epsf"
+
+[[file]]
+name = "Roman-prism"
+path = "more/Roman-prism.asdf"
+address = "https://stpubdata.s3.amazonaws.com/roman/public/1042/L2/r0104201001001001001_0001_wfi01_prism_cal.asdf"
+size = 215087821
+sha256 = "59b42c8fd9f313d359fd2c2d2d8b55ff50b6ab5b9f54a8bcd2044a71c6b5d969"
+tests = "an image through the prism of Roman, whose coordinates have wavelengths"
+
+[[file]]
+name = "NIRISS-grism"
+path = "more/NIRISS-grism.asdf"
+address = "https://zenodo.org/api/records/24535366/files/GR150R_F115W_specwcs.asdf/content"
+size = 14103
+sha256 = "0eddcd2f04ed7184a7eaab9e21f0c72c51bdf9ea504b7595eaa053f2e1ce6d51"
+tests = "the coordinates of a grism"
+
+[[file]]
+name = "GRB-afterglows"
+path = "more/GRB-afterglows.asdf"
+address = "https://zenodo.org/api/records/23006149/files/grb_afterglow_model_grid.asdf/content"
+size = 196687184
+sha256 = "ee06a931c45d52b55cafe3de27fe48710633596c160c2f5831d0f7dfda6c67bd"
+tests = "a grid of models with many axes"
+
+[[file]]
+name = "AS209"
+path = "more/AS209.asdf"
+address = "https://zenodo.org/api/records/7732834/files/AS209_continuum_averaged.asdf/content"
+size = 62965855
+sha256 = "092350379af4a90933c1e4de1b71bd5bdbcf37863cffac66185f12faa81114e7"
+tests = "visibilities of ALMA as complex numbers"
+
+[[file]]
+name = "M68-stream"
+path = "more/M68-stream.asdf"
+address = "https://zenodo.org/api/records/23728706/files/nbody.asdf/content"
+size = 271058778
+sha256 = "c8fc9774488a5cf5c18d7011de6c2ba313e73c1b397500e9bd5bb921879974c9"
+tests = "stars of a stream, by Astropy"

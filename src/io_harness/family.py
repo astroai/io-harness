@@ -6,6 +6,8 @@
     data.toml      the real files that the questions need, see data.py
     readers.toml   the readers that anybody can install, see environments.py
     readers/       a file with a class Reader for each library
+    more.toml      many more real files, about which nobody wrote questions, see sweep.py. May be missing
+    plan.py        questions(path, chance), what can be asked about any file, see sweep.py. May be missing
     varied.py      write(folder, chance), which writes a file that no archive has, see vary.py. May be missing
     damage.py      places(content), where damage hurts, see damage.py. May be missing
 
