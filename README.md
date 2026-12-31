@@ -53,7 +53,7 @@ their own. So install a build into an environment, one for each build that takes
 
 Several races may run at once. They take turns, question by question, through the lock on `/tmp/bolide-timing.lock`. Hold
 the same lock around other heavy work on the machine, such as a build (`flock /tmp/bolide-timing.lock cargo build`), but
-never around a whole `speed` command, which would then wait for itself.
+never around a whole `speed` command, which would then wait for itself. It says so after a minute.
 
     io-harness parity fits $NEW --way often      # and when much was asked before? See below
     io-harness parity fits $NEW --way threads    # are they still right when 6 threads ask at once?

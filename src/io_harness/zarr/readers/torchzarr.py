@@ -3,7 +3,14 @@
 import torch  # noqa: F401  # torchzarr imports it for the first tensor, which would count as time and memory of that
 import torchzarr as tz
 
+from io_harness.question import NotOffered
 from io_harness.zarr import contract
+
+CODECS = {
+    None: [],
+    "zstd": [{"name": "zstd", "configuration": {"level": 3}}],
+    "blosc": [{"name": "blosc", "configuration": {"cname": "lz4", "clevel": 5, "shuffle": "shuffle"}}],
+}
 
 
 class Reader(contract.Reader):
@@ -62,6 +69,21 @@ class Reader(contract.Reader):
     def distant(self, url, name, ask, given):
         array = self.open(url, name, 0)
         return array.read(threads=self._threads) if ask == "array" else getattr(self, ask)(array, **given)
+
+    def write(self, path, arrays, chunks, shards, codec):
+        if not hasattr(tz, "create"):  # as in the first builds
+            raise NotOffered
+        store, how = tz.create(path), {"chunks": chunks, "shards": shards, "codecs": CODECS[codec]}
+        for name, numbers in arrays.items():
+            store.create_array(name, numbers, **how, threads=self._threads)
+        return path
+
+    def update(self, path, name, start, numbers):
+        if not hasattr(tz, "create"):
+            raise NotOffered
+        box = tuple(slice(a, a + b) for a, b in zip(start, numbers.shape, strict=True))
+        tz.open(path, mode="r+")[name].write(box, numbers, threads=self._threads)
+        return path
 
 
 def _all(group, above=""):
