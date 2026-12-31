@@ -56,6 +56,30 @@ class Reader(contract.Reader):
         found = one.crossmatch(two, "other", radius).read([ids[0], f"other.{ids[1]}", "other._dist_arcsec"])
         return dict(zip(("id", "other", "distance"), found.values(), strict=True))
 
+    def pairs(self, path, other, names, radius, how):
+        found = th.open(path).crossmatch(th.open(other), "other", radius, neighbours=None, how=how)
+        id, other = names[0], f"other.{names[1]}"
+        found = found.read([id, other, "other._dist_arcsec"], fill={id: 0, other: 0})
+        return dict(zip(("id", "other", "distance"), found.values(), strict=True))
+
+    def neighbours(self, path, other, names, radius, count):
+        found = th.open(path).crossmatch(th.open(other), "other", radius, neighbours=count)
+        found = found.read([names[0], "other._dist_arcsec"])
+        return dict(zip(("id", "distance"), found.values(), strict=True))
+
+    def joined(self, path, other, names, columns, fill):
+        found = th.open(path).join(th.open(other), "other", names)
+        fill = {f"other.{name}": number for name, number in (fill or {}).items()}
+        found = self.columns(found.read([f"other.{name}" for name in columns], fill=fill))
+        return {name.removeprefix("other."): column for name, column in found.items()}
+
+    def both(self, path, other, columns, fill):
+        return th.concat([th.open(path), th.open(other)]).read(columns, fill=fill)
+
+    def rewrite(self, path, new, size, margin, key):
+        th.write(new, th.open(path), size=size, margin=margin, index=key)
+        return new
+
     def epoch(self, path, columns, size, seed, fill):
         return list(th.open(path).batches(size, columns, shuffle=True, seed=seed, fill=fill))
 

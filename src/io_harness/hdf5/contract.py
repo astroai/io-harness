@@ -123,6 +123,10 @@ class Reader(reader.Reader):
         """
         raise NotImplementedError
 
+    def change(self, path, new, steps):
+        """Copy the file to a new path, make some changes there, which changes.py explains, and return that path."""
+        raise NotImplementedError
+
     def follow(self, path, name):
         """What is in the group that each reference in a dataset points to, as a list of sorted names."""
         raise NotImplementedError

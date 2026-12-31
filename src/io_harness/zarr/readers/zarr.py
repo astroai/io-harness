@@ -6,6 +6,7 @@ import numcodecs.blosc
 import numpy as np
 import zarr
 from zarr.codecs import BloscCodec, ZstdCodec
+from zarr.registry import get_codec_class
 from zarr.storage import ZipStore
 
 from io_harness.arrays import native
@@ -27,7 +28,10 @@ def store_of(path):
     if (Path(path) / "snapshots").is_dir():
         import icechunk
 
-        repository = icechunk.Repository.open(icechunk.local_filesystem_storage(str(path)))
+        place = icechunk.local_filesystem_storage(str(path))
+        config = icechunk.Repository.fetch_config(place)
+        others = dict.fromkeys((config and config.virtual_chunk_containers) or ())  # files that it may read
+        repository = icechunk.Repository.open(place, authorize_virtual_chunk_access=others)
         return repository.readonly_session("main").store
     return path
 
@@ -101,6 +105,44 @@ class Reader(contract.Reader):
         array = zarr.open_array(path, path=name, mode="r+")
         array[tuple(slice(a, a + b) for a, b in zip(start, numbers.shape, strict=True))] = numbers
         return path
+
+    def rewrite(self, path, new, name, version, how, start, stop, more):
+        array = self.open(path, name, 0)
+        numbers, kinds = array[...], _codecs(version, how["codecs"])
+        dimensions = _axes(array) if version == 3 else None
+        said = {"attributes": dict(array.attrs), "fill_value": array.fill_value, "dimension_names": dimensions}
+        said |= {key: how[key] for key in ("chunks", "shards")} | ({"order": how["order"]} if version == 2 else {})
+        group = zarr.create_group(new, zarr_format=version).create_group("deep")
+        made = group.create_array("copy", shape=array.shape, dtype=array.dtype, **said, **kinds)
+        made[...] = numbers
+        made[tuple(map(slice, start, stop))] = numbers[tuple(slice(b - a) for a, b in zip(start, stop, strict=True))]
+        if more:
+            made.append(numbers[:more])
+        return new
+
+
+def _axes(array):
+    """The names of the axes. In version 2, xarray keeps them in an attribute, which some writers have left empty."""
+    if array.metadata.zarr_format == 3:
+        return array.metadata.dimension_names
+    names = array.attrs.get("_ARRAY_DIMENSIONS")
+    return names if names and len(names) == array.ndim else None
+
+
+def _codecs(version, codecs):
+    """What the files say as arguments of `create_array`."""
+    if version == 2:
+        filters, compressor = codecs
+        made = [numcodecs.get_codec(one) for one in filters]
+        return {"filters": made, "compressors": numcodecs.get_codec(compressor) if compressor else None}
+    found = {"filters": [], "compressors": []}
+    for one in codecs:
+        made = get_codec_class(one["name"]).from_dict(one)
+        if one["name"] == "bytes":
+            found["serializer"] = made
+        else:
+            found["filters" if one["name"] == "transpose" else "compressors"].append(made)
+    return found
 
 
 def _plain(found):

@@ -105,6 +105,30 @@ class Reader(contract.Reader):
     def rows(self, part, rows):
         return {quantity: array[rows] for quantity, array in part.items()}
 
+    def rewrite(self, path, new, ending, part):
+        return path
+
+    def look(self, path, part, what):
+        """The numbers of a part, or of what somebody has made of it, without the rows and numbers that are flagged. The
+        rows are in the order of their times and antennas, as formats have orders of their own.
+        """
+        part = 0 if "/copy." in path else part
+        about, pairs = self.about(path)["parts"][part], self.pairs(path, part)
+        found = {name: np.asarray(one) for name, one in self.read(path, part, ["vis", "flags", "weights"]).items()}
+        names = [np.asarray(pairs[f"antenna{i}"]) for i in (1, 2)]
+        time = np.asarray(pairs["time"])
+        order = np.lexsort([names[1], names[0], np.round(time, 3)])
+        order = order[~found["flags"][order].all(axis=(1, 2))]
+        if what == "numbers":
+            across = np.argsort(about["polarizations"])
+            found = {name: one[order][:, :, across] for name, one in found.items()}
+            blank = {name: np.where(found["flags"], 0, found[name]) for name in ("vis", "weights")}
+            return found | blank | {"polarizations": sorted(about["polarizations"])}
+        if what == "places":
+            return {"uvw": np.asarray(self.read(path, part, ["uvw"])["uvw"])[order].astype("f8")}
+        rows = {"antenna1": names[0][order].tolist(), "antenna2": names[1][order].tolist(), "time": time[order]}
+        return rows | {"frequencies": np.asarray(about["frequencies"], "f8")}
+
 
 def _members(path):
     store = zarr.open_group(path, mode="r")

@@ -17,3 +17,7 @@ class Reader(reader.Reader):
     def write(self, path, numbers):
         """Write a file and return its path."""
         raise NotImplementedError
+
+    def rewrite(self, path, new):
+        """Write a file with the same numbers, beside the path `new`, and return where it is."""
+        raise NotImplementedError

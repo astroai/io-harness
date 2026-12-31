@@ -17,3 +17,9 @@ class Reader(contract.Reader):
     def write(self, path, numbers):
         np.save(path, numbers)
         return path
+
+    def rewrite(self, path, new):
+        return self.write(f"{new}.npy", self.numbers(path))
+
+    def look(self, path, first):
+        return {"numbers": self.numbers(path)[first:]}

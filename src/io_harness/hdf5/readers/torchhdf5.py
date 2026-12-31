@@ -1,9 +1,11 @@
 """torchhdf5, which reads HDF5 in Rust, straight into tensors of PyTorch."""
 
+import shutil
+
 import torch  # noqa: F401  # torchhdf5 imports it for the first tensor, which would count as time and memory of that
 import torchhdf5 as h5
 
-from io_harness.hdf5 import contract, models
+from io_harness.hdf5 import changes, contract, models
 
 CACHE = 1 << 28  # bytes of chunks that stay decoded, as for h5py
 
@@ -175,6 +177,12 @@ class Reader(models.Checkpoints, contract.Reader):
     def _changed(self, path):
         _new("Decoded")  # as old as changes are
         return h5.File(path, "r+", threads=self._threads)
+
+    def change(self, path, new, steps):
+        shutil.copyfile(path, new)
+        with h5.File(new, "r+", threads=self._threads) as file:
+            changes.make(file, steps)
+        return new
 
     def write(self, path, arrays, codec, chunks):
         how = {"compression": codec, "level": 4, "shuffle": True} if codec else {}

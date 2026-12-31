@@ -10,6 +10,9 @@ from io_harness import plans
 from io_harness.asdf.readers.asdf import _named
 from io_harness.asdf.readers.truth import Reader
 
+INLINE = 100_000  # bytes that are written as text
+LOOK = {"look": ["look", {}], "rule": "named"}
+
 
 def questions(path, chance):
     yield {"title": "all arrays", "ask": "about"}
@@ -22,8 +25,16 @@ def questions(path, chance):
             for name, one in reader._all(file).items()
         ]
         masked = {name for name, *_ in found if np.ma.isMaskedArray(reader._at(file, name)[...])}
-    if 0 < sum(map(_bytes, found)) < plans.WHOLE:
+    size = sum(map(_bytes, found))
+    if 0 < size < plans.WHOLE:
         yield {"title": "all numbers", "ask": "everything"}
+    if size < plans.WHOLE and not path.endswith(".fits"):
+        codecs = ("input", None, "lz4", "lz4f", "zstd", "zlib", "bzp2", "blsc")
+        given = {"codec": chance.choice(codecs), "is_inline": False}
+        yield {"title": f"another file with all of it, {given['codec']}", "ask": "rewrite", "given": given} | LOOK
+        if size < INLINE:
+            given = {"codec": None, "is_inline": True}
+            yield {"title": "another file with all of it as text", "ask": "rewrite", "given": given} | LOOK
     for one in plans.of_each_kind(chance, found, lambda one: _kind(one, masked)):
         yield from _about(*one, one[0] in masked, chance)
 

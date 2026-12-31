@@ -23,8 +23,8 @@ and [AGENTS.md](AGENTS.md) has the rules.
   | family | files | build | right | different |
   | --- | ---: | --- | ---: | --- |
   | `hdf5` | 86 | torchhdf5 9a8460d | 3,432 | 49: `read(["one name"])` gives no dictionary, and a dataset with several names comes under another one than in h5py. Reported, and may be on purpose |
-  | `asdf` | 138 | torchasdf 1306062 | 2,645 | |
-  | `zarr` | 62 | torchzarr 6c8b14d | 1,843 | |
+  | `asdf` | 144 | torchasdf ca6dff4 | 3,038 | 5, all in `Clusters`: names that are whole floats, `!!binary`, and a tree with such names cannot be written. Reported |
+  | `zarr` | 64 | torchzarr 9353330 | 2,081 | |
   | `pulsar` | 79 | torchpulsar 6ec1a0f | 1,306 | |
   | `hats` | 30 | torchhats 3dd776e | 577 | |
   | `visibilities` | 27 | torchvisibility b8b0510 | 450 | |
@@ -38,13 +38,20 @@ and [AGENTS.md](AGENTS.md) has the rules.
 - **Damaged copies of them.** `io-harness damage FAMILY READER --more` takes the small ones, with the same questions. 400
   tries for each of the six libraries gave no crash, no hang and no large use of memory.
 
+- **Files written again.** Since the evening of 31 December, `sweep` also has each library write what it has read, and the
+  truth reader compares that with the file it came from: ASDF with other codecs or as text, Zarr in both versions with random
+  chunks, shards and codecs, HDF5 changed in place, a part of a recording as SIGPROC, PSRFITS, HDF5, PRESTO, GUPPI or DADA,
+  visibilities in all four formats, and catalogs of HATS with their margins. `hats` also has pairs of two catalogs. In a
+  `plan.py`, a question with `look` is one of these. The numbers for `asdf` above have them. **A first run of the others was
+  under way when this was written**, so run `sweep` for `zarr`, `hdf5`, `pulsar`, `hats` and `visibilities` before you trust
+  these questions: a difference there can still be a mistake of a question.
+
 ## Open
 
-1. Not asked about yet: fast radio bursts in HDF5 as CHIME writes them (Zenodo 13954067 has one of 786 MB). Catalogs of
-   HATS whose pixels are folders (LIneA's `ztf_dr23`), and torchhats' concat, outer joins, joins through an association,
-   maps and extensions, for which LSDB has answers. Files of Webb, Icechunk and zip files on servers. Icechunk with chunks
-   in other files. HATS has no `varied.py`. PRESTO's `.pfd`, and one VDIF file whose threads have different clocks
-   (`VDIF-VLBI`), which torchpulsar does not take.
+1. Not asked about yet: catalogs of HATS whose pixels are folders (LIneA's `ztf_dr23`), and torchhats' joins through an
+   association, maps and extensions, for which LSDB has answers. Files of Webb, Icechunk and zip files on servers. HATS has
+   no `varied.py`. PRESTO's `.pfd`, folded pulses that somebody writes, and one VDIF file whose threads have different clocks
+   (`VDIF-VLBI`), which torchpulsar does not take. The recordings of Mark 5B, Mark 4 and PRESTO have not been damaged yet.
 2. There are no questions about tables on servers that come in parts, which torchfits can do since 29 December.
 3. Of the 330 questions about torchfits, 34 are short of twice as fast without the machine being the limit: 14 wait for
    pandas, Astropy, Arrow or Parquet, 7 for a server, and the rest for the system.

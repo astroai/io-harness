@@ -1101,3 +1101,59 @@ address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/jw02
 size = 32532480
 sha256 = "7e6f597dba717ec58d870430ebaa2a63ba294094c5b7c0d9bf260975cb178cd7"
 tests = "ASDF inside FITS: spectra of many shutters, 466 HDUs"
+
+[[file]]
+name = "DKIST-CRYO"
+path = "more/DKIST-CRYO.asdf"
+address = "https://g-a36282.cd214.a567.data.globus.org/user_tools_tutorial_data/POKNUM_first_step.tar"
+size = 5539840
+sha256 = "881d1659c569b534183cfd477b782f9a9d4ad2bd6aa67bdb561f875e5ee46164"
+unpack = true
+inside = "CRYO-NIRSP_L1_20250322T175338_POKNUM_metadata.asdf"
+tests = "DKIST: Cryo-NIRSP, a table of 342 columns with the headers of 321 images"
+
+[[file]]
+name = "DKIST-tiled"
+path = "more/DKIST-tiled.asdf"
+address = "https://files.pythonhosted.org/packages/69/bc/a0258274e39d7ba3a46dc4fb1196665b2790da80ab551994344dfabbd220/dkist-1.19.0-py3-none-any.whl"
+size = 2782254
+sha256 = "76e113884d7a7886093ef852cced2c8101dccc5a726b373aa941a9c8da0a6481"
+unpack = true
+inside = "dkist/data/test/test_tiled_dataset-1.1.0_dataset-1.2.0.asdf"
+tests = "DKIST's own library: a mosaic of tiles"
+
+[[file]]
+name = "DKIST-EIT"
+path = "more/DKIST-EIT.asdf"
+address = "https://files.pythonhosted.org/packages/69/bc/a0258274e39d7ba3a46dc4fb1196665b2790da80ab551994344dfabbd220/dkist-1.19.0-py3-none-any.whl"
+size = 2782254
+sha256 = "76e113884d7a7886093ef852cced2c8101dccc5a726b373aa941a9c8da0a6481"
+unpack = true
+inside = "dkist/data/test/eit_dataset-0.2.0.asdf"
+tests = "DKIST's own library: the first version of its schema"
+
+[[file]]
+name = "DKIST-5d"
+path = "more/DKIST-5d.asdf"
+address = "https://files.pythonhosted.org/packages/69/bc/a0258274e39d7ba3a46dc4fb1196665b2790da80ab551994344dfabbd220/dkist-1.19.0-py3-none-any.whl"
+size = 2782254
+sha256 = "76e113884d7a7886093ef852cced2c8101dccc5a726b373aa941a9c8da0a6481"
+unpack = true
+inside = "dkist/data/test/5d_gwcs.asdf"
+tests = "DKIST's own library: coordinates of 5 axes alone"
+
+[[file]]
+name = "Clusters"
+path = "more/Clusters.asdf"
+address = "https://zenodo.org/api/records/4721394/files/halo_sample_Asurvey_2p5kdeg2_z_0p25-2_m200m_min_14_planck2019_349.asdf/content"
+size = 1405012
+sha256 = "e506d9c3d15ea41487e3df503ec7e0020d0d90baf8a43d016d9e50c06c063f0e"
+tests = "a mock catalog of clusters of galaxies"
+
+[[file]]
+name = "GD-1"
+path = "more/GD-1.asdf"
+address = "https://zenodo.org/api/records/24887522/files/gd1_nbody_petar.asdf/content"
+size = 346350863
+sha256 = "49a1506c1dd510f9cff580e17792b013289c0438cc4f67d2a9ec038c2d5a1660"
+tests = "a simulation of a stellar stream, 346 MB"

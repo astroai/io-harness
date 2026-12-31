@@ -17,5 +17,9 @@ class Reader(right.Reader):
         numbers[7] = np.nextafter(numbers[7], 9)
         return numbers
 
+    def rewrite(self, path, new):
+        np.save(f"{new}.npy", np.sort(np.load(path)))
+        return f"{new}.npy"
+
     def part(self, opened, start, stop):
         time.sleep(1000)

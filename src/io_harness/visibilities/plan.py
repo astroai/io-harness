@@ -8,6 +8,7 @@ from io_harness import plans
 from io_harness.visibilities.readers.truth import ALL, Reader
 
 PARTS = 4  # that are asked for, of those with the same number of polarizations
+SMALL = 1 << 26  # bytes of a part that is written again
 TIMES = 2e-6  # seconds since 1858: a double has steps of about a millionth of a second there
 
 
@@ -18,8 +19,16 @@ def questions(path, chance):
         (i, one["rows"], len(one["frequencies"]), len(one["polarizations"]))
         for i, one in enumerate(reader.about(path)["parts"])
     ]
-    for one in plans.of_each_kind(chance, found, lambda one: one[3], PARTS):
+    chosen = plans.of_each_kind(chance, found, lambda one: one[3], PARTS)
+    for one in chosen:
         yield from _about(reader, path, *one, chance)
+    small = [part for part, *shape in chosen if 0 < math.prod(shape) * 8 < SMALL]
+    for part in small[:1]:
+        for ending in (".ms", ".zarr", ".uvh5", ".uvfits"):
+            for what, rule in (("numbers", "values"), ("places", "near"), ("rows", TIMES)):
+                more = {"given": {"ending": ending, "part": part}, "rule": rule}
+                more["look"] = ["look", {"part": part, "what": what}]
+                yield {"title": f"the {what} of part {part} in a new {ending}", "ask": "rewrite"} | more
 
 
 def _about(reader, path, part, rows, channels, across, chance):

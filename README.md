@@ -91,7 +91,8 @@ where another run has stopped.
 `sweep` needs no questions. The `plan.py` of a family looks into each file of `more.toml` and asks for everything, for
 random parts, rows and boxes of each kind of array that it finds, and twice, because a library may remember something.
 Where the first reader takes 1.5 times as long as the best of the others, the report says so. So a file of an instrument
-that nobody has tried yet costs one line, and its faults show up before anybody knows what is special about it.
+that nobody has tried yet costs one line, and its faults show up before anybody knows what is special about it. It also
+has the libraries write these files again, or change a copy, and reads that with the library that is the truth.
 
 Some questions are about files on a server, http:// and s3://. The harness has one of its own (`server.py`), which can be
 near, far away, or in trouble: it is busy once, breaks a connection, or only sends whole files. A question about

@@ -78,6 +78,14 @@ class Reader(contract.Reader):
         tp.write(path, numbers[:, None], bits=bits, **said)
         return path
 
+    def rewrite(self, path, new, ending, start, n):
+        file, place = _open(path), Path(new) / f"copy{ending}"
+        Path(new).mkdir()
+        day, seconds = file.start or (60000, 0)
+        about = {"step": file.step, "frequencies": file.frequencies, "start": (day, seconds + start * file.step)}
+        tp.write(place, file[start : start + n], bits=file.bits, **about)
+        return new if ending == ".dat" else place
+
     def distant(self, url, ask, given):
         place = [url] if ask == "folded" else self.open(url) if ask in contract.OPENED else url
         return getattr(self, ask)(place, **given)

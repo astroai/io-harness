@@ -1,5 +1,6 @@
 """h5py, which is a thin layer over the HDF5 library."""
 
+import shutil
 from pathlib import Path
 
 import fsspec
@@ -9,7 +10,7 @@ import numpy as np
 import vbz_h5py_plugin  # noqa: F401  adds that of nanopores
 
 from io_harness.arrays import native
-from io_harness.hdf5 import contract, weights
+from io_harness.hdf5 import changes, contract, weights
 
 BUFFER = 256 << 20  # bytes of rows to mix
 PAIRS = ("re", "im"), ("real", "imag")  # what Julia and MATLAB call the two parts of a complex number
@@ -193,6 +194,12 @@ class Reader(contract.Reader):
                     how["chunks"] = (min(chunks, len(array)), *array.shape[1:])
                 file.create_dataset(name, data=array, **how)
         return path
+
+    def change(self, path, new, steps):
+        shutil.copyfile(path, new)
+        with h5py.File(new, "r+") as file:
+            changes.make(file, steps)
+        return new
 
     def open_sparse(self, path, name):
         """The positions of all rows are kept in memory, the rest stays in the file."""

@@ -74,6 +74,79 @@ def _icechunk(path, source, version):
         commit("main", "one less", lambda group: group.__delitem__(names[-1]))
 
 
+def virtual_1(path, *sources):
+    _virtual(path, sources, 1)
+
+
+def virtual_2(path, *sources):
+    _virtual(path, sources, 2)
+
+
+def _virtual(path, sources, version):
+    """The numbers of files in HDF5 as a store of Icechunk that only says where in these files the chunks lie, as
+    VirtualiZarr makes them. It works as long as the files stay where they are.
+    """
+    import h5py
+    import icechunk
+
+    folder = f"{Path(sources[0]).resolve().parent}/"
+    config = icechunk.RepositoryConfig.default()
+    place = icechunk.local_filesystem_store(folder)
+    config.set_virtual_chunk_container(icechunk.VirtualChunkContainer(f"file://{folder}", place))
+    place, spec = icechunk.local_filesystem_storage(str(path)), getattr(icechunk.SpecVersion, f"v{version}")
+    repository = icechunk.Repository.create(place, config=config, spec_version=spec)
+    repository.save_config()
+    session = repository.writable_session("main")
+    group = zarr.open_group(session.store, mode="a")
+    for source in sources:
+        with h5py.File(source) as file:
+            found = {}
+            file.visititems(lambda name, one, found=found: found.update({name: one}))
+            for name, one in found.items():
+                if isinstance(one, h5py.Dataset) and one.dtype.kind in "iuf" and one.size:
+                    _point(session.store, group, f"{Path(source).stem}/{name}", one, Path(source).resolve())
+    session.commit("where the chunks are")
+
+
+def _point(store, group, name, one, file):
+    """An array whose chunks are those of a dataset of HDF5, or that has its numbers itself if these are in no chunk."""
+    settings = one.id.get_create_plist()
+    filters = [settings.get_filter(i) for i in range(settings.get_nfilters())]
+    known = {
+        1: lambda values: more.Zlib(level=values[0]),
+        2: lambda values: more.Shuffle(elementsize=values[0]),
+        3: lambda values: more.Fletcher32(),
+    }
+    chunks = one.chunks or one.shape
+    places = {}
+    if one.chunks and all(number in known for number, *_ in filters):
+        for i in range(one.id.get_num_chunks()):
+            chunk = one.id.get_chunk_info(i)
+            if chunk.filter_mask:  # one that did not get smaller
+                places = {}
+                break
+            at = "/".join(str(first // size) for first, size in zip(chunk.chunk_offset, chunks, strict=True))
+            places[f"c/{at}"] = chunk.byte_offset, chunk.size
+    elif not one.chunks and one.id.get_offset() is not None:
+        places["/".join(["c", *"0" * one.ndim])] = one.id.get_offset(), one.id.get_storage_size()
+    if not places:
+        group.create_array(name, data=one[...], chunks=chunks)
+        return
+    order = "big" if one.dtype.byteorder == ">" else "little"
+    group.create_array(
+        name,
+        shape=one.shape,
+        chunks=chunks,
+        dtype=one.dtype.newbyteorder("="),
+        serializer=codecs.BytesCodec(endian=order if one.dtype.itemsize > 1 else None),
+        compressors=[known[number](values) for number, _, values, _ in filters] or None,
+        fill_value=one.fillvalue,
+        dimension_names=None,
+    )
+    for at, (offset, length) in places.items():
+        store.set_virtual_ref(f"{name}/{at}", f"file://{file}", offset=offset, length=length)
+
+
 def _numbers(dtype, shape=SHAPE):
     """Numbers of the whole range of a type, and NaN and infinity where it has them."""
     chance = np.random.default_rng(sum(map(ord, dtype)))

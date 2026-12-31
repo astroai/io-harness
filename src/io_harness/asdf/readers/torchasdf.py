@@ -82,6 +82,10 @@ class Reader(contract.Reader):
         ta.write(path, tree, compression=codec, overwrite=True)
         return path
 
+    def rewrite(self, path, new, codec, is_inline):
+        ta.write(new, ta.open(path).tree, compression=codec, inline=is_inline or None)
+        return new
+
     def distant(self, url, ask, given):
         if ask in contract.OPENED:
             given = dict(given)

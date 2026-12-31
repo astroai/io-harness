@@ -547,3 +547,71 @@ size = 9323567
 sha256 = "99bcd7e5ca8447a19e596f8599eb0262dfece711d80f4b6d6084f9e1d1f6a263"
 parts = ["chunks/441YSJ8B82Y4PS65T5J0", "chunks/5K81ZWZZ29V7G88RVBBG", "chunks/BJXJE9SWCRZ3410CX8A0", "chunks/M17JGTEGXNK926J4J070", "chunks/TEJEB29B9KBPXV3TSN40", "chunks/X4PHJM3DTH574M6HQFCG", "config.yaml", "manifests/BF5S6CB7S2NJXRMYB4FG", "manifests/FPEMXSXFW8940B2YVMY0", "manifests/JEPMAE9MN72Z502KXJAG", "manifests/KVBVH2T6BJ60S91TBRC0", "manifests/P9W6CQSDWPQV4WR3HWSG", "manifests/T3GADBZYNNW8D2WEP7W0", "refs/branch.main/ref.json", "repo", "snapshots/6CR8WE7ZQW0575HTRFEG"]
 tests = "Icechunk 2, changed from 1: the weather since 1959 with split manifests"
+
+[[file]]
+name = "GOES-lightning-file"
+material = true
+path = "more/files/GOES-lightning.nc"
+address = "https://noaa-goes19.s3.amazonaws.com/GLM-L2-LCFA/2026/335/12/OR_GLM-L2-LCFA_G19_s20263351200000_e20263351200200_c20263351200220.nc"
+size = 246147
+sha256 = "f7e6ff6999c723c556000fad08ec9775baf6f5146ad017e882ec79f0ed29304c"
+tests = "GOES-19: flashes, groups and events of lightning, unsigned whole numbers in signed ones"
+
+[[file]]
+name = "Himawari-winds-file"
+material = true
+path = "more/files/Himawari-winds.nc"
+address = "https://noaa-himawari9.s3.amazonaws.com/AHI-L2-FLDK-Winds/2026/12/01/0000/NDMW-AHI-C08CS_v1r2_h09_s202612010000204_e202612010009398_c202612010044054.nc"
+size = 7091224
+sha256 = "39bf1084682313c7a867e2cf3bdcb2f44a39e15c3ff44d4bef561a86c85e6643"
+tests = "Himawari-9: winds, a list of places"
+
+[[file]]
+name = "NUCAPS-file"
+material = true
+path = "more/files/NUCAPS.nc"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/NUCAPS-EDR/2026/12/01/NUCAPS-EDR_v3r2_j01_s202612010000029_e202612010000327_c202612010027160.nc"
+size = 3725556
+sha256 = "ac5c39f8179ba85434c163b465f90dfbda0137d575427ebda530877ca1b1a99d"
+tests = "netCDF: profiles of the air"
+
+[[file]]
+name = "DANDI-000292-file"
+material = true
+path = "more/files/DANDI-000292.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/76f/9e6/76f9e68b-7dee-438f-8ba2-be36cc871b3d"
+size = 1111341
+sha256 = "5b9065c9c9cb0c2f9a58152504cf465a94ae898d69937b2de95881a6be1080ba"
+tests = "NWB: UHN whole-cell patch-clamp excitability recordings from mous"
+
+[[file]]
+name = "IMOS-radar-file"
+material = true
+path = "more/files/IMOS-radar.nc"
+address = "https://imos-data.s3.ap-southeast-2.amazonaws.com/IMOS/ACORN/gridded_1h-avg-current-map_QC/BONC/2010/07/16/IMOS_ACORN_V_20100716T070000Z_BONC_FV01_1-hour-avg.nc"
+size = 174072
+sha256 = "8e4b6665caf8bfdbd2e655367f56ca1a875bc322f6edfa4f99dec9f9a35aa098"
+tests = "currents from a radar on the coast"
+
+[[file]]
+name = "OISST-old-file"
+material = true
+path = "more/files/OISST-old.nc"
+address = "https://noaa-cdr-sea-surface-temp-optimum-interpolation-pds.s3.amazonaws.com/data/v2.1/avhrr/198109/oisst-avhrr-v02r01.19810901.nc"
+size = 1714749
+sha256 = "2056ac11a06973dc3a78417d5604ee3eb8e442919ca28fcd172a90f6af4ed86e"
+tests = "the temperature of the sea on a day of 1981"
+
+[[file]]
+name = "Icechunk-virtual-1"
+path = "more/Icechunk-virtual-1"
+make = "virtual_1"
+of = ["GOES-lightning-file", "NUCAPS-file", "IMOS-radar-file"]
+tests = "Icechunk 1 with chunks in files of HDF5: compressed ones, and whole arrays with the bytes the other way round"
+
+[[file]]
+name = "Icechunk-virtual-2"
+path = "more/Icechunk-virtual-2"
+make = "virtual_2"
+of = ["Himawari-winds-file", "DANDI-000292-file", "OISST-old-file"]
+tests = "Icechunk 2 with chunks in files of HDF5, some with checksums, and many arrays"

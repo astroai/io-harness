@@ -86,3 +86,10 @@ class Reader(reader.Reader):
         path. `about` has "fch1" and "foff" in MHz, "tsamp" in seconds, "tstart" as a Julian date, and "source_name".
         """
         raise NotImplementedError
+
+    def rewrite(self, path, new, ending, start, n):
+        """Write `n` samples of a recording, from `start` on, into the new folder `new`, as a file whose name has this
+        ending: ".fil" for SIGPROC, ".sf" for PSRFITS, ".h5" for a filterbank in HDF5, ".dat" for PRESTO, ".raw" for
+        GUPPI and ".dada". It has the same numbers, frequencies and times. Return its path, or for PRESTO the folder.
+        """
+        raise NotImplementedError

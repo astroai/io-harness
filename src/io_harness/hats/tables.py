@@ -14,9 +14,10 @@ class Lists(NamedTuple):
     lengths: np.ndarray
 
 
-def in_order(columns):
-    """The rows in the order of the first column, whose numbers are all different."""
-    order = np.argsort(np.asarray(next(iter(columns.values()))), kind="stable")
+def in_order(columns, all_of_it=False):
+    """The rows in the order of the first column, whose numbers are all different, or in that of all columns."""
+    keys = [np.asarray(column) for column in (columns.values() if all_of_it else [next(iter(columns.values()))])]
+    order = np.lexsort(keys[::-1])
     return {name: _taken(column, order) for name, column in columns.items()}
 
 

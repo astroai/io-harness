@@ -237,7 +237,13 @@ def _values_differ(expected, got, rule):
         return None
     if same_type and rule == "close" and numbers and math.isclose(expected, got, rel_tol=2**-51):
         return None
-    if same_type and rule == "near" and numbers and abs(expected - got) <= NEAR * max(1, abs(expected)):
+    is_whole = isinstance(expected, int) and isinstance(got, int)
+    if (
+        same_type
+        and rule == "near"
+        and numbers
+        and abs(expected - got) <= NEAR * max(1, abs(expected)) * (not is_whole)
+    ):
         return None
     return f"{got!r} instead of {expected!r}"[:200]
 
@@ -275,7 +281,7 @@ def _unequal(a, b, rule):
         wide = "c16" if "c" in (a.dtype.kind, b.dtype.kind) else "f8"
         if isinstance(rule, float):
             return ~((np.abs(a.astype(wide) - b.astype(wide)) <= rule) | both_nan)
-        if rule == "near":
+        if rule == "near" and {a.dtype.kind, b.dtype.kind} & {*"fc"}:
             x, y = a.astype(wide), b.astype(wide)
             return ~((np.abs(x - y) <= NEAR * np.maximum(1, np.abs(x))) | (x == y) | both_nan)
         if rule == "values":  # equal after a conversion in either direction, so nothing was lost

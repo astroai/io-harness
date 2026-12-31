@@ -1,6 +1,7 @@
 """torchvisibility, which reads visibilities in Rust, straight into tensors of PyTorch."""
 
 import re
+from pathlib import Path
 
 import torchvisibility as tv
 
@@ -56,6 +57,15 @@ class Reader(contract.Reader):
 
     def directions(self, path, part):
         return self.open(path, part).read(quantities=["direction"], threads=self._threads)["direction"]
+
+    def rewrite(self, path, new, ending, part):
+        observation, place = tv.open(path), f"{new}/copy{ending}"
+        Path(new).mkdir()
+        one = observation.parts[part]
+        if "integration_time" not in one.quantities:  # every new file has one, and GILDAS writes none
+            one = one.replace({"integration_time": 1.0})
+        observation.with_parts([one]).write(place, data=next(iter(one.data)), threads=self._threads)
+        return place
 
     def distant(self, url, ask, given):
         return ask, getattr(self, ask)(url, **given)

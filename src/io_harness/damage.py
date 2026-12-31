@@ -165,7 +165,7 @@ def plans(family, truth, files, largest):
     with scratch() as folder, Process(family, truth, folder, 300) as judge:
         for file in files:
             reply = judge.ask("plan", path=str(file.local), seed=file.name)
-            said = reply.get("questions", [])
+            said = [one for one in reply.get("questions", []) if "look" not in one]
             for one in random.Random(file.name).sample(said, min(EACH, len(said))):
                 found.append(planned(one, f"{file.name}: {one['title']}", file.name, file.local))
     return found

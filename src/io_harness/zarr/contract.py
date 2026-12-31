@@ -88,3 +88,13 @@ class Reader(reader.Reader):
     def update(self, path, name, start, numbers):
         """Write numbers over a part of an array that is there, from `start` on, and return the path."""
         raise NotImplementedError
+
+    def rewrite(self, path, new, name, version, how, start, stop, more):
+        """Copy the array `name` with its attributes, names of axes and fill value into the group "deep" of a new store
+        of this version of the format, under the name "copy", and return its path. `how` has the keys "chunks", "shards"
+        and "codecs", of which the last has them as the files do, and "order", which is None for version 3.
+
+        Then write the first numbers of the copy over the part from `start` to `stop` of it as well. After that, append
+        `more` items to the first axis, which are the first ones of the array.
+        """
+        raise NotImplementedError

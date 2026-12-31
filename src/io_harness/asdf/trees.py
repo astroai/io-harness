@@ -27,5 +27,10 @@ def everything(tree, path=""):
 def at(tree, path):
     """What a tree has at a path."""
     for key in path.split("/"):
-        tree = tree[int(key)] if isinstance(tree, list | tuple) else tree[key]
+        if isinstance(tree, list | tuple):
+            tree = tree[int(key)]
+        elif key in tree:
+            tree = tree[key]
+        else:  # it can be a number
+            tree = next((value for name, value in tree.items() if str(name) == key), None)
     return tree

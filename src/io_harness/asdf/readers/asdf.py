@@ -16,8 +16,7 @@ class Reader(contract.Reader):
     # Maps of the file make parts of arrays without compression fast. What the tags mean is not asked for, and packages
     # for it are missing, of which the library would warn.
     def _opened(self, path, is_mapped=False):
-        if isinstance(path, str) and path.endswith(".fits"):
-            raise NotImplementedError("ASDF inside FITS")
+        _refuse_fits(path)
         return asdf.open(path, memmap=is_mapped, ignore_unrecognized_tag=True, ignore_missing_extensions=True)
 
     def _at(self, file, name):
@@ -35,6 +34,7 @@ class Reader(contract.Reader):
             }
 
     def _yaml(self, path):
+        _refuse_fits(path)
         return asdf.util.load_yaml(path, tagged=True)
 
     def tree(self, path):
@@ -119,6 +119,12 @@ class Reader(contract.Reader):
         asdf.AsdfFile(tree).write_to(path, all_array_compression=codec)
         return path
 
+    def rewrite(self, path, new, codec, is_inline):
+        with self._opened(path) as file:
+            storage = {"all_array_storage": "inline"} if is_inline else {"all_array_compression": codec}
+            asdf.AsdfFile(file.tree).write_to(new, **storage)
+        return new
+
     def finish(self, ask, answer):
         """The tree of the library has arrays as dictionaries with a tag, and days as those of Python."""
         if ask == "tree":
@@ -127,6 +133,11 @@ class Reader(contract.Reader):
             inside = tuple(f"{name}/" for name, tag in answer.items() if tag.startswith(ARRAY))
             return {n: t for n, t in answer.items() if not t.startswith(ARRAY) and not n.startswith(inside or "\0")}
         return answer
+
+
+def _refuse_fits(path):
+    if isinstance(path, str) and path.endswith(".fits"):
+        raise NotImplementedError("ASDF inside FITS")
 
 
 def _is_array(thing):

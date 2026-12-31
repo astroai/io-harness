@@ -9,9 +9,11 @@ the reader that is the truth, and has `questions(path, chance)`, which yields wh
     {"title": "a box of science/image", "ask": "box", "given": {...}, "opened": ["open", {...}], "rule": "exact"}
 
 `given` lacks the path, which every method gets unless something is `opened`, or a list of paths if the question says
-that it is about `several`. The fields after `given` may be missing. Everything is asked twice, because a library may
-remember the file, or what was in it. Where the first reader takes much longer than the best of the others, it is asked
-some more times, and called slow if that does not help.
+that it is about `several`. The fields after `given` may be missing. A question about writing has `"look": [method,
+{...}]`, which is how the truth reader reads what the readers have written to the path `new`.
+
+Everything is asked twice, because a library may remember the file, or what was in it. Where the first reader takes much
+longer than the best of the others, it is asked some more times, and called slow if that does not help.
 """
 
 import contextlib
@@ -22,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from io_harness import answers, data
 from io_harness import family as families
 from io_harness.process import Died, Process
+from io_harness.question import PLANNED
 from io_harness.scratch import scratch
 
 LIST = "more.toml"
@@ -93,12 +96,12 @@ def _ask_all(judge, others, file, folder, seed, report):
     questions = reply["questions"]
     for one in questions:
         title, rule = one["title"], one.get("rule", "exact")
-        expected, why, _ = _ask(judge, one, path, folder / "truth.npz")
+        expected, why, _ = _ask(judge, judge, one, path, folder / "truth.npz")
         times = {}
         for process in others:
             name = process.competitor.name
             for time in "first", "second":
-                got, reply, seconds = _ask(process, one, path, folder / "answer.npz")
+                got, reply, seconds = _ask(process, judge, one, path, folder / "answer.npz")
                 if got is None:
                     verdict, detail = reply
                     if verdict != "not offered" and expected is None:  # both refuse, and nobody knows who is right
@@ -112,7 +115,7 @@ def _ask_all(judge, others, file, folder, seed, report):
                     break
                 times[process] = min(seconds, times.get(process, seconds))
             entry(title, name, verdict, detail, seconds=times.get(process), ask=one["ask"], given=one.get("given"))
-        if others[0] in times and (slower := _slower(others[0], times, one, path, folder)):
+        if others[0] in times and (slower := _slower(others[0], times, judge, one, path, folder)):
             mine = found[-len(others)]
             mine["slower"], mine["seconds"] = slower, times[others[0]]
             report(
@@ -121,7 +124,7 @@ def _ask_all(judge, others, file, folder, seed, report):
     return found
 
 
-def _slower(mine, times, one, path, folder):
+def _slower(mine, times, judge, one, path, folder):
     """How many times as long it takes as the best of the others, or None if that is not worth a line."""
 
     def share():
@@ -133,12 +136,12 @@ def _slower(mine, times, one, path, folder):
         if not share():
             return None
         for process in times:
-            _, _, seconds = _ask(process, one, path, folder / "again.npz")
+            _, _, seconds = _ask(process, judge, one, path, folder / "again.npz")
             times[process] = min(times[process], seconds or times[process])
     return share()
 
 
-def _ask(process, one, path, place):
+def _ask(process, judge, one, path, place):
     """(the plain answer, None, seconds), or (None, (verdict, detail), None) when there is no answer."""
     place.unlink(missing_ok=True)
     try:
@@ -149,6 +152,15 @@ def _ask(process, one, path, place):
         return None, ("not offered", ""), None
     if "error" in reply:
         return None, ("refused", reply["error"]), None
+    if "written" in reply:
+        try:  # the judge was the first who got this question, and still has it
+            seen = judge.ask("look", question=PLANNED, written=reply["written"], path=str(place))
+        except Died as death:
+            return None, ("different", f"the truth reader {death} on the written file"), None
+        if "error" in seen:
+            return None, ("different", f"the truth reader refuses the written file: {seen['error']}"), None
+        if "not_offered" in seen:
+            return None, ("not offered", ""), None
     return answers.load(place), None, reply["seconds"]
 
 

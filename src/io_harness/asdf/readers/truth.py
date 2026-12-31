@@ -14,6 +14,9 @@ from asdf.tags.core.ndarray import NDArrayType
 from io_harness import server
 from io_harness.asdf import trees
 from io_harness.asdf.readers.asdf import Reader as Asdf
+from io_harness.asdf.readers.asdf import _named
+
+OF_THE_WRITER = ("asdf_library", "history")
 
 
 class Reader(Asdf):
@@ -37,6 +40,18 @@ class Reader(Asdf):
             return super()._yaml(path)
         with _hdus(path) as hdus:
             return super()._yaml(_inside(hdus))
+
+    def rewrite(self, path, new, codec, is_inline):
+        return path  # what is written has the same in it
+
+    def look(self, path):
+        """All that is in a file, without what its writer says about itself."""
+        with self._opened(path) as file:
+            shapes = {name: [list(one.shape), _named(one.dtype)] for name, one in self._all(file).items()}
+        found = {ask: self.finish(ask, getattr(self, ask)(path)) for ask in ("tree", "tags", "everything")}
+        for one in ("tree", "tags"):
+            found[one] = {n: what for n, what in found[one].items() if n.split("/")[0] not in OF_THE_WRITER}
+        return {"arrays": shapes} | found
 
     def distant(self, url, ask, given):
         return super().distant(server.local(url), ask, given)

@@ -286,11 +286,11 @@ def test_sweep(toy, tmp_path, capsys):
     output = tmp_path / "sweep.json"
     assert not cli.main(["sweep", toy, slow, again, "--truth", RIGHT, "-j", "2", "--drop", "-o", str(output)])
     found = json.loads(output.read_text())["entries"]
-    assert [entry["file"] for entry in found] == ["another"] * 4 + ["one more"] * 4
+    assert [entry["file"] for entry in found] == ["another"] * 6 + ["one more"] * 6
     assert {entry["verdict"] for entry in found} == {"equal"}
     assert {(e["question"], e["reader"]) for e in found if "slower" in e} == {("a part", "slow")}
     assert not list((tmp_path / "data").rglob("more/*.npy"))
-    assert "| slow | 4 | 0 | 0 | 0 | 0 | 0 | 2 |" in capsys.readouterr().out
+    assert "| slow | 6 | 0 | 0 | 0 | 0 | 0 | 2 |" in capsys.readouterr().out
 
 
 def test_sweep_finds_faults(toy, tmp_path, capsys, monkeypatch):
@@ -300,7 +300,8 @@ def test_sweep_finds_faults(toy, tmp_path, capsys, monkeypatch):
     assert "- another: all numbers: wrong: different" in printed.out
     assert "1 of 1,000 differ, the first at (7,)" in printed.out
     assert "- another: a part: wrong: died" in printed.out
-    assert "another: 2 answers, 2 to look at" in printed.err
+    assert "- another: another file with them: wrong: different: numbers: " in printed.out
+    assert "another: 3 answers, 3 to look at" in printed.err
     with pytest.raises(SystemExit):
         cli.main(["sweep", toy, WRONG, "--truth", RIGHT, "-f", "nobody"])
     assert "no file in more.toml is like 'nobody'" in capsys.readouterr().err

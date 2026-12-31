@@ -1,5 +1,8 @@
 """torchzarr, which reads Zarr in Rust, straight into tensors of PyTorch."""
 
+from pathlib import Path
+
+import numpy as np
 import torch  # noqa: F401  # torchzarr imports it for the first tensor, which would count as time and memory of that
 import torchzarr as tz
 
@@ -24,17 +27,17 @@ class Reader(contract.Reader):
         self._threads = n
 
     def about(self, path):
-        found = dict(_all(tz.open(path)))
+        found = dict(_all(_open(path)))
         arrays = {name: one for name, one in found.items() if isinstance(one, tz.Dataset)}
         return {name: [list(one.shape), _named(one), list(one.chunks)] for name, one in sorted(arrays.items())}
 
     def attributes(self, path):
-        store = tz.open(path)
+        store = _open(path)
         return {"": store.attributes} | {name: one.attributes for name, one in sorted(_all(store))}
 
     def open(self, path, name, keep):
         tz.keep_unpacked(keep)  # this is for all of the process
-        return tz.open(path)[name]
+        return _open(path)[name]
 
     def array(self, path, name):
         return self.open(path, name, 0).read(threads=self._threads)
@@ -47,7 +50,7 @@ class Reader(contract.Reader):
 
     def together(self, path, names, rows):
         tz.keep_unpacked(0)
-        return tz.open(path).read(names, rows, threads=self._threads)
+        return _open(path).read(names, rows, threads=self._threads)
 
     def box(self, array, start, stop, step=None):
         return array.read(tuple(map(slice, start, stop, step or [None] * len(start))), threads=self._threads)
@@ -85,6 +88,21 @@ class Reader(contract.Reader):
         tz.open(path, mode="r+")[name].write(box, numbers, threads=self._threads)
         return path
 
+    def rewrite(self, path, new, name, version, how, start, stop, more):
+        array, threads = self.open(path, name, 0), {"threads": self._threads}
+        numbers = np.array(array[...], object) if array.dtype == "str" else array.read(**threads)
+        said = {"attributes": array.attributes, "fill_value": array.fill_value}
+        said |= {"dimensions": array.dimensions or None} if version == 3 else {"order": how["order"]}
+        codecs = [*how["codecs"][0], how["codecs"][1]] if version == 2 else how["codecs"]
+        said |= {"chunks": how["chunks"], "shards": how["shards"], "codecs": [one for one in codecs if one]}
+        group = tz.create(new, version=version).create_group("deep")
+        made = group.create_array("copy", numbers, dtype=array.time_type, **said, **threads)
+        first = tuple(slice(b - a) for a, b in zip(start, stop, strict=True))
+        made.write(tuple(map(slice, start, stop)), numbers[first], **threads)
+        if more:
+            made.append(numbers[:more], **threads)
+        return new
+
 
 def _all(group, above=""):
     """Everything in a group and in the groups in it, with the names from the top."""
@@ -97,3 +115,10 @@ def _all(group, above=""):
 
 def _named(array):
     return "text" if array.dtype == "str" else array.time_type or array.dtype
+
+
+def _open(path):
+    """A store of Icechunk can say that its chunks are in other files. The harness has them in the folder next to it."""
+    if Path(f"{path}/snapshots").is_dir():  # an address is none
+        return tz.open(path, elsewhere=f"{Path(path).resolve().parent}/files/")
+    return tz.open(path)

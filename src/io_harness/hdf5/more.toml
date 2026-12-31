@@ -685,3 +685,11 @@ address = "https://zenodo.org/api/records/22261085/files/pakistan.hdf/content"
 size = 63704994
 sha256 = "9cbdd26884d1cf433f70f234f82f4e6dd24d3dc00beb70cc7d38358b569d3038"
 tests = "pandas: tables of a simulation"
+
+[[file]]
+name = "CHIME-burst"
+path = "more/FRB20221022A_data.h5"
+address = "https://zenodo.org/records/13954067/files/FRB20221022A_data.h5"
+size = 786452480
+sha256 = "c8b2d979c70f4f9baa3eb13390668fef86a9b07fd61452b8eb528bb5ec89e7aa"
+tests = "the voltages of a fast radio burst, from CHIME"

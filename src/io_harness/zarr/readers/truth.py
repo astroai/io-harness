@@ -1,10 +1,11 @@
 """zarr-python, read in the plainest way: always whole chunks, and from them the part that somebody wants."""
 
 import numpy as np
+import zarr
 
 from io_harness import server
 from io_harness.zarr.readers.zarr import Reader as Zarr
-from io_harness.zarr.readers.zarr import _plain
+from io_harness.zarr.readers.zarr import _named, _plain
 
 
 class Reader(Zarr):
@@ -25,3 +26,20 @@ class Reader(Zarr):
 
     def distant(self, url, name, ask, given):
         return super().distant(server.local(url), name, ask, given)
+
+    def look(self, path):
+        """All of the array that `rewrite` has made."""
+        array = zarr.open_array(path, path="deep/copy", mode="r")
+        numbers = self.texts(path, "deep/copy") if _named(array.dtype) == "text" else _plain(array[...])
+        said = {"chunks": list(array.chunks), "shards": array.shards and list(array.shards)}
+        said |= {
+            "axes": getattr(array.metadata, "dimension_names", None),
+            "fill": repr(np.asarray(array.fill_value).tolist()),
+        }
+        return {"numbers": numbers, "attributes": dict(array.attrs), "type": _named(array.dtype)} | said
+
+
+def _fill(value):
+    """A fill value in words. An array of texts can have texts or bytes, and an empty one is the same in both."""
+    value = np.asarray(value).tolist()
+    return value.decode() if isinstance(value, bytes) else str(value)

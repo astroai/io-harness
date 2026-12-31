@@ -101,3 +101,9 @@ class Reader(reader.Reader):
         of all arrays, "lz4", "zlib" or None.
         """
         raise NotImplementedError
+
+    def rewrite(self, path, new, codec, is_inline):
+        """Write all that a file has to a new one, and return the path of it. `codec` is that of all arrays, None for
+        none, and "input" for what each of them had. `is_inline` puts all arrays into the tree, as texts.
+        """
+        raise NotImplementedError

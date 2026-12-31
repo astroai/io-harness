@@ -47,6 +47,9 @@ class Reader(H5py):
     def pieces(self, dataset, ranges):
         return [dataset[start:stop] for start, stop in ranges]
 
+    def look(self, path):
+        return everything(path)
+
     def grow(self, path, name, pieces, chunks):
         with h5py.File(path, "w") as file:
             file[name] = np.concatenate(pieces)
@@ -204,3 +207,55 @@ def _leaves(thing):
 
 def _known(array):
     return f"{array.dtype} {array.shape} {hashlib.sha256(array.tobytes()).hexdigest()}"
+
+
+def everything(path):
+    """{name: [type, shape, longest shape, chunks, filters, attributes, a hash of the values]} of all in a file."""
+    found = {}
+
+    def look(name, thing):
+        found[name] = {"attributes": {key: _attribute(thing.attrs, key) for key in sorted(thing.attrs)}}
+        if isinstance(thing, h5py.Dataset):
+            make = thing.id.get_create_plist()
+            filters = [make.get_filter(i)[0] for i in range(make.get_nfilters())]
+            about = [str(thing.dtype), str(thing.shape), str(thing.maxshape), str(thing.chunks), str(filters)]
+            values = "" if _has_references(thing.dtype) or thing.shape is None else _said(thing[()])
+            found[name] |= {"about": about, "values": values}
+
+    with h5py.File(path) as file:
+        look("", file)
+        file.visititems(look)
+    return found
+
+
+def _attribute(attributes, key):
+    try:
+        return _said(attributes[key])
+    except TypeError:  # h5py does not know references within the records that Julia writes
+        return "unknown"
+
+
+def _has_references(dtype):
+    """These tell where in the file something is, which each library decides for itself."""
+    if h5py.check_string_dtype(dtype):
+        return False
+    if dtype.names:
+        return any(_has_references(dtype[name]) for name in dtype.names)
+    inner = h5py.check_vlen_dtype(dtype)
+    return _has_references(inner) if inner else h5py.check_ref_dtype(dtype.base) is not None
+
+
+def _said(value):
+    """Values in few words."""
+    if isinstance(value, h5py.Reference | h5py.RegionReference):
+        return "a reference"
+    if isinstance(value, bytes | str):
+        return repr(value) if len(value) < 100 else hashlib.sha256(repr(value).encode()).hexdigest()
+    if isinstance(value, h5py.Empty):
+        return "nothing"
+    value = np.asarray(value)
+    if value.dtype.hasobject:
+        whole = "".join(map(_said, value.reshape(-1))) if not value.dtype.names else str(value.tolist())
+    else:
+        whole = value.tobytes().hex() if value.nbytes < 50 else hashlib.sha256(value).hexdigest()
+    return whole if len(whole) < 100 else hashlib.sha256(whole.encode()).hexdigest()

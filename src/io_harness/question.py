@@ -19,6 +19,7 @@ from io_harness import data, server
 
 RULES = ("exact", "named", "values", "close", "near")
 PAGE = mmap.PAGESIZE
+PLANNED = "planned"  # the name of whatever question of plan.py is asked just now
 THREADS = int(os.environ.get("IO_HARNESS_THREADS", 4))  # for the questions about several threads
 
 
@@ -101,14 +102,18 @@ class Planned(Question):
 
 
 def planned(said, name, file="file", path=""):
-    given, opened = said.get("given") or {}, said.get("opened")
+    """What plan.py `said` as a question, see sweep.py. With `look`, the reader gets the path `new` to write to."""
+    given, opened, look = said.get("given") or {}, said.get("opened"), said.get("look")
 
     def whole(draw):
         path = str(draw.file(file))
-        return ({} if opened else {"paths": [path]} if said.get("several") else {"path": path}) | given
+        first = {} if opened else {"paths": [path]} if said.get("several") else {"path": path}
+        return first | given | ({"new": draw.new("written")} if look else {})
 
     first = opened and (opened[0], lambda draw: {"path": draw.file(file)} | opened[1])
     more = {"files": (file,), "rule": said.get("rule", "exact"), "said": said, "path": str(path)}
+    if look:
+        more["look"] = lambda truth, written: getattr(truth, look[0])(written, **look[1])
     return Planned(name, "", said["ask"], whole, first, **more)
 
 

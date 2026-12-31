@@ -81,3 +81,12 @@ class Reader(reader.Reader):
     def rows(self, part, rows):
         """All four quantities of some rows, in the order of `rows`, {quantity: array}."""
         raise NotImplementedError
+
+    # ---- writing ----
+
+    def rewrite(self, path, new, ending, part):
+        """Write one part as an observation of its own, and return the path of it: a file in the new folder `new` whose
+        name has this ending, ".ms", ".zarr", ".uvh5" or ".uvfits", which says in which format. It has the first kind of
+        data that the part has.
+        """
+        raise NotImplementedError

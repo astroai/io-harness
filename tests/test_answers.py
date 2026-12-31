@@ -74,6 +74,13 @@ def test_near_is_for_statistics():
     assert "float64" in compare(truth, good | {"pixels": good["pixels"].astype("f8")}, "near")
 
 
+def test_near_is_not_for_whole_numbers():
+    stars = {"brightest": 4_655_268_739_567_572_864, "stars": np.array([1, 5_523_087_153_914_450_816])}
+    assert compare(stars, dict(stars), "near") is None
+    assert "brightest" in compare(stars, stars | {"brightest": stars["brightest"] + 1}, "near")
+    assert "1 of 2" in compare(stars, stars | {"stars": stars["stars"] + [0, 1]}, "near")
+
+
 def test_images_turned_at_random_are_the_same():
     images = np.random.default_rng(1).normal(size=(3, 1, 8, 8))
     turned = np.stack([np.rot90(images[0], 3, (1, 2)), images[1][:, ::-1], np.swapaxes(images[2], 1, 2)])

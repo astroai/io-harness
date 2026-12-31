@@ -58,6 +58,38 @@ class Reader(reader.Reader):
         """
         raise NotImplementedError
 
+    # ---- two catalogs, see plan.py ----
+
+    def pairs(self, path, other, names, radius, how):
+        """All rows of two catalogs that are not further than `radius` arc seconds from each other: {"id": the number in
+        the column names[0] of the first, "other": that in names[1] of the other, "distance": in arc seconds}. `how` is
+        "inner" for only those, "left" for also the rows of the first catalog that have no such neighbour, and "outer"
+        for also those of the other. What such a row lacks is 0 for the numbers, and NaN for the distance.
+        """
+        raise NotImplementedError
+
+    def neighbours(self, path, other, names, radius, count):
+        """The same for the `count` nearest neighbours of each row, without "other": some are equally far."""
+        raise NotImplementedError
+
+    def joined(self, path, other, names, columns, fill):
+        """The rows of the second catalog that have the same number in the column names[1] as some row of the first one
+        has in names[0]. No two rows of a catalog have the same.
+        """
+        raise NotImplementedError
+
+    def both(self, path, other, columns, fill):
+        """The rows of two catalogs as one, those of the first one first."""
+        raise NotImplementedError
+
+    def rewrite(self, path, new, size, margin, key):
+        """Write all of a catalog to a new place as another one, with at most `size` rows in a file, a margin of so many
+        arc seconds, and an index for the column `key`. Returns the new place.
+        """
+        raise NotImplementedError
+
+    # ---- servers ----
+
     def distant(self, url, ask, given):
         """The answer to `ask`, one of the methods, for a catalog at http:// or s3://. Nothing of it has been read
         before.
@@ -76,6 +108,8 @@ class Reader(reader.Reader):
     def finish(self, ask, answer):
         if ask == "about":
             return answer | {"columns": [name for name in answer["columns"] if name != INDEX]}
+        if ask in ("pairs", "neighbours"):
+            return tables.in_order(self.columns(answer), all_of_it=True)
         found = tables.together([self.columns(one) for one in answer]) if ask == "epoch" else self.columns(answer)
         return tables.in_order(found)
 

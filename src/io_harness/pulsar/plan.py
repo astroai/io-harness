@@ -8,6 +8,7 @@ from io_harness.pulsar.sigproc import is_one
 
 RAW, SCALED = "values", "near"
 TIMES = 1e-7  # seconds, and MHz
+ABOUT = 2e-6  # the same for a new file: a day with all its digits in 64 bits, as SIGPROC has it, is not better
 
 
 def questions(path, chance):
@@ -44,6 +45,15 @@ def questions(path, chance):
         title = f"{len(starts)} windows of {n} samples{', scaled' * scaled}"
         given, rule = {"starts": starts, "n": n, "scaled": scaled}, SCALED if scaled else RAW
         yield {"title": title, "ask": "windows", "given": given, "opened": ["open", {}], "rule": rule}
+    if has_numbers:
+        endings = (
+            (".raw", ".dada") if len(shape) == 4 else (".fil", ".sf", ".h5", ".dat")[: 4 if shape[1:] == [1, 1] else 3]
+        )
+        for ending in endings:
+            n = chance.randint(1, max(1, min(shape[0], plans.SOME // across)))
+            given = {"start": chance.randint(0, shape[0] - n), "n": n}
+            more = {"given": {"ending": ending} | given, "look": ["look", given], "rule": ABOUT}
+            yield {"title": f"{n} samples from {given['start']} as {ending}", "ask": "rewrite"} | more
     if has_numbers and shape[0] * across < 4 * plans.WHOLE:
         first = chance.randrange(shape[2])
         given = {"first": first, "last": chance.randint(first + 1, shape[2])}

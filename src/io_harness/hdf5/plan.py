@@ -3,10 +3,12 @@ more, whole and in parts. The kind is the type, the filters, the layout and how 
 """
 
 import math
+from pathlib import Path
 
 import h5py
 
 from io_harness import plans
+from io_harness.hdf5 import changes
 from io_harness.hdf5.readers.h5py import _is_number, _named, _number, datasets
 
 
@@ -20,6 +22,10 @@ def questions(path, chance):
         small = sum(data.nbytes for _, data in found if _is_number(data)) < plans.WHOLE // 4
         if small and 1 < len(found) == len(every):
             yield {"title": "all numbers", "ask": "tree", "given": {"group": ""}}
+        if Path(path).stat().st_size < changes.MOST and len(found) == len(every):
+            some = [one for one in found if _is_number(one[1]) and one[1].shape and _can_change(one[1])]
+            steps = changes.draw(chance, found, some)
+            yield {"title": "after some changes", "ask": "change", "given": {"steps": steps}, "look": ["look", {}]}
         for name, data in plans.of_each_kind(chance, found, _kind):
             yield from _about(name, data, chance)
 
@@ -30,6 +36,13 @@ def _is_known(data):
         return data.dtype is not None
     except TypeError:
         return False
+
+
+def _can_change(data):
+    """Whether it has numbers, and in this file, which a copy of it would not share. Some writers, as netCDF, say that
+    nobody has to fill a dataset. What the HDF5 library leaves around the first numbers in such a one can be anything.
+    """
+    return data.id.get_storage_size() > 0 and not data.is_virtual and not data.external
 
 
 def _kind(thing):

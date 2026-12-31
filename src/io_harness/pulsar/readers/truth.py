@@ -37,7 +37,7 @@ class Reader(contract.Reader):
         table = Table(path)
         rows, *shape = table.shape
         return {
-            "shape": [rows * shape[0], *shape[1:]] if table.is_search else [rows, *shape],
+            "shape": [table.samples, *shape[1:]] if table.is_search else [rows, *shape],
             "bits": table.bits,
             "step": table.step if table.is_search else None,
             "frequencies": table.rows["DAT_FREQ"][0].astype("f8"),
@@ -64,7 +64,7 @@ class Reader(contract.Reader):
             return self.window(path, 0, None)
         table = Table(path)
         found = table.numbers()
-        return native(found.reshape(-1, *found.shape[2:]) if table.is_search else found)
+        return native(found.reshape(-1, *found.shape[2:])[: table.samples] if table.is_search else found)
 
     def window(self, path, start, n):
         if one := plain(path):
@@ -132,6 +132,16 @@ class Reader(contract.Reader):
     def write(self, path, numbers, bits, about):
         sigproc.write(path, numbers, bits, about)
         return path
+
+    def rewrite(self, path, new, ending, start, n):
+        return path
+
+    def look(self, path, start, n):
+        """All of the file that somebody has written, or that part of the recording that it should have."""
+        about, begin = self.about(path), self.begin(path)
+        first = start if about["shape"][0] != n else 0
+        about |= {"shape": [n, *about["shape"][1:]], "samples": self.window(path, first, n).astype("f8")}
+        return about | {"begin": begin if begin is None else np.add(begin, [0, first * about["step"]])}
 
 
 def _date(date):
@@ -219,6 +229,8 @@ class Table:
         names = ("NSBLK", "NPOL", "NCHAN") if self.is_search else ("NPOL", "NCHAN", "NBIN")
         self.shape = self.header["NAXIS2"], *(int(self.header[name]) for name in names)
         self.step = float(self.header["TBIN"]) if self.is_search else None
+        full, said = self.shape[0] * self.shape[1], _number(self.header.get("NSTOT"))
+        self.samples = said if 0 < full - said < self.shape[1] else full  # the last row can have some that mean nothing
         self.bits = int(self.header["NBITS"]) if self.is_search else 8 * self.rows.dtype["DATA"].base.itemsize
 
     def numbers(self, first=0, last=None):

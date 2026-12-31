@@ -25,13 +25,12 @@ from pathlib import Path
 
 from io_harness import answers, data, reader, untouched
 from io_harness import family as families
-from io_harness.question import Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill, planned
+from io_harness.question import PLANNED, Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill, planned
 
 CROWD = 6  # threads that ask at the same moment
 SHARE = 12  # sizes of an answer that must be free for each of them: what they compare, for 4 such processes at once
 OFTEN = 1.5  # seconds in which something is asked again and again, by one thread and then by several
 MANY = 1000  # between the seeds of two of them
-PLANNED = "planned"  # the name of whatever question of plan.py is asked just now
 DRAWS, KEPT = 8, 1 << 28  # different things to ask for in that time, if their answers do not take more bytes than that
 
 

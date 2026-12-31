@@ -11,6 +11,7 @@ import zarr
 from io_harness import plans
 from io_harness.zarr.readers.zarr import _named, store_of
 
+SMALL = 1 << 26  # bytes of an array that is written again
 ICE = 4_000_000  # bytes of an array in a store of Icechunk that is here in full. Of others, the middle chunk is here
 
 
@@ -40,6 +41,8 @@ def _about(folder, name, array, chance):
     if _named(array.dtype) == "text":
         if array.size < 1_000_000:
             yield {"title": f"texts {name}", "ask": "texts", "given": given}
+        if array.size < 100_000 and array.ndim:
+            yield _again(name, array, chance)
         return
     if array.dtype.kind not in "biufcmM":
         return
@@ -48,6 +51,8 @@ def _about(folder, name, array, chance):
         yield {"title": f"all of {name}", "ask": "array", "given": given}
     if array.size < 2:
         return
+    if array.nbytes < SMALL:
+        yield _again(name, array, chance)
     near = _chunk(folder, array, chance)
     yield {"title": f"a part of {name}", "ask": "part", "given": given | plans.box(chance, shape, size, near)}
     opened = {"opened": ["open", given | {"keep": 0}]}
@@ -61,6 +66,50 @@ def _about(folder, name, array, chance):
     places = [[chance.randrange(length) for length in shape] for _ in range(50)]
     if array.nbytes < 4 * plans.WHOLE:  # the truth reads all that is between them
         yield {"title": f"50 points of {name}", "ask": "points", "given": {"places": places}} | opened
+
+
+def _again(name, array, chance):
+    """A copy of an array with other chunks and codecs, which are drawn from all that the format has."""
+    shape, dtype, version = array.shape, array.dtype, chance.choice((2, 3))
+    chunks = [chance.choice((length, max(1, length // 2), max(1, length // 5))) for length in shape]
+    how = {"chunks": chunks, "shards": None, "order": chance.choice("CF") if version == 2 else None}
+    how["codecs"] = (_codecs_2 if version == 2 else _codecs_3)(array, chance)
+    if version == 3 and chance.random() < 0.5:
+        how["shards"] = [chunk * chance.randint(1, 3) for chunk in chunks]
+    given = {"name": name, "version": version, "how": how, "more": chance.randint(0, min(5, shape[0]))}
+    given |= plans.box(chance, shape, dtype.itemsize)
+    title = f"a copy of {name} in version {version}, {how['codecs']}"
+    return {"title": title, "ask": "rewrite", "given": given, "look": ["look", {}]}
+
+
+def _blosc(chance):
+    return {"cname": chance.choice(("lz4", "lz4hc", "blosclz", "zstd", "zlib")), "clevel": chance.randint(1, 9)}
+
+
+def _codecs_2(array, chance):
+    if _named(array.dtype) == "text":
+        return [], chance.choice((None, {"id": "zstd", "level": 1}))
+    kind, size = array.dtype.kind, array.dtype.itemsize
+    packed = [{"id": "zlib", "level": 4}, {"id": "gzip", "level": 5}, {"id": "bz2", "level": 5}, {"id": "lz4"}]
+    packed += [{"id": "zstd", "level": 3}, {"id": "lzma"}, None]
+    packed += [{"id": "blosc", "shuffle": chance.randint(0, 2), "blocksize": 0} | _blosc(chance) for _ in range(3)]
+    filters = [[], [{"id": "shuffle", "elementsize": size}]]
+    filters += [[{"id": "delta", "dtype": array.dtype.str}]] if kind in "iu" else []
+    return chance.choice(filters), chance.choice(packed)
+
+
+def _codecs_3(array, chance):
+    size, order = array.dtype.itemsize, list(range(array.ndim))
+    packed = [("gzip", {"level": 5}), ("zstd", {"level": 3, "checksum": True}), ("zstd", {"level": -5}), None]
+    shuffle = chance.choice(("noshuffle", "shuffle", "bitshuffle"))
+    packed += [("blosc", {"typesize": size, "shuffle": shuffle, "blocksize": 0} | _blosc(chance))] * 2
+    codecs, one = [], chance.choice(packed)
+    if _named(array.dtype) != "text":
+        chance.shuffle(order)
+        codecs += [{"name": "transpose", "configuration": {"order": order}}] * chance.randint(0, 1)
+        codecs += [{"name": "bytes", "configuration": {"endian": chance.choice(("little", "big"))}}] * (size > 1)
+    codecs += [{"name": one[0], "configuration": one[1]}] if one else []
+    return codecs + [{"name": "crc32c"}] * chance.randint(0, 1)
 
 
 def _is_whole(array, chance):

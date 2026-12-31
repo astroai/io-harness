@@ -12,7 +12,7 @@ import pyarrow.parquet as pq
 
 from io_harness import server
 from io_harness.hats import contract
-from io_harness.hats.tables import Lists
+from io_harness.hats.tables import Lists, in_order, together
 
 
 class Reader(contract.Reader):
@@ -68,20 +68,100 @@ class Reader(contract.Reader):
 
         return table(self._read(path, columns, is_inside), columns)
 
+    def _places(self, path, name):
+        """The numbers in a column, and the places as vectors."""
+        _, about = catalog(path)
+        found = self._read(path, [name, about["hats_col_ra"], about["hats_col_dec"]])
+        ra, dec = (found[about[name]].to_numpy() for name in ("hats_col_ra", "hats_col_dec"))
+        return found[name].to_numpy(), vectors(ra, dec)
+
     def nearest(self, path, other, radius):
         from scipy.spatial import KDTree
 
-        ids, points = [], []
-        for one in (path, other):
-            _, about = catalog(one)
-            names = [about["hats_cols_sort"], about["hats_col_ra"], about["hats_col_dec"]]
-            found = self._read(one, names)
-            ids.append(found[names[0]].to_numpy())
-            points.append(vectors(found[names[1]].to_numpy(), found[names[2]].to_numpy()))
+        ids, points = zip(*(self._places(one, catalog(one)[1]["hats_cols_sort"]) for one in (path, other)), strict=True)
         distance, which = KDTree(points[1]).query(points[0])
-        distance = np.degrees(2 * np.arcsin(distance / 2)) * 3600
+        distance = arc_seconds(distance)
         is_near = distance <= radius
         return {"id": ids[0][is_near], "other": ids[1][which[is_near]], "distance": distance[is_near]}
+
+    def _pairs(self, path, other, names, radius):
+        from scipy.spatial import KDTree
+
+        ids, points = zip(*map(self._places, (path, other), names), strict=True)
+        lists = KDTree(points[1]).query_ball_point(points[0], 2 * np.sin(np.radians(radius / 3600) / 2) * (1 + 1e-9))
+        first = np.repeat(np.arange(len(lists)), [len(one) for one in lists])
+        second = np.concatenate([*lists, []]).astype("i8")
+        distance = arc_seconds(np.linalg.norm(points[0][first] - points[1][second], axis=1))
+        is_near = distance <= radius
+        return ids, first[is_near], second[is_near], distance[is_near]
+
+    def pairs(self, path, other, names, radius, how):
+        ids, first, second, distance = self._pairs(path, other, names, radius)
+        alone = [np.setdiff1d(np.arange(len(one)), rows) for one, rows in zip(ids, (first, second), strict=True)]
+        left, right = alone[0] if how != "inner" else [], alone[1] if how == "outer" else []
+        nothing = [np.zeros(len(rows), one.dtype) for one, rows in zip(ids, (right, left), strict=True)]
+        return {
+            "id": np.concatenate([ids[0][first], ids[0][left], nothing[0]]),
+            "other": np.concatenate([ids[1][second], nothing[1], ids[1][right]]),
+            "distance": np.concatenate([distance, np.full(len(left) + len(right), np.nan)]),
+        }
+
+    def neighbours(self, path, other, names, radius, count):
+        ids, first, _, distance = self._pairs(path, other, names, radius)
+        order = np.lexsort([distance, first])
+        first, distance = first[order], distance[order]
+        rank = np.arange(len(first)) - np.searchsorted(first, first)
+        return {"id": ids[0][first[rank < count]], "distance": distance[rank < count]}
+
+    def joined(self, path, other, names, columns, fill):
+        ids, found = self._read(path, names[:1])[names[0]], self._read(other, [names[1], *columns])
+        return table(found.filter(pc.is_in(found[names[1]], ids.combine_chunks())), columns, fill)
+
+    def both(self, path, other, columns, fill):
+        return together([self.rows(one, columns, fill) for one in (path, other)])
+
+    def rewrite(self, path, new, size, margin, key):
+        return path  # what is written has the same rows
+
+    def look(self, path, columns, fill):
+        """What is in a catalog that somebody has written, and how many rows are where they should not be."""
+        from scipy.spatial import KDTree
+
+        root, about = catalog(path)
+        files = sorted(root.glob("dataset/Norder=*/Dir=*/Npix=*"))
+        cells = [tuple(int(part.partition("=")[2]) for part in (one.parts[-3], one.stem)) for one in files]
+        names = [columns[0], about["hats_col_ra"], about["hats_col_dec"]]
+        parts = [
+            [column.to_numpy() for column in pq.read_table(one, columns=names, partitioning=None)] for one in files
+        ]
+        points = [vectors(ra, dec) for _, ra, dec in parts]
+        said = {"pixels": self.about(path)["pixels"], "rows": about.get("hats_nrows")}
+        found = {
+            "its own list of files is wrong": sorted(map(tuple, said["pixels"])) != sorted(cells),
+            "its own number of rows is wrong": int(said["rows"]) != sum(len(one[0]) for one in parts),
+            "rows in a wrong file": sum(
+                int((pixels(order, one) != pixel).sum()) for (order, pixel), one in zip(cells, points, strict=True)
+            ),
+        }
+        margins = catalog_margin(path)
+        if not margins:
+            return found | {"rows that the margin lacks": 0, "table": self._sorted(path, columns, fill)}
+        ids, where = np.concatenate([one[0] for one in parts]), np.repeat(np.arange(len(parts)), [*map(len, points)])
+        points = np.concatenate(points)
+        folder, width = margins
+        near = KDTree(points).query_pairs(2 * np.sin(np.radians(width / 3600) / 2) * (1 - 1e-6), output_type="ndarray")
+        near = np.concatenate([near, near[:, ::-1]])
+        near = near[where[near[:, 0]] != where[near[:, 1]]]  # the first of a pair belongs into the margin of the second
+        lost = 0
+        for i, (order, pixel) in enumerate(cells):
+            wanted = np.unique(ids[near[where[near[:, 1]] == i, 0]])
+            file = folder / f"dataset/Norder={order}/Dir={pixel // 10000 * 10000}/Npix={pixel}.parquet"
+            there = pq.read_table(file, columns=names[:1], partitioning=None)[0].to_numpy() if file.exists() else []
+            lost += int((~np.isin(wanted, there)).sum())
+        return found | {"rows that the margin lacks": lost, "table": self._sorted(path, columns, fill)}
+
+    def _sorted(self, path, columns, fill):
+        return in_order(self.rows(path, columns, fill))
 
     def distant(self, url, ask, given):
         return getattr(self, ask)(server.local(url), **given)
@@ -101,6 +181,47 @@ def catalog(path):
 def properties(path):
     lines = [line.split("=", 1) for line in path.read_text().splitlines() if "=" in line and line[0] != "#"]
     return {name.strip(): value.strip() for name, value in lines}
+
+
+def catalog_margin(path):
+    """(the folder of the margin of a collection, how wide it is in arc seconds), or None."""
+    said = Path(path) / "collection.properties"
+    name = said.exists() and properties(said).get("default_margin")
+    if not name:
+        return None
+    return Path(path) / name, float(properties(Path(path) / name / "hats.properties")["hats_margin_threshold"])
+
+
+def arc_seconds(chord):
+    return np.degrees(2 * np.arcsin(chord / 2)) * 3600
+
+
+def pixels(order, places):
+    """The numbers of the pixels of HEALPix with some places in them, in the nested order. This is the usual way, from
+    Gorski et al. 2005, and has nothing from the libraries that are compared.
+    """
+    side = 1 << order
+    x, y, z = places.T
+    around = np.arctan2(y, x) % (2 * np.pi) / (np.pi / 2) % 4  # 0 to 4
+    # The belt, with faces 0 to 11
+    up, down = side * (0.5 + around - 0.75 * z), side * (0.5 + around + 0.75 * z)
+    i, j = np.floor(up).astype("i8"), np.floor(down).astype("i8")
+    a, b = i // side, j // side
+    face = np.where(a == b, a % 4 + 4, np.where(a < b, a % 4, b % 4 + 8))
+    one, two = j % side, side - i % side - 1
+    # The caps. 1 - |z| without what gets lost by the subtraction
+    quarter = np.minimum(np.floor(around), 3).astype("i8")
+    part, height = around - quarter, side * np.sqrt(3 * (x**2 + y**2) / (1 + np.abs(z)))
+    i = np.minimum(np.floor(part * height).astype("i8"), side - 1)
+    j = np.minimum(np.floor((1 - part) * height).astype("i8"), side - 1)
+    is_north, is_cap = z > 0, np.abs(z) > 2 / 3
+    face = np.where(is_cap, np.where(is_north, quarter, quarter + 8), face)
+    one = np.where(is_cap, np.where(is_north, side - 1 - j, i), one)
+    two = np.where(is_cap, np.where(is_north, side - 1 - i, j), two)
+    found = face << (2 * order)
+    for bit in range(order):
+        found |= (one >> bit & 1) << (2 * bit) | (two >> bit & 1) << (2 * bit + 1)
+    return found
 
 
 def vectors(ra, dec):
