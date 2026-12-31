@@ -2,9 +2,9 @@
 
 A dataset is named by its path without the slash at the beginning, "group/dataset". Numbers come in the type of the file
 and in the byte order of the machine. The booleans of h5py and pandas, which are enumerations of FALSE and TRUE, are
-truth values, and compounds of the numbers r and i are complex numbers. Nothing is scaled, also not what the conventions
-of netCDF ask to scale. Only the questions about what files of other programs mean want more. Text comes without the
-zeros or blanks that fill it up.
+truth values, and compounds of the numbers r and i, re and im, or real and imag are complex numbers. Nothing is scaled,
+also not what the conventions of netCDF ask to scale. Only the questions about what files of other programs mean want
+more. Text comes without the zeros or blanks that fill it up.
 """
 
 import hashlib

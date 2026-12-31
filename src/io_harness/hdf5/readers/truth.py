@@ -13,14 +13,14 @@ from io_harness import server
 from io_harness.arrays import native
 from io_harness.hdf5 import models
 from io_harness.hdf5.readers.h5py import Reader as H5py
-from io_harness.hdf5.readers.h5py import datasets
+from io_harness.hdf5.readers.h5py import datasets, plain
 from io_harness.hdf5.readers.matio import column
 
 
 class Reader(H5py):
     def open(self, path, name):
         with h5py.File(path) as file:
-            return native(file[name][()])
+            return plain(file[name][()])
 
     def box(self, dataset, start, stop, step=None):
         return dataset[tuple(map(slice, start, stop, step or [None] * len(start)))]

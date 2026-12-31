@@ -25,7 +25,7 @@ from pathlib import Path
 
 from io_harness import answers, data, reader, untouched
 from io_harness import family as families
-from io_harness.question import Draw, Listed, NotOffered, Question, Rows, Silent, cached, drop, fill
+from io_harness.question import Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill, planned
 
 CROWD = 6  # threads that ask at the same moment
 SHARE = 12  # sizes of an answer that must be free for each of them: what they compare, for 4 such processes at once
@@ -225,14 +225,7 @@ class Worker:
 
     def answer_planned(self, question, file, path):
         """Answer a question that is not one of questions.py but comes from there."""
-        given, opened = question.get("given", {}), question.get("opened")
-
-        def whole(draw):
-            path = draw.file("file")
-            return ({} if opened else {"paths": [path]} if question.get("several") else {"path": path}) | given
-
-        first = opened and (opened[0], lambda draw: {"path": draw.file("file")} | opened[1])
-        self.questions[PLANNED] = Question(PLANNED, "", question["ask"], whole, first, files=("file",))
+        self.questions[PLANNED] = planned(question, PLANNED)
         return self.answer(PLANNED, 0, path, {"file": file})
 
     def time(self, question, seeds, turn=None):

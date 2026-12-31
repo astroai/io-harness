@@ -1,11 +1,13 @@
 """Give readers damaged copies of real files. They have to refuse them or answer, and must not crash, hang or take all
 memory.
 
-    io-harness damage FAMILY READER ... [--tries N] [--first N] [--largest MB] [--keep FOLDER] [--live]
+    io-harness damage FAMILY READER ... [--tries N] [--first N] [--largest MB] [--keep FOLDER] [--more] [--live]
 
 The damage is drawn with a seed, so the same try damages the same file in the same way, and it goes where it hurts: into
 headers, sizes and indexes. A family can say where those are with `places(data)` in its damage.py. What the reader that
 is the truth makes of the file is told too, but another answer is not a failure: nobody knows what a damaged file means.
+
+With --more it is about the many files of `more.toml` that are here, and what sweep.py asks about them.
 
 With --live the files are whole when a reader opens them, and change afterwards: another program cuts them off, and in
 every second try it then writes the same content anew, as programs do that replace a file in its place. That happens
@@ -36,7 +38,7 @@ import numpy as np
 from io_harness import answers, data
 from io_harness import family as families
 from io_harness.process import Died, Process
-from io_harness.question import Draw
+from io_harness.question import Draw, Planned, planned
 from io_harness.scratch import scratch
 
 PATIENCE = 20  # seconds for an answer that otherwise takes a fraction of one
@@ -49,6 +51,7 @@ LIVE = 0.15  # seconds for which a reader is asked again and again while its fil
 MIDST = 0.5  # the same if a file gets other numbers once in each call
 LEAST = 6  # calls then, for readings that take longer
 KINDS = {"cut": 6, "overwritten": 2, "midst": 2, "edited": 2}  # what happens to files that change, and how often
+EACH = 8  # questions about a file of more.toml
 CHOICES = 12  # places where a file may get other numbers, until it is a good file with another answer
 ANEW = 0.6  # part of them in which the library of the format makes the other numbers
 TICK = 0.02  # seconds after which the time of a file is surely another one
@@ -147,15 +150,33 @@ def suited(family, questions, largest):
     or a server, which has only the files as they are.
     """
 
-    def size(name):
-        path = data.path(family, name)
-        return sum(file.stat().st_size for file in path.rglob("*")) if path.is_dir() else path.stat().st_size
-
     def fits(question):
         is_other = question.cold or question.look or question.ask == "distant" or len(question.files) != 1
-        return not is_other and size(question.files[0]) <= largest
+        return not is_other and _size(data.path(family, question.files[0])) <= largest
 
     return [question for question in questions if fits(question)]
+
+
+def plans(family, truth, files, largest):
+    """Some questions about each of the files that is here and not larger than so many bytes, from the plan.py of the
+    family.
+    """
+    files, found = [file for file in files if file.is_here and _size(file.local) <= largest], []
+    with scratch() as folder, Process(family, truth, folder, 300) as judge:
+        for file in files:
+            reply = judge.ask("plan", path=str(file.local), seed=file.name)
+            said = reply.get("questions", [])
+            for one in random.Random(file.name).sample(said, min(EACH, len(said))):
+                found.append(planned(one, f"{file.name}: {one['title']}", file.name, file.local))
+    return found
+
+
+def _size(path):
+    return sum(file.stat().st_size for file in path.rglob("*")) if path.is_dir() else path.stat().st_size
+
+
+def _source(family, question):
+    return Path(question.path) if isinstance(question, Planned) else data.path(family, question.files[0])
 
 
 def _places(family):
@@ -190,7 +211,7 @@ def _run(family, truth, competitors, questions, tries, keep, report):
                 (name,) = question.files
                 place = folder / str(number)
                 place.mkdir()
-                path, done = _copy(data.path(family, name), question, place, chance, places)
+                path, done = _copy(_source(family, question), question, place, chance, places)
                 expected = None
                 for process in processes:
                     key = process.competitor.name, question.name
@@ -245,7 +266,7 @@ def _run_live(kinds, family, truth, competitors, questions, tries, keep, report)
                     place = folder / str(number)
                     place.mkdir()
                     (kind,) = random.Random(f"how {number}").choices(list(kinds), kinds.values())
-                    source = data.path(family, question.files[0])
+                    source = _source(family, question)
                     if kind == "cut" or question.ask in steps:
                         entry = _live(process, question, source, place, chance)
                     elif kind == "edited":
@@ -478,6 +499,9 @@ def _edited(process, editor, question, source, place, chance):
 
 def ask(process, question, path, instead):
     """(verdict, detail, answer, peak of the memory)"""
+    if isinstance(question, Planned):
+        file = instead.get(question.files[0], question.path)
+        return _reply(process, "answer_planned", path, question=question.said, file=file)
     return _reply(process, "answer", path, question=question.name, seed=0, instead=instead)
 
 

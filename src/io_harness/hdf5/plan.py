@@ -7,19 +7,29 @@ import math
 import h5py
 
 from io_harness import plans
-from io_harness.hdf5.readers.h5py import _is_number, _named, datasets
+from io_harness.hdf5.readers.h5py import _is_number, _named, _number, datasets
 
 
 def questions(path, chance):
-    yield {"title": "all datasets", "ask": "about"}
     yield {"title": "all attributes", "ask": "attributes"}
     with h5py.File(path) as file:
-        found = datasets(file)
+        every = datasets(file)
+        found = [one for one in every if _is_known(one[1])]
+        if len(found) == len(every):
+            yield {"title": "all datasets", "ask": "about"}
         small = sum(data.nbytes for _, data in found if _is_number(data)) < plans.WHOLE // 4
-        if small and len(found) > 1:
+        if small and 1 < len(found) == len(every):
             yield {"title": "all numbers", "ask": "tree", "given": {"group": ""}}
         for name, data in plans.of_each_kind(chance, found, _kind):
             yield from _about(name, data, chance)
+
+
+def _is_known(data):
+    """h5py has no type for the times of HDF5 (H5T_TIME), which PyTables writes."""
+    try:
+        return data.dtype is not None
+    except TypeError:
+        return False
 
 
 def _kind(thing):
@@ -38,7 +48,7 @@ def _about(name, data, chance):
     if h5py.check_string_dtype(dtype):
         if data.size < 1_000_000:
             yield {"title": f"texts {name}", "ask": "texts", "given": given}
-    elif dtype.names:
+    elif _number(dtype).names:
         plain = [one for one in dtype.names if dtype[one].base.kind in "biufc" and dtype[one].metadata is None]
         if data.ndim == 1 and data.nbytes < plans.WHOLE and plain:
             yield {"title": f"fields of {name}", "ask": "fields", "given": given | {"names": plain}}
