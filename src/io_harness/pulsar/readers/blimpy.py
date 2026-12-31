@@ -1,4 +1,6 @@
-"""blimpy, the library of Breakthrough Listen, for files of SIGPROC with numbers of 8 bits and more."""
+"""blimpy, the library of Breakthrough Listen, for files of SIGPROC with numbers of 8 bits and more, and for
+those of its own in HDF5.
+"""
 
 import logging
 
@@ -15,8 +17,8 @@ class Reader(contract.Reader):
     libraries = ("blimpy", "numpy")
 
     def _opened(self, path, **part):
-        if not path.endswith(".fil"):
-            raise NotImplementedError("only files of SIGPROC")
+        if not path.endswith((".fil", ".h5")):
+            raise NotImplementedError("only files of SIGPROC, and its own in HDF5")
         try:
             return Waterfall(path, max_load=4, **part)
         except (KeyError, ValueError) as error:

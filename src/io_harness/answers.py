@@ -272,10 +272,11 @@ def _unequal(a, b, rule):
                 return bad.reshape(a.size, -1).any(1)
             return a != b
         both_nan = np.isnan(a) & np.isnan(b) if {a.dtype.kind, b.dtype.kind} & {*"fc"} else False
+        wide = "c16" if "c" in (a.dtype.kind, b.dtype.kind) else "f8"
         if isinstance(rule, float):
-            return ~((np.abs(a.astype("f8") - b.astype("f8")) <= rule) | both_nan)
+            return ~((np.abs(a.astype(wide) - b.astype(wide)) <= rule) | both_nan)
         if rule == "near":
-            x, y = a.astype("f8"), b.astype("f8")
+            x, y = a.astype(wide), b.astype(wide)
             return ~((np.abs(x - y) <= NEAR * np.maximum(1, np.abs(x))) | (x == y) | both_nan)
         if rule == "values":  # equal after a conversion in either direction, so nothing was lost
             return ~((a.astype(b.dtype) == b) & (b.astype(a.dtype) == a) | both_nan)

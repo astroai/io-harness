@@ -3,40 +3,44 @@
 import math
 
 from io_harness import plans
-from io_harness.pulsar import sigproc
-from io_harness.pulsar.readers.truth import Reader, Table
+from io_harness.pulsar.readers.truth import Reader, Table, plain
+from io_harness.pulsar.sigproc import is_one
+from io_harness.pulsar.voltages import Vdif
 
 RAW, SCALED = "values", "near"
 
 
 def questions(path, chance):
     yield {"title": "what it is", "ask": "about", "rule": "near"}
-    about = Reader().about(path)
-    shape = about["shape"]
-    across = math.prod(shape[1:]) * max(1, about["bits"] // 8)
-    if not sigproc.is_one(path):
+    about, other = Reader().about(path), plain(path)
+    shape, bits = about["shape"], about["bits"]
+    across = math.prod(shape[1:]) * max(1, bits // 8)
+    if not other and not is_one(path):
         for name in Table(path).rows.dtype.names:
             if name != "DATA":
                 yield {"title": f"the column {name}", "ask": "column", "given": {"name": name}, "rule": RAW}
-    if shape[0] * across < plans.WHOLE:
+    has_numbers = not isinstance(other, Vdif)  # and not only the voltages that they stand for
+    if has_numbers and shape[0] * across < plans.WHOLE:
         yield {"title": "all numbers", "ask": "samples", "rule": RAW}
-    if about["step"] is None:
+    if about["step"] is None and not other:
         yield {"title": "all pulses, scaled", "ask": "folded", "several": True, "rule": SCALED}
         return
     for i in range(3):
         n = chance.randint(1, max(1, min(shape[0], 4 * plans.SOME // across)))
         given = {"start": chance.randint(0, shape[0] - n), "n": n}
-        yield {"title": f"{n} samples from {given['start']}", "ask": "window", "given": given, "rule": RAW}
-        title = f"{n} samples from {given['start']}, scaled"
-        given |= {"weighted": i % 2 == 0}
-        yield {"title": title + ", weighted" * given["weighted"], "ask": "scaled", "given": given, "rule": SCALED}
+        title = f"{n} samples from {given['start']}"
+        if has_numbers:
+            yield {"title": title, "ask": "window", "given": given, "rule": RAW}
+        is_weighted = i % 2 == 0 and not other
+        given = given | {"weighted": is_weighted}
+        yield {"title": f"{title}, scaled{', weighted' * is_weighted}", "ask": "scaled", "given": given, "rule": SCALED}
     n = chance.randint(1, max(1, min(shape[0], plans.SOME // across // 8)))
-    starts = [chance.randint(0, shape[0] - n) for _ in range(16)]
-    for scaled in False, True:
-        title = f"16 windows of {n} samples{', scaled' * scaled}"
+    starts = [chance.randint(0, shape[0] - n) for _ in range(min(16, max(1, plans.WHOLE // across)))]
+    for scaled in (False, True) if has_numbers else (True,):
+        title = f"{len(starts)} windows of {n} samples{', scaled' * scaled}"
         given, rule = {"starts": starts, "n": n, "scaled": scaled}, SCALED if scaled else RAW
         yield {"title": title, "ask": "windows", "given": given, "opened": ["open", {}], "rule": rule}
-    if shape[0] * across < 4 * plans.WHOLE:
+    if has_numbers and shape[0] * across < 4 * plans.WHOLE:
         first = chance.randrange(shape[2])
         given = {"first": first, "last": chance.randint(first + 1, shape[2])}
         title = f"channels {first} to {given['last']}"

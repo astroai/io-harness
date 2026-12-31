@@ -24,9 +24,13 @@ requires = ["astropy==8.0.1"]
 reader = "machine"
 requires = []
 
+[baseband]
+reader = "baseband"
+requires = ["baseband==4.3.0"]
+
 [truth]
 reader = "truth"
-requires = ["astropy==8.0.1"]
+requires = ["astropy==8.0.1", "baseband==4.3.0", "h5py==3.16.0", "hdf5plugin==7.1.0"]
 
 [make]
 requires = ["astropy==8.0.1"]
