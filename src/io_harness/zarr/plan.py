@@ -11,6 +11,8 @@ import zarr
 from io_harness import plans
 from io_harness.zarr.readers.zarr import _named, store_of
 
+ICE = 4_000_000  # bytes of an array in a store of Icechunk that is here in full. Of others, the middle chunk is here
+
 
 def questions(path, chance):
     zarr.config.set({"array.rectilinear_chunks": True})
@@ -18,8 +20,12 @@ def questions(path, chance):
     yield {"title": "all attributes", "ask": "attributes"}
     members = zarr.open_group(store_of(path), mode="r").members(max_depth=None)
     found = [(name, one) for name, one in members if hasattr(one, "shape")]
+    is_ice = (Path(path) / "snapshots").is_dir()
     for name, array in plans.of_each_kind(chance, sorted(found, key=lambda one: one[0]), _kind):
-        yield from _about(Path(path) / name, name, array, chance)
+        if is_ice and array.nbytes > ICE and not _is_whole(array, chance):
+            yield from _middle(name, array, chance)
+        else:
+            yield from _about(Path(path) / name, name, array, chance)
 
 
 def _kind(thing):
@@ -55,6 +61,38 @@ def _about(folder, name, array, chance):
     places = [[chance.randrange(length) for length in shape] for _ in range(50)]
     if array.nbytes < 4 * plans.WHOLE:  # the truth reads all that is between them
         yield {"title": f"50 points of {name}", "ask": "points", "given": {"places": places}} | opened
+
+
+def _is_whole(array, chance):
+    """Whether numbers at many random places can be read."""
+    try:
+        for _ in range(20):
+            array[tuple(chance.randrange(length) for length in array.shape)]
+    except Exception:  # each library has its own for a file that is not there
+        return False
+    return True
+
+
+def _middle(name, array, chance):
+    """About the chunk or shard in the middle."""
+    first = [length // 2 // size * size for length, size in zip(array.shape, array.shards or array.chunks, strict=True)]
+    ends = zip(first, array.shards or array.chunks, array.shape, strict=True)
+    shape, size = [min(size, length - a) for a, size, length in ends], array.dtype.itemsize
+
+    def moved(given):
+        more = {key: [a + b for a, b in zip(given[key], first, strict=True)] for key in ("start", "stop")}
+        return given | more
+
+    given = {"name": name}
+    yield {"title": f"a part of {name}", "ask": "part", "given": given | moved(plans.box(chance, shape, size))}
+    opened = {"opened": ["open", given | {"keep": 0}]}
+    steps = moved(plans.box(chance, shape, size, steps=True))
+    yield {"title": f"a box with steps of {name}", "ask": "box", "given": steps} | opened
+    boxes = plans.boxes(chance, shape, size)
+    boxes["starts"] = [[a + b for a, b in zip(start, first, strict=True)] for start in boxes["starts"]]
+    yield {"title": f"8 boxes of {name}", "ask": "boxes", "given": boxes} | opened
+    places = [[a + chance.randrange(length) for a, length in zip(first, shape, strict=True)] for _ in range(50)]
+    yield {"title": f"50 points of {name}", "ask": "points", "given": {"places": places}} | opened
 
 
 def _chunk(folder, array, chance):

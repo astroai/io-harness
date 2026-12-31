@@ -515,3 +515,35 @@ size = 16397635
 sha256 = "9064b751969ee7f1e90f99a8fee7738427c04e4931d1023cc953042fa707727d"
 unpack = true
 tests = "OME-Zarr: a plate of stem cells with labels and tables"
+
+[[file]]
+name = "Icechunk-1"
+path = "more/Icechunk-1.zarr"
+make = "icechunk_1"
+of = ["Air"]
+tests = "Icechunk 1, with a history, a tag and a branch: the air of Air"
+
+[[file]]
+name = "Icechunk-2"
+path = "more/Icechunk-2.zarr"
+make = "icechunk_2"
+of = ["SpatialData-blobs"]
+tests = "Icechunk 2, with a history, a tag and a branch: many small arrays"
+
+[[file]]
+name = "Icechunk-GLAD"
+path = "more/Icechunk-GLAD.zarr"
+address = "https://icechunk-public-data.s3.us-east-1.amazonaws.com/v1/glad"
+size = 42002560
+sha256 = "ccb6f5d5d972c2fd5ad971308dd1c2cc38ff1554bc71aabc3a818d7af97abb68"
+parts = ["chunks/8H5SR3P0E7XY3ENEB0HG", "chunks/B0VAQASA157QFMWG6JG0", "chunks/FTPGG6GZMRXGM9X9S34G", "manifests/12W5A2EYBAS7J3P96GWG", "manifests/1KCPX8PC8NF9MW8PXNH0", "manifests/8MKBNVZE7V8F7DNNDFTG", "manifests/WW27G8PT4AY5SWCTGKNG", "refs/branch.main/ref.json", "repo", "snapshots/R0FDCD691X6CG7DXT6P0"]
+tests = "Icechunk 2: what covers the land, a manifest of 40 MB"
+
+[[file]]
+name = "Icechunk-ERA5"
+path = "more/Icechunk-ERA5.zarr"
+address = "https://icechunk-public-data.s3.us-east-1.amazonaws.com/v1/era5_weatherbench2"
+size = 9323567
+sha256 = "99bcd7e5ca8447a19e596f8599eb0262dfece711d80f4b6d6084f9e1d1f6a263"
+parts = ["chunks/441YSJ8B82Y4PS65T5J0", "chunks/5K81ZWZZ29V7G88RVBBG", "chunks/BJXJE9SWCRZ3410CX8A0", "chunks/M17JGTEGXNK926J4J070", "chunks/TEJEB29B9KBPXV3TSN40", "chunks/X4PHJM3DTH574M6HQFCG", "config.yaml", "manifests/BF5S6CB7S2NJXRMYB4FG", "manifests/FPEMXSXFW8940B2YVMY0", "manifests/JEPMAE9MN72Z502KXJAG", "manifests/KVBVH2T6BJ60S91TBRC0", "manifests/P9W6CQSDWPQV4WR3HWSG", "manifests/T3GADBZYNNW8D2WEP7W0", "refs/branch.main/ref.json", "repo", "snapshots/6CR8WE7ZQW0575HTRFEG"]
+tests = "Icechunk 2, changed from 1: the weather since 1959 with split manifests"

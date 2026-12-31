@@ -31,6 +31,49 @@ def numbers(path, source):
         np.save(file, _maps(source))
 
 
+def icechunk_1(path, source):
+    _icechunk(path, source, 1)
+
+
+def icechunk_2(path, source):
+    _icechunk(path, source, 2)
+
+
+def _icechunk(path, source, version):
+    """The arrays of another store in one of Icechunk, whose main branch has a history: numbers that came later, a
+    dataset that is gone, a tag, and a branch with other numbers.
+    """
+    import icechunk
+
+    place, spec = icechunk.local_filesystem_storage(str(path)), getattr(icechunk.SpecVersion, f"v{version}")
+    repository = icechunk.Repository.create(place, spec_version=spec)
+    arrays = {name: one for name, one in zarr.open_group(source, mode="r").members(None) if hasattr(one, "shape")}
+    names = sorted(name for name, one in arrays.items() if one.dtype.kind in "biufc")
+
+    def commit(branch, message, change):
+        session = repository.writable_session(branch)
+        change(zarr.open_group(session.store, mode="a"))
+        return session.commit(message)
+
+    def begin(group):
+        for name in names:
+            one = arrays[name]
+            group.create_array(name, data=one[...], chunks=one.chunks, attributes=dict(one.attrs))
+
+    def turn(group):
+        for name in names[::2]:
+            if group[name].ndim:
+                group[name][...] = group[name][...][::-1]
+
+    first = commit("main", "all", begin)
+    repository.create_tag("first", snapshot_id=first)
+    repository.create_branch("other", snapshot_id=first)
+    commit("main", "the other way round", turn)
+    commit("other", "never seen", lambda group: group.create_array("other", data=np.arange(10)))
+    if len(names) > 1:
+        commit("main", "one less", lambda group: group.__delitem__(names[-1]))
+
+
 def _numbers(dtype, shape=SHAPE):
     """Numbers of the whole range of a type, and NaN and infinity where it has them."""
     chance = np.random.default_rng(sum(map(ord, dtype)))

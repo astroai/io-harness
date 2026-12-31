@@ -7,7 +7,7 @@ from your import Your
 from your.formats.filwriter import make_sigproc_object
 
 from io_harness.arrays import native
-from io_harness.pulsar import contract
+from io_harness.pulsar import contract, voltages
 
 logging.disable(logging.WARNING)  # it explains what it does for some files
 
@@ -32,6 +32,8 @@ class Reader(contract.Reader):
         return _part(self.open(path), start, n, True, weighted)
 
     def open(self, path):
+        if voltages.is_other(path):
+            raise NotImplementedError("only SIGPROC and PSRFITS")
         try:
             file = Your(path)
         except ValueError as error:

@@ -24,6 +24,10 @@ class Reader(reader.Reader):
         """
         raise NotImplementedError
 
+    def begin(self, path):
+        """When the first sample began: [the day, as a modified Julian date, the seconds since it began]."""
+        raise NotImplementedError
+
     def samples(self, path):
         """All numbers of the file."""
         raise NotImplementedError

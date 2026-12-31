@@ -534,3 +534,131 @@ size = 200000000
 whole = 4097314816
 sha256 = "ea0f8ca830e56c36fe9b243e526a2647e8f06d6a9197afe7abd647f9415dfb1f"
 tests = "MeerKAT: the beginning of the voltages of a burst"
+
+[[file]]
+name = "Mark5B"
+path = "more/sample.m5b"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample.m5b"
+tests = "8 channels of 2 bits; frames of less than a second"
+
+[[file]]
+name = "Mark4"
+path = "more/sample.m4"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample.m4"
+tests = "64 tracks, fanout 4; it begins in the middle of a frame"
+
+[[file]]
+name = "Mark4-16"
+path = "more/sample_16track.m4"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_16track.m4"
+tests = "16 tracks"
+
+[[file]]
+name = "Mark4-32"
+path = "more/sample_32track.m4"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_32track.m4"
+tests = "32 tracks"
+
+[[file]]
+name = "Mark4-fanout2"
+path = "more/sample_32track_fanout2.m4"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_32track_fanout2.m4"
+tests = "32 tracks, fanout 2"
+
+[[file]]
+name = "Mark4-Fortaleza"
+path = "more/sample_64track_fanout2_ft.m4"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_64track_fanout2_ft.m4"
+tests = "64 tracks, fanout 2, from Fortaleza, with an order of its own"
+
+[[file]]
+name = "LWA-series"
+path = "more/LWA-series"
+address = "https://lda10g.alliance.unm.edu/PulsarArchive/B1919%2B21/57490"
+size = 23250114
+sha256 = "b222596f330edbfaa66a883824e85deec9ee81a5141e4cef91455b1b1e0081e7"
+parts = ["drx_57490_B1919+21_b2t1_DM12.43714_topo_masked.dat", "drx_57490_B1919+21_b2t1_DM12.43714_topo_masked.inf"]
+tests = "LWA1: a time series of PRESTO, with the dispersion taken out"
+
+[[file]]
+name = "LWA-series-raw"
+path = "more/LWA-series-raw"
+address = "https://lda10g.alliance.unm.edu/PulsarArchive/B1919%2B21/57490"
+size = 23299265
+sha256 = "ad1097d394ec6c1b7133c2accfb50ddc609941cb4657b7c12fdf8a7360b901fe"
+parts = ["drx_57490_B1919+21_DM0.00_topo_unmasked.dat", "drx_57490_B1919+21_DM0.00_topo_unmasked.inf"]
+tests = "LWA1: a time series of PRESTO over two tunings"
+
+[[file]]
+name = "LWA-series-empty"
+path = "more/LWA-series-empty"
+address = "https://lda10g.alliance.unm.edu/PulsarArchive/B1919%2B21/57490"
+size = 1228
+sha256 = "3d7797b39484b5d29009b88779c27719a811c78e05c45cc8b90c18f3efbe947b"
+parts = ["drx_57490_B1919+21_DM12.43714_topo_unmasked.dat", "drx_57490_B1919+21_DM12.43714_topo_unmasked.inf"]
+tests = "LWA1: a time series that PRESTO left empty"
+
+[[file]]
+name = "LWA-search"
+path = "more/LWA-search.sf"
+address = "https://lda10g.alliance.unm.edu/PulsarArchive/B1919%2B21/57490/drx_57490_B1919%2B21_b2t1_subs_0001.fits"
+size = 189881280
+sha256 = "9367a3b12ab64ff3b012f185f23bcf316fef7a596e24ee9b4bb65fee7ce4f677"
+tests = "LWA1: a search, whose channels are sums after the dispersion was taken out"
+
+[[file]]
+name = "LWA-folded"
+path = "more/LWA-folded.sf"
+address = "https://lda10g.alliance.unm.edu/PulsarArchive/B0329%2B54/56363/drx_56363_82800_b2t1_fold_0001.scrunched"
+size = 43200
+sha256 = "7a72c4df3a72751f27f08f884e5598bcc8295935a3ce233e9604e9f706ee692b"
+tests = "LWA1: folded pulses, summed over time and channels"
+
+[[file]]
+name = "Voyager-2bit"
+path = "more/Voyager-2bit.raw"
+address = "http://blpd0.ssl.berkeley.edu/blc2/dibas.20160109/AGBT16A_999_17/GUPPI/C/blc2_2bit_guppi_57396_VOYAGER1_0002.0013.raw"
+size = 66138624
+sha256 = "b654ff70d05cb50df9f0fc031a8acbcd9924e11ee78c924026db8d0d7fc9f0b1"
+tests = "Green Bank: voltages packed into 2 bits by Breakthrough Listen, the end of a recording"
+
+[[file]]
+name = "Voyager-2bit-blocks"
+path = "more/Voyager-2bit-blocks.raw"
+address = "http://blpd0.ssl.berkeley.edu/blc2/dibas.20160109/AGBT16A_999_17/GUPPI/C/blc2_2bit_guppi_57396_VOYAGER1_0002.0012.raw"
+size = 198415872
+whole = 4232871936
+sha256 = "defeefde73b597f4b48306e2e99ca3160480cad7bb2e138d6b30922952804df1"
+tests = "the file before it, whose first blocks are kept"
+
+[[file]]
+name = "Satellites-2bit"
+path = "more/Satellites-2bit.raw"
+address = "http://blpd0.ssl.berkeley.edu/blc3/dibas.20160302/AGBT16A_999_70/GUPPI/D/blc3_2bit_guppi_57449_46034_HIP81348_0019.0013.raw"
+size = 33069312
+sha256 = "da1570624a20577c44bd9f94363490eeccc5ef6c6c1067616e530b3e2997c405"
+tests = "Green Bank: 2 bits, with the signals of GPS and GLONASS, which tell which bits come first"

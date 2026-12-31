@@ -18,6 +18,8 @@ class Reader(contract.Reader):
     def about(self, path):
         with fits.open(path) as hdus:
             names = [name for table in _antennas(hdus).values() for name in table.values()]
+            if not names:  # then the numbers are all that there is
+                names = map(str, sorted({int(one) for ones in _numbers(hdus[0].data)[1:] for one in ones}))
             stokes = _axis(hdus[0].header, "STOKES").astype(int).tolist()
             rows, crossed = len(hdus[0].data), [NAMES[number] for number in stokes]
             parts = [{"rows": rows, "frequencies": band, "polarizations": crossed} for band in _frequencies(hdus)]
@@ -31,7 +33,7 @@ class Reader(contract.Reader):
             numbers = groups.data.reshape(len(groups), *shape)[:, part]
             weights = numbers[..., 2] if numbers.shape[-1] > 2 else np.ones(numbers.shape[:-1], "f4")
             found = {
-                "vis": lambda: (numbers[..., 0] + 1j * numbers[..., 1]).astype("c8"),
+                "vis": lambda: np.ascontiguousarray(numbers[..., :2], "f4").view("c8")[..., 0],
                 "flags": lambda: weights <= 0,
                 "weights": lambda: np.abs(weights).astype("f4"),
                 "uvw": lambda: LIGHT * np.stack([_parameter(groups, name) for name in ("UU", "VV", "WW")], axis=1),

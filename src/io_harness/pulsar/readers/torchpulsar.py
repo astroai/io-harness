@@ -1,9 +1,12 @@
 """torchpulsar, which unpacks SIGPROC and PSRFITS in Rust, straight into tensors of PyTorch."""
 
+from pathlib import Path
+
+import numpy as np
 import torch
 import torchpulsar as tp
 
-from io_harness.pulsar import contract
+from io_harness.pulsar import contract, voltages
 from io_harness.question import NotOffered
 
 try:
@@ -20,28 +23,32 @@ class Reader(contract.Reader):
         torch.set_num_threads(n)
 
     def about(self, path):
-        file = tp.open(path)
-        frequencies = torch.tensor(file.frequencies, dtype=torch.float64)
+        file = _open(path)
+        frequencies = np.asarray(file.frequencies)  # torch.tensor would take the numbers one by one
         return {"shape": list(file.shape), "bits": file.bits, "step": file.step, "frequencies": frequencies}
 
+    def begin(self, path):
+        found = _open(path).start
+        return found and torch.tensor(found, dtype=torch.float64)
+
     def samples(self, path):
-        return tp.open(path).read()
+        return _open(path).read()
 
     def window(self, path, start, n):
-        return tp.open(path)[start : start + n]
+        return _open(path)[start : start + n]
 
     def scaled(self, path, start, n, weighted):
-        return tp.open(path).read(slice(start, start + n), scaled=True, weighted=weighted)
+        return _open(path).read(slice(start, start + n), scaled=True, weighted=weighted)
 
     def folded(self, paths):
-        return [tp.open(path).read(scaled=True) for path in paths]
+        return [_open(path).read(scaled=True) for path in paths]
 
     def column(self, path, name):
-        found = tp.open(path).column(name)
+        found = _open(path).column(name)
         return found[:, 0] if found.shape[1] == 1 else found
 
     def open(self, path):
-        return tp.open(path)
+        return _open(path)
 
     def windows(self, file, starts, n, scaled):
         return file.crops(starts, (n,), scaled=scaled)
@@ -50,13 +57,13 @@ class Reader(contract.Reader):
         return file[:, :, first:last]
 
     def epoch(self, path, batches, n, scaled):
-        file = tp.open(path)
+        file = _open(path)
         return [file.crops(starts, (n,), scaled=scaled) for starts in batches]
 
     def dedispersed(self, path, dm):
         if not ops:
             raise NotOffered
-        file = tp.open(path)
+        file = _open(path)
         given = {"constant": 4148.808, "reference": file.frequencies[0]}
         delays = (ops.delays(dm, file.frequencies, **given) / file.step).round().long()
         first, behind = max(-delays.min().item(), 0), max(delays.max().item(), 0)
@@ -74,3 +81,11 @@ class Reader(contract.Reader):
     def distant(self, url, ask, given):
         place = [url] if ask == "folded" else self.open(url) if ask in contract.OPENED else url
         return getattr(self, ask)(place, **given)
+
+
+def _open(path):
+    if (place := Path(path)).is_dir():
+        (path,) = place.glob("*.inf")
+        return tp.open(path)
+    said = voltages.UNSAID.get(place.name, {})
+    return tp.open(path, **{name: value for name, value in said.items() if name != "tracks"})

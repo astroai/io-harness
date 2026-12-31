@@ -1,17 +1,34 @@
 """Voltages of telescopes, as the descriptions of raw files of GUPPI and of files of PSRDADA have them, in NumPy. Those
-of VDIF come from the library baseband. Numbers are [samples, polarizations, channels, 2] with the real and the
-imaginary part, or [samples, polarizations, channels] if they have only one.
+of VDIF, Mark 5B and Mark 4 come from the library baseband. Numbers are [samples, polarizations, channels, 2] with the
+real and the imaginary part, or [samples, polarizations, channels] if they have only one.
 """
+
+from pathlib import Path
 
 import numpy as np
 
 from io_harness.question import NotOffered
 
 KINDS = {8: "i1", 16: "<i2", 32: "<f4"}
+TWO_BITS = np.array([3.335875, 1, -1, -3.335875], "f4")  # what the recorders of Breakthrough Listen mean by 0 to 3
+DAY = 86400
+
+# What recordings of Mark 5B and Mark 4 leave out, and whoever reads them has to know. `near` is a day less than half a
+# decade away.
+UNSAID = {
+    "sample.m5b": {"channels": 8, "bits": 2, "step": 1 / 32e6, "near": 56821},
+    "sample.m4": {"tracks": 64, "near": 56824},
+    "sample_16track.m4": {"tracks": 16, "near": 56599},
+    "sample_32track.m4": {"tracks": 32, "near": 57033},
+    "sample_32track_fanout2.m4": {"tracks": 32, "near": 57816},
+    "sample_64track_fanout2_ft.m4": {"tracks": 64, "near": 58611},
+}
 
 
 def kind(path):
-    """ "guppi", "dada", "vdif", or None for a file without voltages."""
+    """ "guppi", "dada", "vdif", "mark5b", "mark4", or None for a file without voltages."""
+    if Path(path).suffix in (".m4", ".m5b"):  # these can begin anywhere
+        return "mark4" if path.endswith("4") else "mark5b"
     with open(path, "rb") as file:
         head = file.read(4096)
     if head[:6] == b"SIMPLE" or head[:4] == b"\x89HDF" or head[4:16] == b"HEADER_START":
@@ -21,12 +38,45 @@ def kind(path):
     return "dada" if b"HDR_SIZE" in head else "vdif"
 
 
+def is_other(path):
+    """Whether it is neither SIGPROC nor PSRFITS, which most libraries are for alone."""
+    if Path(path).is_dir() or kind(path):
+        return True
+    with open(path, "rb") as file:
+        return file.read(4) == b"\x89HDF"
+
+
 def open_(path):
-    return {"guppi": Guppi, "dada": Dada, "vdif": Vdif}[kind(path)](path)
+    found = kind(path)
+    return {"guppi": Guppi, "dada": Dada}[found](path) if found in ("guppi", "dada") else Frames(path, found)
+
+
+def stream(path, kind):
+    """What baseband opens, with all that the file does not say itself."""
+    import baseband
+    from astropy import units
+
+    given, said = {}, UNSAID.get(Path(path).name, {})
+    if kind == "mark5b":
+        given = {"nchan": said["channels"], "bps": said["bits"], "sample_rate": 1 / said["step"] * units.Hz}
+        given["kday"] = said["near"] // 1000 * 1000
+    elif kind == "mark4":
+        from astropy.time import Time
+
+        given = {"ntrack": said["tracks"], "ref_time": Time(said["near"], format="mjd")}
+    return baseband.open(path, "rs", format=kind, squeeze=False, **given)
+
+
+def moment(day, seconds):
+    """[day, seconds since it began], from any number of them."""
+    return np.array([day + seconds // DAY, seconds % DAY], "f8")
 
 
 class Voltages:
-    """`shape`, `bits`, `step` and `frequencies` as in the contract, and `window(start, n)`."""
+    """`shape`, `bits`, `step`, `frequencies` and `begin` as in the contract, and `window(start, n)`."""
+
+    begin = None  # where nobody knows
+    has_numbers = True  # and not only the voltages that they stand for
 
     def about(self):
         return {name: getattr(self, name) for name in ("shape", "bits", "step", "frequencies")}
@@ -53,17 +103,19 @@ class Guppi(Voltages):
             at = end
         first = self.blocks[0][0]
         self.bits = first.get("NBITS", 8)
-        if self.bits < 8:
-            raise NotOffered
+        self.has_numbers = self.bits >= 8
         channels, pols = first["OBSNCHAN"], 1 if first["NPOL"] == 1 else 2
         self.each = first["BLOCSIZE"] * 8 // (channels * pols * 2 * self.bits)
         self.overlap = first.get("OVERLAP", 0)
         self.apart = self.each - self.overlap
         numbers = [header.get("PKTIDX", i) for i, (header, _) in enumerate(self.blocks)]
-        least = min(np.diff(numbers), default=1) or 1
-        self.places = [(number - numbers[0]) // least * self.apart for number in numbers]
+        least = min(np.diff(numbers), default=0)
+        self.places = [(number - numbers[0]) // (least or 1) * self.apart for number in numbers]
         self.shape = [self.places[-1] + self.each, pols, channels, 2]
         self.step = first["TBIN"]
+        if least and "STT_IMJD" in first:  # which is when the block 0 began
+            before = numbers[0] / least * self.apart * self.step
+            self.begin = moment(first["STT_IMJD"], first["STT_SMJD"] + first.get("STT_OFFS", 0) + before)
         width = first["OBSBW"] / channels
         self.frequencies = first["OBSFREQ"] - first["OBSBW"] / 2 + width * (np.arange(channels) + 0.5)
 
@@ -80,13 +132,17 @@ class Guppi(Voltages):
         return None
 
     def window(self, start, n):
-        found = np.zeros((n, *self.shape[1:]), KINDS[self.bits])
+        found = np.zeros((n, *self.shape[1:]), KINDS.get(self.bits, "f4"))
         _, pols, channels, _ = self.shape
         for place, (header, at) in zip(self.places, self.blocks, strict=True):
             first, last = max(start, place), min(start + n, place + self.each)
             if first >= last:
                 continue
-            block = self.content[at : at + header["BLOCSIZE"]].view(KINDS[self.bits])
+            block = self.content[at : at + header["BLOCSIZE"]]
+            if self.bits == 2:  # the first number is in the lowest bits, or GPS would be at a wrong frequency
+                block = TWO_BITS[(block[:, None] >> np.arange(0, 8, 2, "u1") & 3).reshape(-1)]
+            else:
+                block = block.view(KINDS[self.bits])
             block = block.reshape(channels, self.each, pols, 2)[:, first - place : last - place]
             found[first - start : last - start] = block.transpose(1, 2, 0, 3)
         return found
@@ -130,22 +186,27 @@ class Dada(Voltages):
         return np.ascontiguousarray(self.numbers[start : start + n])
 
 
-class Vdif(Voltages):
-    """What baseband makes of it. It has the voltages, but not the numbers in the file."""
+class Frames(Voltages):
+    """VDIF, Mark 5B and Mark 4, as baseband has them. It gives the voltages, but not the numbers in the file."""
 
-    def __init__(self, path):
-        import baseband.vdif
+    has_numbers = False
+
+    def __init__(self, path, kind):
+        import baseband
         from astropy import units
 
-        self.step = None
         try:
-            self.file = baseband.vdif.open(path, "rs", squeeze=False)
+            self.file = stream(path, kind)
             self.step = 1 / self.file.sample_rate.to_value("Hz")
+            time = self.file.start_time.utc
+            day = np.floor(time.mjd)
+            self.begin = moment(day, ((time.jd1 - 2400000.5 - day) + time.jd2) * DAY)
         except EOFError:  # it has less than a second, and nothing says how much of one
-            self.file = baseband.vdif.open(path, "rs", squeeze=False, sample_rate=1 * units.MHz)
+            self.file = baseband.open(path, "rs", format=kind, squeeze=False, sample_rate=1 * units.MHz)
+            self.step = None
         n, *across = self.file.shape
-        self.bits = self.file.header0.bps
-        self.shape = [n, *across] + [2] * self.file.header0["complex_data"]
+        self.bits = self.file.header0.bps if kind == "vdif" else self.file.bps
+        self.shape = [n, *([1] if len(across) == 1 else []), *across, *([2] if self.file.complex_data else [])]
         self.frequencies = np.zeros(0)
 
     def window(self, start, n):
@@ -153,7 +214,8 @@ class Vdif(Voltages):
 
     def scaled(self, start, n):
         self.file.seek(start)
-        return self.file.read(n)
+        found = self.file.read(n)
+        return found.reshape(n, 1, -1) if found.ndim == 2 else found
 
 
 def _texts(content):

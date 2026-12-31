@@ -34,6 +34,8 @@ class Reader(contract.Reader):
         return ts.Context({"cache_pool": {"total_bytes_limit": keep}, "data_copy_concurrency": limits})
 
     def open(self, path, name, keep):
+        if Path(path, "snapshots").is_dir():
+            raise NotImplementedError("Icechunk")
         is_zip = str(path).endswith(".zip")
         folder = zipfile.Path(path) / name if is_zip else Path(path, name)
         version = "zarr3" if (folder / "zarr.json").exists() else "zarr"
