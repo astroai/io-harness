@@ -1,9 +1,6 @@
 """What people ask of files of ASDF. The names of the files are those of data.toml."""
 
-import dataclasses
-import functools
-
-from io_harness.question import Draw, Question, corners, in_three_ways
+from io_harness.question import Question, corners, in_three_ways
 
 IMAGE, SIDE = (4088, 4088), 128
 SCIENCE = ("roman/data", "roman/err", "roman/dq")
@@ -32,7 +29,9 @@ def _file(file, **more):
 
 
 def _copy(file, **more):
-    """For a cold disk: a library can keep a file mapped that was asked for often, whose pages nobody can drop then."""
+    """For a cold disk, if nothing is packed: a library may map a file that is asked for often, and keep it so for a
+    while. Nobody can drop its pages then. A new file has a price of its own, because a careful library looks twice.
+    """
     return lambda draw: {"path": draw.copy(file), **more}
 
 
@@ -88,7 +87,13 @@ def some():
             title += ", again and again"
             yield Question(title, ask="boxes", given=given, **_opened(name, names, KEEP))
         else:
-            yield Question(f"{title}, cold", ask="boxes", given=given, cold=True, **_opened(name, names, take=_copy))
+            yield Question(
+                f"{title}, cold",
+                ask="boxes",
+                given=given,
+                cold=True,
+                **_opened(name, names, take=_copy if name == "Plain" else _file),
+            )
 
     def closed(draw):
         start = corners(draw, IMAGE, 256, 1)[0]
@@ -113,13 +118,13 @@ def training():
         ("Plain: 1024 random cutouts, 32 at a time", "Plain", ("data",)),
     ):
 
-        def given(draw, name=name, names=names, take=Draw.file):
+        def given(draw, name=name, names=names):
             batches = [_places(32)(draw)["starts"] for _ in range(32)]
             size = [SIDE, SIDE]
-            return {"path": take(draw, name), "names": list(names), "batches": batches, "size": size, "keep": KEEP}
+            return {"path": draw.file(name), "names": list(names), "batches": batches, "size": size, "keep": KEEP}
 
-        *warm, cold = in_three_ways(title, "training", "epoch", given=given, files=(name,))
-        yield from (*warm, dataclasses.replace(cold, given=functools.partial(given, take=Draw.copy)))
+        ways = in_three_ways(title, "training", "epoch", given=given, files=(name,))
+        yield from (one for one in ways if not (one.cold and name == "Plain"))  # see _copy
 
 
 def small():
