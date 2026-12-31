@@ -83,13 +83,13 @@ def folder():
     return Path(os.environ.get("IO_HARNESS_DATA") or Path.home() / ".cache/io-harness")
 
 
-def files(family, names=None):
-    """The files of a family with these names, or all of them."""
-    listed = tomllib.loads((families.folder(family) / "data.toml").read_text()).get("file", [])
+def files(family, names=None, listed="data.toml"):
+    """The files of a family with these names, or all of them. `listed` is "more.toml" for those of sweep.py."""
+    entries = tomllib.loads((families.folder(family) / listed).read_text()).get("file", [])
     lists = {"of", "parts"}
     known = {
         entry["name"]: File(family, **{key: tuple(value) if key in lists else value for key, value in entry.items()})
-        for entry in listed
+        for entry in entries
     }
     if unknown := sorted(set(names or ()) - set(known)):
         raise KeyError(f"not among the files of {family}: {', '.join(unknown)}")
@@ -109,6 +109,41 @@ def check(file):
         raise FileNotFoundError(f"it is not at {file.local}")
     if not (file.make or file.unpack) and _hash(file, file.local) != file.sha256:
         raise OSError(f"{file.local} is not the file that data.toml describes")
+
+
+def remove(file):
+    """Delete the local copy."""
+    shutil.rmtree(file.local) if file.local.is_dir() else file.local.unlink()
+
+
+def add(family, name, address, tests, listed="more.toml", **more):
+    """Fetch a file that no list has yet, and write its size and hash into the list. Returns the new entry."""
+    path = families.folder(family) / listed
+    if path.exists() and name in {file.name for file in files(family, listed=listed)}:
+        raise ValueError(f"{listed} has a file {name} already")
+    file = File(family, name, more.pop("path", None) or f"more/{Path(urlsplit(address).path).name}", tests, address)
+    file = dataclasses.replace(file, **{key: value for key, value in more.items() if value})
+    file.local.parent.mkdir(parents=True, exist_ok=True)
+    part = file.local.with_name(file.local.name + ".part")
+    (_download_parts if file.parts else _download)(file, part)
+    kept = file.size or _size(part)
+    file = dataclasses.replace(file, size=kept, sha256=_hash(file, part))
+    if file.unpack:
+        (_unpack(part) / file.inside).replace(file.local)
+        shutil.rmtree(part.with_name(part.name + ".d"), ignore_errors=True)
+    else:
+        part.replace(file.local)
+    fields = ("name", "path", "address", "link", "size", "whole", "sha256", "unpack", "inside", "parts", "tests")
+    defaults = File(family, name, "", "")
+    said = {key: getattr(file, key) for key in fields if getattr(file, key) != getattr(defaults, key) or key == "tests"}
+    said = {key: list(value) if isinstance(value, tuple) else value for key, value in said.items()}
+    said = {"name": name} | said
+    lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in said.items()]
+    entry = "\n".join(["[[file]]", *lines, ""])
+    with open(path, "a") as out:
+        fcntl.flock(out, fcntl.LOCK_EX)
+        out.write(("\n" if out.tell() else "") + entry)
+    return entry
 
 
 def fetch(file):
@@ -267,16 +302,42 @@ def _sha256(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
+def _main_add(arguments):
+    parser = argparse.ArgumentParser(prog="io-harness data add", description="Write a new file into more.toml.")
+    for name, about in (
+        ("family", None),
+        ("name", "how reports call it"),
+        ("address", "https only"),
+        ("tests", "what it has that others do not"),
+    ):
+        parser.add_argument(name, help=about)
+    parser.add_argument("--path", help="where to keep it, by default more/ and the last part of the address")
+    parser.add_argument("--size", type=int, help="keep only so many bytes from the beginning")
+    parser.add_argument("--whole", type=int, help="with --size, how long the file is")
+    parser.add_argument("--link", help="the address answers with JSON, whose field with this name has the link")
+    parser.add_argument("--unpack", action="store_true", help="it is a tar or zip archive")
+    parser.add_argument("--inside", help="with --unpack, the folder in it that is wanted")
+    parser.add_argument("--parts", nargs="+", type=str, help="only these files of a folder")
+    asked = vars(parser.parse_args(arguments))
+    asked["parts"] = tuple(asked["parts"] or ())
+    print(add(**asked))
+    return 0
+
+
 def main(arguments=None):
-    """`io-harness data list|fetch|check FAMILY [NAME ...]`. Returns the exit status."""
+    """`io-harness data list|fetch|check FAMILY [NAME ...]`, or `io-harness data add`. Returns the exit status."""
+    arguments = sys.argv[2:] if arguments is None else arguments
+    if arguments[:1] == ["add"]:
+        return _main_add(arguments[1:])
     parser = argparse.ArgumentParser(prog="io-harness data", description="The real files behind the questions.")
     parser.add_argument("action", choices=("list", "fetch", "check"))
     parser.add_argument("family")
     parser.add_argument("name", nargs="*", help="only these files")
     parser.add_argument("--large", action="store_true", help="also those with several GB")
+    parser.add_argument("--more", action="store_true", help="those of more.toml, which `sweep` reads")
     asked = parser.parse_args(arguments)
     try:
-        chosen = files(asked.family, asked.name or None)
+        chosen = files(asked.family, asked.name or None, "more.toml" if asked.more else "data.toml")
         if asked.action != "list" and not asked.name:
             chosen = [file for file in chosen if asked.large or not file.large]
     except KeyError as error:

@@ -70,6 +70,23 @@ def test_refuses_parts_that_changed(folder, monkeypatch):
     assert not file.is_here
 
 
+def test_adds_a_file_to_the_list(tmp_path, monkeypatch):
+    monkeypatch.setenv("IO_HARNESS_DATA", str(tmp_path / "data"))
+    monkeypatch.setattr(data, "_open", Archive({"b/one.npy": b"four"}))
+    family = tmp_path / "small"
+    family.mkdir()
+    asked = ["add", str(family), "One", "https://archive/b/one.npy", 'it has a "name"']
+    assert not data.main(asked)
+    (file,) = data.files(str(family), listed="more.toml")
+    assert (file.size, file.path, file.tests) == (4, "more/one.npy", 'it has a "name"')
+    assert file.is_here
+    data.check(file)
+    data.remove(file)
+    assert not file.is_here
+    with pytest.raises(ValueError, match="has a file One already"):
+        data.main(asked)
+
+
 def test_new_paths_are_free(tmp_path):
     draw = Draw(None, tmp_path)
     (tmp_path / "a.zarr").mkdir()

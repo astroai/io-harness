@@ -49,7 +49,8 @@ class Reader(contract.Reader):
 
     def texts(self, path, name):
         with h5py.File(path) as file:
-            return file[name].asstr()[()].tolist()
+            found = file[name].asstr()[()]
+        return found if isinstance(found, str) else found.tolist()
 
     def fields(self, path, name, names):
         with h5py.File(path) as file:
@@ -87,8 +88,8 @@ class Reader(contract.Reader):
     def rows(self, dataset, rows):
         # It takes a list of rows only in ascending order and without repeats, and is slow with long lists.
         answer = np.empty((len(rows), *dataset.shape[1:]), dataset.dtype.newbyteorder("="))
-        for one, row in zip(answer, rows, strict=True):
-            dataset.read_direct(one, np.s_[row])
+        for i, row in enumerate(rows):
+            dataset.read_direct(answer, np.s_[row], np.s_[i])
         return answer
 
     def some_lists(self, dataset, rows):

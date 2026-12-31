@@ -25,12 +25,13 @@ from pathlib import Path
 
 from io_harness import answers, data, reader, untouched
 from io_harness import family as families
-from io_harness.question import Draw, Listed, NotOffered, Rows, Silent, cached, drop, fill
+from io_harness.question import Draw, Listed, NotOffered, Question, Rows, Silent, cached, drop, fill
 
 CROWD = 6  # threads that ask at the same moment
 SHARE = 12  # sizes of an answer that must be free for each of them: what they compare, for 4 such processes at once
 OFTEN = 1.5  # seconds in which something is asked again and again, by one thread and then by several
 MANY = 1000  # between the seeds of two of them
+PLANNED = "planned"  # the name of whatever question of plan.py is asked just now
 DRAWS, KEPT = 8, 1 << 28  # different things to ask for in that time, if their answers do not take more bytes than that
 
 
@@ -217,6 +218,22 @@ class Worker:
         """Write a file that the family's varied.py draws. Tells what it is, and for which questions it can stand in."""
         path, about, questions = families.module(self.family, "varied").write(Path(folder), random.Random(seed))
         return {"path": str(path), "about": about, "questions": questions}
+
+    def plan(self, path, seed):
+        """What sweep.py can ask about a file, as the family's plan.py says."""
+        return {"questions": list(families.module(self.family, "plan").questions(path, random.Random(seed)))}
+
+    def answer_planned(self, question, file, path):
+        """Answer a question that is not one of questions.py but comes from there."""
+        given, opened = question.get("given", {}), question.get("opened")
+
+        def whole(draw):
+            path = draw.file("file")
+            return ({} if opened else {"paths": [path]} if question.get("several") else {"path": path}) | given
+
+        first = opened and (opened[0], lambda draw: {"path": draw.file("file")} | opened[1])
+        self.questions[PLANNED] = Question(PLANNED, "", question["ask"], whole, first, files=("file",))
+        return self.answer(PLANNED, 0, path, {"file": file})
 
     def time(self, question, seeds, turn=None):
         """Seconds and seconds of all processors for one call with each seed. Preparations are told apart.

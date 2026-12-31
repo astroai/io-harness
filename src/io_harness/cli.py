@@ -6,6 +6,7 @@
     io-harness gate FAMILY NEW OLD                        pass or fail: NEW is nowhere wrong or slower where OLD was not
     io-harness damage FAMILY READER ...                   give readers damaged files. They must not crash or hang
     io-harness vary FAMILY READER ...                     give them new files that are right but unlike the real ones
+    io-harness sweep FAMILY READER [OTHER ...]            ask everything about the many real files in more.toml
     io-harness names PACKAGE OLD_PYTHON NEW_PYTHON        compare the public names of two versions, and their arguments
     io-harness untouched FAMILY READER PACKAGE            list the public names that no question calls
     io-harness show FILE ...                              the tables of runs that were saved. Parts of a run are joined
@@ -21,7 +22,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from io_harness import damage, data, environments, gate, names, parity, report, speed, untouched, vary
+from io_harness import damage, data, environments, gate, names, parity, report, speed, sweep, untouched, vary
 from io_harness import family as families
 from io_harness.machine import describe
 
@@ -81,9 +82,14 @@ def _parser():
     vary_.add_argument("--tries", type=int, default=200, help="so many files")
     vary_.add_argument("--first", type=int, default=0, metavar="N", help="the number of the first file")
     vary_.add_argument("--keep", type=Path, metavar="FOLDER", help="save files there that make a reader fail")
-    for command in parity_, gate_, damage_, vary_:
+    sweep_ = add("sweep", _sweep, "ask everything about many real files")
+    sweep_.add_argument("-j", "--jobs", type=int, default=1, help="share the files among so many processes")
+    sweep_.add_argument("-f", "--files", action="append", metavar="PATTERN", default=[], help="only these files")
+    sweep_.add_argument("--drop", action="store_true", help="delete each file afterwards that was not there before")
+    sweep_.add_argument("--seed", type=int, default=0, help="another number draws other parts of the files")
+    for command in parity_, gate_, damage_, vary_, sweep_:
         command.add_argument("--truth", metavar="READER", help="whose answers count, instead of whom the family names")
-    for command in parity_, speed_, damage_, vary_:
+    for command in parity_, speed_, damage_, vary_, sweep_:
         command.add_argument("family")
         command.add_argument("reader", nargs="+", help="NAME, or NAME=READER@PYTHON")
         command.add_argument("-o", "--output", type=Path, help="save the results in this file, as JSON")
@@ -147,6 +153,16 @@ def _vary(asked):
         _save({"command": "vary", "family": Path(asked.family).name, "entries": found}, asked.output)
     print("\n".join(report.vary([one.name for one in competitors], found)))
     return any(entry["verdict"] not in vary.RIGHT for entry in found)
+
+
+def _sweep(asked):
+    competitors = [environments.find(asked.family, reader) for reader in asked.reader]
+    more = asked.jobs, asked.drop, asked.seed, _progress
+    found = sweep.run(asked.family, _truth(asked), competitors, sweep.chosen(asked.family, asked.files), *more)
+    if asked.output:
+        _save({"command": "sweep", "family": Path(asked.family).name, "entries": found}, asked.output)
+    print("\n".join(sweep.render([one.name for one in competitors], found)))
+    return any(not sweep.is_right(entry) for entry in found)
 
 
 def _progress(line):

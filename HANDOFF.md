@@ -17,6 +17,10 @@ and [AGENTS.md](AGENTS.md) has the rules.
   about HATS. `main` of torchzarr, torchpulsar and torchhats of 30 December has no wrong answer. That of torchasdf leaves
   out one of two names for the same array, and the arrays in other files. What each library does not offer yet is in the
   output of `parity`.
+- **Many real files.** `io-harness sweep` asks everything about each file in the `more.toml` of a family, without a question
+  that somebody wrote. On 31 December it asked `main` of torchhdf5 about 58 files and that of torchasdf about 70.
+  torchhdf5 had no fault. torchasdf refuses one reference file of Webb whose brackets go on without indentation, and takes
+  an ordered map (`!!omap`) for a list, and leaves out second names of arrays. Its thread knows.
 
 ## Open
 

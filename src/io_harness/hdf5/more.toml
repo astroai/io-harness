@@ -1,0 +1,463 @@
+[[file]]
+name = "OMPS-NP"
+path = "more/OMPS-NP.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/OMPS-NP-SDR/2026/12/01/SOMPS_j01_d20261201_t0044411_e0045185_b46814_c20261201014924042000_oeac_ops.h5"
+size = 107361
+sha256 = "d53753ec24669a74394c073c0ca442f2eb4e16eb0b3f2548b3be1652df509646"
+tests = "JPSS: an ozone sensor"
+
+[[file]]
+name = "ATMS"
+path = "more/ATMS.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/ATMS-SDR/2026/12/01/SATMS_j01_d20261201_t0000030_e0000346_b46814_c20261201001010750000_oeac_ops.h5"
+size = 146884
+sha256 = "03ef7223cde69d06a1009dd4300daefe21575e05d2f9d482911a24daa991627f"
+tests = "JPSS: a microwave sounder, small datasets that can grow"
+
+[[file]]
+name = "JPSS-diary"
+path = "more/JPSS-diary.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/SPACECRAFT-DIARY-RDR/2026/12/01/RATMS-RNSCA_j01_d20261201_t0000010_e0000330_b46814_c20261201000950251533_teiu_int.h5"
+size = 185448
+sha256 = "9eb733486d6393b89a56015e1ebc007ec15f7fe0b212375d50acada5b59651c4"
+tests = "JPSS: raw packets of a spacecraft as bytes"
+
+[[file]]
+name = "VIIRS-I1"
+path = "more/VIIRS-I1.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/VIIRS-I1-SDR/2026/12/01/SVI01_j01_d20261201_t0042373_e0044018_b46814_c20261201010535985000_oeac_ops.h5"
+size = 7155291
+sha256 = "1f0613a583d2c90536a54f4a75ee8c5f889e5bed7a3cff9a10d9f243d84b3351"
+tests = "JPSS: radiances as scaled whole numbers of 16 bits"
+
+[[file]]
+name = "VIIRS-raw"
+path = "more/VIIRS-raw.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/VIIRS-DNB-SDR/2026/12/01/SVDNB_j01_d20261201_t0001229_e0002474_b46814_c20261201001454341000_oeac_ops.h5"
+size = 9580965
+sha256 = "89ac487684f62acd66807523129c7544d8efd2c5cea42cf4f6cba37da95092c7"
+tests = "JPSS: the day/night band"
+
+[[file]]
+name = "VIIRS-M13"
+path = "more/VIIRS-M13.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/VIIRS-M13-SDR/2026/12/01/SVM13_j01_d20261201_t0001229_e0002474_b46814_c20261201001508722000_oeac_ops.h5"
+size = 10542362
+sha256 = "31c590d5fa4c801ef72ad70c31db9619dc3db716901a4dbaa57ba75f6fa4c0dd"
+tests = "JPSS: a band whose radiances are floats"
+
+[[file]]
+name = "CrIS"
+path = "more/CrIS.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/CrIS-FS-SDR/2026/12/01/SCRIF_j01_d20261201_t0000029_e0000327_b46814_c20261201002643814000_oeac_ops.h5"
+size = 15977665
+sha256 = "93013aa85eb674cb7a8899737400f2428d97a88544161761353ade35c23e2407"
+tests = "JPSS: spectra of an interferometer in four axes"
+
+[[file]]
+name = "VIIRS-fires"
+path = "more/VIIRS-fires.nc"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/VIIRS_EFIRE_VIIRSI_EDR/2026/12/01/EFIRE-VIIRSI_v1r3_n20_s202612010001229_e202612010002474_c202612010016080.nc"
+size = 1078303
+sha256 = "48e0899281e77a3c5d2d33587d2ff2a77b976d73acdd98bbc8d32e2bcd9dea36"
+tests = "netCDF: a list of fires, with many attributes"
+
+[[file]]
+name = "NUCAPS"
+path = "more/NUCAPS.nc"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/NUCAPS-EDR/2026/12/01/NUCAPS-EDR_v3r2_j01_s202612010000029_e202612010000327_c202612010027160.nc"
+size = 3725556
+sha256 = "ac5c39f8179ba85434c163b465f90dfbda0137d575427ebda530877ca1b1a99d"
+tests = "netCDF: profiles of the air"
+
+[[file]]
+name = "MIRS"
+path = "more/MIRS.nc"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/NPR_MIRS_IMG/2026/12/01/NPR-MIRS-IMG_v11r10_n20_s202612010000030_e202612010000346_c202612010011320.nc"
+size = 389105
+sha256 = "bfde980e9e5563d3fc4c3718d16de0349a9f7ac7a5fe046d8739ac7850ff9853"
+tests = "netCDF: an orbit of a microwave sounder"
+
+[[file]]
+name = "GOES-meso"
+path = "more/GOES-meso.nc"
+address = "https://noaa-goes19.s3.amazonaws.com/ABI-L2-CMIPM/2026/335/12/OR_ABI-L2-CMIPM1-M6C01_G19_s20263351200286_e20263351200343_c20263351200393.nc"
+size = 346053
+sha256 = "2c07cdd3b3ca4b64226b40e494aa8abde8a997f9b1ba3d76c7a1e97f1dcb4b4f"
+tests = "GOES-19: a small part of the Earth"
+
+[[file]]
+name = "GOES-lightning"
+path = "more/GOES-lightning.nc"
+address = "https://noaa-goes19.s3.amazonaws.com/GLM-L2-LCFA/2026/335/12/OR_GLM-L2-LCFA_G19_s20263351200000_e20263351200200_c20263351200220.nc"
+size = 246147
+sha256 = "f7e6ff6999c723c556000fad08ec9775baf6f5146ad017e882ec79f0ed29304c"
+tests = "GOES-19: flashes, groups and events of lightning, unsigned whole numbers in signed ones"
+
+[[file]]
+name = "GOES-SUVI"
+path = "more/GOES-SUVI.nc"
+address = "https://noaa-goes19.s3.amazonaws.com/SUVI-L1b-Fe171/2026/335/00/OR_SUVI-L1b-Fe171_G19_s20263350003484_e20263350003494_c20263350004070.nc"
+size = 1862784
+sha256 = "44d25ab7fd4966d6d2834ceada50d693049069236ed82be384375755f43e7f16"
+tests = "GOES-19: the Sun in the extreme ultraviolet, in netCDF"
+
+[[file]]
+name = "GOES-full-disk"
+path = "more/GOES-full-disk.nc"
+address = "https://noaa-goes19.s3.amazonaws.com/ABI-L1b-RadF/2026/335/12/OR_ABI-L1b-RadF-M6C04_G19_s20263351200213_e20263351209521_c20263351209536.nc"
+size = 11504663
+sha256 = "26911a2b52b35563034bf2e8fdea2177ce8e018c8ebb72768fc66f2de7595aaa"
+tests = "GOES-19: the whole Earth in one infrared band"
+
+[[file]]
+name = "GOES-flood"
+path = "more/GOES-flood.nc"
+address = "https://noaa-goes19.s3.amazonaws.com/ABI-Flood-Hourly/2026/01/01/ABI-Flood-HCOM-AOI002_v1r1_g19_s202601011200228_e202601011259537_c202601011310013.nc"
+size = 449964
+sha256 = "18b5f87d8122f144efbc8e4bbe6a0ef5a992a394fddee627f2c25d61c912bcce"
+tests = "GOES-19: floods"
+
+[[file]]
+name = "VIIRS-DNB-geo"
+path = "more/VIIRS-DNB-geo.h5"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/VIIRS-DNB-GEO/2026/12/01/GDNBO_j01_d20261201_t0001229_e0002474_b46814_c20261201001255642000_oeac_ops.h5"
+size = 55006935
+sha256 = "aee5a38365823855442caec819ddc0c61544a264f3ce661355b06aa85eb81247"
+tests = "JPSS: places of the pixels of the day/night band, with region references"
+
+[[file]]
+name = "VIIRS-cloud-mask"
+path = "more/VIIRS-cloud-mask.nc"
+address = "https://noaa-nesdis-n20-pds.s3.amazonaws.com/VIIRS-JRR-CloudMask/2026/12/01/JRR-CloudMask_v3r2_j01_s202612010002486_e202612010004114_c202612010017081.nc"
+size = 37546897
+sha256 = "0845e8c0885ca79c0e3bc47f63dfc4c4eeb362f5166ef455afa0aabebfa6697b"
+tests = "netCDF: flags of clouds"
+
+[[file]]
+name = "ERA5-invariant"
+path = "more/ERA5-invariant.nc"
+address = "https://nsf-ncar-era5.s3.amazonaws.com/e5.oper.invariant/197901/e5.oper.invariant.128_026_cl.ll025sc.1979010100_1979010100.nc"
+size = 644883
+sha256 = "783a49aefb38f26decb163e5aa78ce447bbd846f0de8c0b13315b87941b5705f"
+tests = "netCDF of ERA5: what does not change"
+
+[[file]]
+name = "OISST-old"
+path = "more/OISST-old.nc"
+address = "https://noaa-cdr-sea-surface-temp-optimum-interpolation-pds.s3.amazonaws.com/data/v2.1/avhrr/198109/oisst-avhrr-v02r01.19810901.nc"
+size = 1714749
+sha256 = "2056ac11a06973dc3a78417d5604ee3eb8e442919ca28fcd172a90f6af4ed86e"
+tests = "the temperature of the sea on a day of 1981"
+
+[[file]]
+name = "Himawari-winds"
+path = "more/Himawari-winds.nc"
+address = "https://noaa-himawari9.s3.amazonaws.com/AHI-L2-FLDK-Winds/2026/12/01/0000/NDMW-AHI-C08CS_v1r2_h09_s202612010000204_e202612010009398_c202612010044054.nc"
+size = 7091224
+sha256 = "39bf1084682313c7a867e2cf3bdcb2f44a39e15c3ff44d4bef561a86c85e6643"
+tests = "Himawari-9: winds, a list of places"
+
+[[file]]
+name = "S5P-CO"
+path = "more/S5P-CO.nc"
+address = "https://meeo-s5p.s3.amazonaws.com/NRTI/L2__CO____/2026/12/01/S5P_NRTI_L2__CO_____20261201T002552_20261201T003052_47324_03_030000_20261201T013307.nc"
+size = 3973756
+sha256 = "70dee7a0fa72c5525fb056cf5f5f43d8ef59a85f9d6a84904a416407b444278d"
+tests = "Sentinel-5P: carbon monoxide"
+
+[[file]]
+name = "IMOS-mooring"
+path = "more/IMOS-mooring.nc"
+address = "https://imos-data.s3.ap-southeast-2.amazonaws.com/IMOS/ANMN/NSW/PH100/Biogeochem_profiles/IMOS_ANMN-NRS_CDEKOSTUZ_20110829T000340Z_PH100_FV01_Profile-SBE19plus_C-20150904T042244Z.nc"
+size = 131134
+sha256 = "a1fffb6d6f9acc21c34a20508f1b2c106756ff1b5c09bd1c8441947e195c0a28"
+tests = "an Australian mooring"
+
+[[file]]
+name = "ITS-LIVE-pair"
+path = "more/ITS-LIVE-pair.nc"
+address = "https://its-live-data.s3.us-west-2.amazonaws.com/velocity_image_pair/landsatOLI/v02/N60W040/LC08_L1GT_001012_20130521_20200913_02_T2_X_LC08_L1GT_078232_20130601_20200913_02_T2_G0120V02_P053.nc"
+size = 1091021
+sha256 = "931136a057524518f433d304122c082cb7b102d684533f669da5543dd891e72d"
+tests = "how fast a glacier flows, between two images"
+
+[[file]]
+name = "DANDI-002034"
+path = "more/DANDI-002034.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/27e/fce/27efcef0-543a-449d-80a9-5dbfc5a2142d"
+size = 3164456
+sha256 = "df35ae64d11ad378ce287ebe350222bc7b043644a3dfc5f60de5b38554de7b60"
+tests = "NWB: Locus coeruleus and pupil data supporting Thompson et al., 2"
+
+[[file]]
+name = "S5P-NO2"
+path = "more/S5P-NO2.nc"
+address = "https://meeo-s5p.s3.amazonaws.com/NRTI/L2__NO2___/2026/12/01/S5P_NRTI_L2__NO2____20261201T002552_20261201T003052_47324_03_030000_20261201T013426.nc"
+size = 13785147
+sha256 = "1d6b31dd447fe519ce4eb1aa4d79a6cb927c761940b3449a93c8aa55fb07c124"
+tests = "Sentinel-5P: nitrogen dioxide, groups in groups"
+
+[[file]]
+name = "IMOS-radar"
+path = "more/IMOS-radar.nc"
+address = "https://imos-data.s3.ap-southeast-2.amazonaws.com/IMOS/ACORN/gridded_1h-avg-current-map_QC/BONC/2010/07/16/IMOS_ACORN_V_20100716T070000Z_BONC_FV01_1-hour-avg.nc"
+size = 174072
+sha256 = "8e4b6665caf8bfdbd2e655367f56ca1a875bc322f6edfa4f99dec9f9a35aa098"
+tests = "currents from a radar on the coast"
+
+[[file]]
+name = "S5P-cloud"
+path = "more/S5P-cloud.nc"
+address = "https://meeo-s5p.s3.amazonaws.com/NRTI/L2__CLOUD_/2026/12/01/S5P_NRTI_L2__CLOUD__20261201T002552_20261201T003052_47324_03_030001_20261201T013307.nc"
+size = 18293648
+sha256 = "a582d0fd5f87c5e14ee25f2d8bdf5a1dae178baa7accad39e78f6c646dcd2c34"
+tests = "Sentinel-5P: clouds"
+
+[[file]]
+name = "DANDI-000698"
+path = "more/DANDI-000698.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/e9c/aad/e9caadb1-d652-4f1b-9d09-8026b3ca6960"
+size = 9307666
+sha256 = "becf79cbb7e5465ce2918eae348c00669ab0ebb5d8d1d464440bbe95e8ee2b8d"
+tests = "NWB: Constant temperature behavior 18C"
+
+[[file]]
+name = "DANDI-001748"
+path = "more/DANDI-001748.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/d46/02e/d4602e74-f7a2-43c0-943e-cb11df30fd76"
+size = 39188044
+sha256 = "a89d818179543009fcbfabbb1ea4b4344e0a555a431df64e0b8e48295f184b5f"
+tests = "NWB: 20260213_AIBS_Patchseq_BICAN_R01_Neuromodulation_mouse"
+
+[[file]]
+name = "DANDI-002025"
+path = "more/DANDI-002025.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/a34/a09/a34a09d3-11de-4b01-969f-9317a14e4932"
+size = 10360620
+sha256 = "cb33b39af86068e2b2235c331515ecee42825ca85742d6b72cf8b50a2b8e25c5"
+tests = "NWB: Behavioral Fever 20-30 C"
+
+[[file]]
+name = "DANDI-000570"
+path = "more/DANDI-000570.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/afb/05b/afb05b30-f3fc-4c88-93df-08cbe06a25ea"
+size = 17333935
+sha256 = "55a6158c36e5f7759f370ccc73b9c007f6ad8951fd34dc08b5a11d401b18ff0b"
+tests = "NWB: 20230630_AIBS_Patchseq_human"
+
+[[file]]
+name = "DANDI-001544"
+path = "more/DANDI-001544.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/306/6b2/3066b2f5-11cd-438c-ac09-f10af85abd0a"
+size = 12272624
+sha256 = "47573263948978631b8a7a4d1c892f0b998b464245d811a33d2375c89642b084"
+tests = "NWB: Distinct subpopulations of ventral pallidal cholinergic proj"
+
+[[file]]
+name = "DANDI-000628"
+path = "more/DANDI-000628.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/b58/791/b58791df-cde6-4dc2-800c-53178d50f826"
+size = 8414945
+sha256 = "d0fe44edadb729dce830a22e06320c5d53201f7da42a06662f3877c1097bad44"
+tests = "NWB: Extracellular recording along macaque ventral visual pathway"
+
+[[file]]
+name = "DANDI-001938"
+path = "more/DANDI-001938.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/ea3/e92/ea3e9261-0f2e-4ae8-ae2f-06a718082dfb"
+size = 35678653
+sha256 = "edc9f3659ece9a750160c62d31cdc391ef8dc2a753b24ebd32c44f010314ce33"
+tests = "NWB: 2026_AIBS_Patcheq_HiMC_mouse"
+
+[[file]]
+name = "DANDI-002026"
+path = "more/DANDI-002026.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/fb1/e22/fb1e2290-743d-4a07-907e-b7e9d51921d5"
+size = 10672649
+sha256 = "3283a1774ff00b44800d0741735dc553ba898cd77a99b254971e4da55119b59c"
+tests = "NWB: Behavioral fever 20-30 C ZfPV"
+
+[[file]]
+name = "DANDI-001464"
+path = "more/DANDI-001464.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/4d3/7cb/4d37cb32-504d-4e04-9337-cb8a83d3a3cf"
+size = 27024470
+sha256 = "9853af884bad127ae599c9413621fdd42fc6cb046ea367efe784df8e4dac7c37"
+tests = "NWB: 20250627_AIBS_Patchseq_human"
+
+[[file]]
+name = "IMOS-glider"
+path = "more/IMOS-glider.nc"
+address = "https://imos-data.s3.ap-southeast-2.amazonaws.com/IMOS/ANFOG/slocum_glider/AIMS20151021/IMOS_ANFOG_BCEOPSTUVN_20151021T035731Z_SL416_FV01_timeseries_END-20151027T015319Z.nc"
+size = 6560397
+sha256 = "555386e75819a0f4138769dfa242905680c77e7a3ee97a3129552be2b8470e88"
+tests = "a glider in the sea"
+
+[[file]]
+name = "DANDI-000130"
+path = "more/DANDI-000130.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/73a/6f6/73a6f648-8e97-4c90-b323-a15844e4e3d4"
+size = 14119912
+sha256 = "6212aaee2c978d1cd53fbfb433d11f418ed27cd83017b8b2befa4a1d7add5198"
+tests = "NWB: DMFC_RSG: macaque dorsomedial frontal cortex spiking activit"
+
+[[file]]
+name = "DANDI-000569"
+path = "more/DANDI-000569.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/e09/0f9/e090f931-8402-4eed-aedf-87c2899ac4e5"
+size = 25646859
+sha256 = "96ceabd4872d82187356db9765f605e6a6aed1ea9337572eeb77b44d8ad2d63d"
+tests = "NWB: 20230630_AIBS_Patchseq_nonhuman_primate"
+
+[[file]]
+name = "DANDI-000769"
+path = "more/DANDI-000769.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/716/f9d/716f9de3-7387-428c-936a-b39eef1618b1"
+size = 36677141
+sha256 = "2654a835267c8ab15becaaa812fb5b17f71d84ac3cd23fb376bad3016205388e"
+tests = "NWB: 20231222_AIBS_Patchseq_human"
+
+[[file]]
+name = "DANDI-001454"
+path = "more/DANDI-001454.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/acd/354/acd354d6-8bb4-45ee-9921-f8bb71fe604c"
+size = 4330765
+sha256 = "6577800377499ce20bfe510f7f1ebf56d5d453b0692b19006751e039ed2225e3"
+tests = "NWB: Data supporting \"Social isolation recruits amygdala–medial p"
+
+[[file]]
+name = "DANDI-000640"
+path = "more/DANDI-000640.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/b62/e25/b62e256e-b49c-4bea-8556-cba0417f8e41"
+size = 245288
+sha256 = "cd87ccf5be3e5f3603931108bf8ec8f6a0643369deaac58ca0e9ba7e95685016"
+tests = "NWB: 32-CH Local Field Potential Data During Probabilistic Revers"
+
+[[file]]
+name = "DANDI-000252"
+path = "more/DANDI-000252.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/107/508/107508e9-87f4-4a3b-a88c-4987548c16ed"
+size = 1568016
+sha256 = "2b54ef4d5c015b1cb889c8b79a87ec1258554e6637402d5bde83dbbae230d753"
+tests = "NWB: Finger_RL: human intracortical recordings during attempted f"
+
+[[file]]
+name = "DANDI-001326"
+path = "more/DANDI-001326.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/62d/285/62d28556-3e97-4d21-b58c-2f98431e5f96"
+size = 22456520
+sha256 = "b1200d4fd7f0ba8292db68b5bede116ae907842ad5600cb0eeba64a59328b8f3"
+tests = "NWB: Brain-wide mouse electrophysiology during aversive stimuli a"
+
+[[file]]
+name = "DANDI-000945"
+path = "more/DANDI-000945.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/9a2/844/9a284440-6d9f-4c58-8de2-0dc94b753019"
+size = 12848752
+sha256 = "894dabd754f75940f412e6b03c0107e3c7816f2045c993750977902e3b12cbb3"
+tests = "NWB: Neural Spiking Data in the Awake Rat Somatosensory Cortex Re"
+
+[[file]]
+name = "SILO-rain"
+path = "more/SILO-rain.nc"
+address = "https://silo-open-data.s3.ap-southeast-2.amazonaws.com/Official/annual/monthly_rain/1889.monthly_rain.nc"
+size = 13782159
+sha256 = "cbc370fb2f1b41afd7596fb4f9d4ed89d077e463550ba7250a15332e2edfb237"
+tests = "rain in Australia"
+
+[[file]]
+name = "DANDI-000701"
+path = "more/DANDI-000701.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/5dd/7aa/5dd7aace-2942-4f00-8268-da4d41b57e66"
+size = 9280729
+sha256 = "73e168affcb9aa885606fae7862c11ed8900791b41d89cefe7fc8d295c0768db"
+tests = "NWB: Constant temperature behavior 24C"
+
+[[file]]
+name = "DANDI-001250"
+path = "more/DANDI-001250.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/638/96a/63896a9a-bd1a-42ea-856a-0f09d7270a67"
+size = 2041360
+sha256 = "53df617fdff57c0ef8848f57f52bf168987bec2056fcf0d3c03e11a5e8fdb21a"
+tests = "NWB: Spike sorting biases and information loss in a detailed cort"
+
+[[file]]
+name = "DANDI-001510"
+path = "more/DANDI-001510.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/a82/76b/a8276b76-59ce-44f7-9115-ac7e8a66df61"
+size = 33013104
+sha256 = "9477fab0ef2e8a54beb58286b707742447c1325ce94da35560ea48b2988c3def"
+tests = "NWB: Whole-Cell Patch-Clamp and Fluorescence Imaging of SuM Neuro"
+
+[[file]]
+name = "DANDI-001261"
+path = "more/DANDI-001261.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/c7e/ede/c7eedee5-e902-427f-b9af-4802338f20b2"
+size = 12970448
+sha256 = "42a43d7277db78e51a9d1e4fe24619796f0c4c33a7a2ea806de1ffdbe4a83599"
+tests = "NWB: BLA-projecting NBM/SI neurons in mouse and macaque"
+
+[[file]]
+name = "DANDI-001893"
+path = "more/DANDI-001893.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/d46/02e/d4602e74-f7a2-43c0-943e-cb11df30fd76"
+size = 39188044
+sha256 = "a89d818179543009fcbfabbb1ea4b4344e0a555a431df64e0b8e48295f184b5f"
+tests = "NWB: Patch-seq profiling of mouse locus coeruleus norepinephrine "
+
+[[file]]
+name = "DANDI-000292"
+path = "more/DANDI-000292.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/76f/9e6/76f9e68b-7dee-438f-8ba2-be36cc871b3d"
+size = 1111341
+sha256 = "5b9065c9c9cb0c2f9a58152504cf465a94ae898d69937b2de95881a6be1080ba"
+tests = "NWB: UHN whole-cell patch-clamp excitability recordings from mous"
+
+[[file]]
+name = "DANDI-000302"
+path = "more/DANDI-000302.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/770/4e8/7704e821-e17f-426b-ae03-a77f4dd2c7e0"
+size = 34168536
+sha256 = "977c82ec2236921831f785c837b00bb7d1ae60ef5097908d25f3fd708062dfcb"
+tests = "NWB: Habenular neurophysiology"
+
+[[file]]
+name = "DANDI-000228"
+path = "more/DANDI-000228.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/842/779/842779fc-9b2f-4577-95a2-f30469849973"
+size = 35664947
+sha256 = "15467ee95326a43d3dabe09cf7849f963ea3534d5c2d874840bf228b077cd2c1"
+tests = "NWB: 20220330_AIBS_Patchseq_human"
+
+[[file]]
+name = "DANDI-002056"
+path = "more/DANDI-002056.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/8af/f48/8aff480b-595a-438c-ab1a-4cc6e5ddc1ff"
+size = 7671560
+sha256 = "b253d6cec86dc8fdbb973b1a9e5e126a32578c808bc74c4a38cf40f903b3f9ee"
+tests = "NWB: Calcium imaging of pyramidal cells and LFP recordings in lay"
+
+[[file]]
+name = "DANDI-000209"
+path = "more/DANDI-000209.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/777/0ca/7770ca4a-e13a-43db-ba6f-1f1be5859198"
+size = 28889135
+sha256 = "dd369dbef8b75d8b02692f3c13e815fd03f743a85b775d0c502df00286065a43"
+tests = "NWB: 20211223_AIBS_Patchseq_human"
+
+[[file]]
+name = "DANDI-001695"
+path = "more/DANDI-001695.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/99d/cfe/99dcfeb6-2ebb-4cd8-975a-f663b6ed5129"
+size = 30679370
+sha256 = "a4ca4d41b887ad44373a4497346f762170972068839376daab28a0a455a97aed"
+tests = "NWB: High-density extracellular recordings (Neuropixels/SiNAPS) o"
+
+[[file]]
+name = "DANDI-001858"
+path = "more/DANDI-001858.nwb"
+address = "https://dandiarchive.s3.amazonaws.com/blobs/f73/492/f73492da-da7c-464d-a8ef-5ff4e29a6f81"
+size = 37008693
+sha256 = "6d39aede0dd8e8018e846c7815c832e6626e95aad0237c5e6e5d90419f9a374a"
+tests = "NWB: 20260623_AIBS_Patchseq_BICAN_R01_Neuromodulation_mouse"

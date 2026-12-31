@@ -1,0 +1,11 @@
+[[file]]
+name = "another"
+path = "more/another.npy"
+make = "few"
+tests = "nothing either"
+
+[[file]]
+name = "one more"
+path = "more/one.npy"
+make = "few"
+tests = "that files share the work"
