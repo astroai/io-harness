@@ -4,6 +4,7 @@ import torch
 import torchasdf as ta
 
 from io_harness.asdf import contract, trees
+from io_harness.question import NotOffered
 
 
 class Reader(contract.Reader):
@@ -74,6 +75,12 @@ class Reader(contract.Reader):
         ta.keep_unpacked(0)  # what is left of the last epoch
         arrays = self.open(path, names, keep)
         return [self.boxes(arrays, starts, size) for starts in batches]
+
+    def write(self, path, tree, codec):
+        if not hasattr(ta, "write"):  # as in the first builds
+            raise NotOffered
+        ta.write(path, tree, compression=codec, overwrite=True)
+        return path
 
     def distant(self, url, ask, given):
         if ask in contract.OPENED:
