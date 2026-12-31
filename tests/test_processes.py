@@ -1,5 +1,6 @@
 """Readers that are wrong, crash or hang, in processes of their own."""
 
+import fcntl
 import json
 import os
 import signal
@@ -107,6 +108,24 @@ def test_passes_ask_everything_again(toy, monkeypatch):
     assert len(good) == len(names) and all(len(e["times"]) == len(e["cpu"]) >= 6 for e in good)
     parts = [len(found) for found, _ in speed.race(toy, readers, questions, 0.05, lines.append, every=0)]
     assert parts == [2 * n for n in range(1, len(names) + 1)] + [2 * len(names)]
+
+
+def test_whoever_waits_long_for_another_measurement_says_so(tmp_path, monkeypatch):
+    monkeypatch.setattr(speed, "LOCK", str(tmp_path / "lock"))
+    lines, others = [], open(speed.LOCK, "a")  # noqa: SIM115  # what waits for it closes it
+    fcntl.flock(others, fcntl.LOCK_EX)
+
+    def report(line):
+        lines.append(line)
+        others.close()
+
+    monkeypatch.setattr(speed, "PATIENCE", 0.1)
+    with speed._alone(report):
+        assert len(lines) == 1 and speed.LOCK in lines[0]
+    monkeypatch.setattr(speed, "PATIENCE", 60)
+    with speed._alone(report):  # nobody has it
+        pass
+    assert len(lines) == 1
 
 
 def test_a_slow_first_call_neither_counts_nor_changes_the_number_of_calls(monkeypatch):

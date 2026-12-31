@@ -11,6 +11,7 @@ suffer alike. So all questions are asked in several passes, and the range of a r
 import contextlib
 import fcntl
 import math
+import threading
 import time
 
 from io_harness import stats
@@ -18,6 +19,7 @@ from io_harness.process import Died, Process
 from io_harness.scratch import scratch
 
 LOCK = "/tmp/bolide-timing.lock"  # that all projects on this machine hold while they measure
+PATIENCE = 60  # seconds without the lock after which somebody should know
 BATCH = 0.02  # seconds that a batch should take, so that quick calls are not lost in the noise of the clock
 TRIES = 3  # calls that tell how many a batch should have
 PREPARED = 0.5  # seconds that a batch of cold calls may take to get its files ready
@@ -43,8 +45,7 @@ def race(family, competitors, questions, seconds=1.0, report=print, passes=1, ev
         for number in range(passes):
             for question in questions:
                 earlier = found.get(question.name, {})
-                with open(LOCK, "a") as lock:
-                    fcntl.flock(lock, fcntl.LOCK_EX)
+                with _alone(report):
                     able = [one for one in processes if "failed" not in earlier.get(one.competitor.name, {})]
                     now = _race(able, question, seconds / passes, number * MOST, math.ceil(FEWEST / passes))
                 entries = earlier | {name: _join(earlier.get(name), entry) for name, entry in now.items()}
@@ -60,6 +61,23 @@ def race(family, competitors, questions, seconds=1.0, report=print, passes=1, ev
                     yield [entry for entries in found.values() for entry in entries.values()], versions
                     told = time.monotonic()
             yield [entry for entries in found.values() for entry in entries.values()], versions
+
+
+@contextlib.contextmanager
+def _alone(report):
+    """Nothing else on this machine is measured meanwhile, if it takes the same lock. Other races have it for one
+    question at a time. If it takes longer, say so, because whoever holds it around a whole race waits for ever.
+    """
+    what = f"waits for {LOCK}. Another program measures, or this command runs under flock with that file and never ends"
+    late = threading.Timer(PATIENCE, report, [what])
+    late.daemon = True
+    with open(LOCK, "a") as lock:
+        late.start()
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        finally:
+            late.cancel()
+        yield
 
 
 def _disk():
