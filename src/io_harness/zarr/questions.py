@@ -113,7 +113,7 @@ def some():
         ("Embryo: 1 cutout of 256 x 256", "Embryo", "0", (0, 0), EMBRYO, (256, 256), 1),
         ("Embryo: 64 cutouts of 128 x 128", "Embryo", "0", (0, 0), EMBRYO, (128, 128), 64),
         ("Nuclei: 16 boxes of 8 x 64 x 64", "Nuclei", "0", *NUCLEI, (8, 64, 64), 16),
-        ("Water: 64 boxes of 8 x 32 x 32", "Water", "SNEQV", *SNOW, (8, 32, 32), 64),
+        ("Water: 16 boxes of 8 x 32 x 32", "Water", "SNEQV", *SNOW, (8, 32, 32), 16),
         ("ERA5-plain: 1 map", "ERA5-plain", WEATHER[0], (0, 0, 0), (HOURS, *MAP), (1, *MAP), 1),
     ):
         given = _places(least, most, size, n)
@@ -131,7 +131,7 @@ def some():
 
     def points(draw):
         return {
-            "places": [[draw.random.randrange(a, b) for a, b in zip(*SNOW, strict=True)] for _ in range(1000)],
+            "places": [[draw.random.randrange(a, b) for a, b in zip(*SNOW, strict=True)] for _ in range(100)],
         }
 
     def coarse(draw):
@@ -145,7 +145,7 @@ def some():
     def images(draw):
         return {"rows": [draw.random.randrange(IMAGES) for _ in range(8)]}
 
-    yield Question("Water: 1000 random points", ask="points", given=points, **_opened("Water", "SNEQV"))
+    yield Question("Water: 100 random points", ask="points", given=points, **_opened("Water", "SNEQV"))
     yield Question("HRRR: every 4th pixel of a map", ask="box", given=coarse, **_opened("HRRR", "surface/TMP"))
     yield Question("SDO: 8 random images", ask="rows", given=images, **_opened("SDO", SUN))
     yield Question("ERA5: 16 random hours of 2 arrays", "some", "together", hours, files=("ERA5",))

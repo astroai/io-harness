@@ -86,7 +86,7 @@ where another run has stopped.
 Some questions are about files on a server, http:// and s3://. The harness has one of its own (`server.py`), which can be
 near, far away, or in trouble: it is busy once, breaks a connection, or only sends whole files. A question about
 distance is a matter of how many requests a library makes, and in what order, so it needs no network and gives the same
-times everywhere.
+times everywhere. A library that reads s3:// through fsspec needs s3fs in its environment.
 
 Three checks for a new version of a library:
 
