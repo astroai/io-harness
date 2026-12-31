@@ -61,10 +61,10 @@ class Reader(contract.Reader):
     def polygon(self, path, corners, columns):
         points = np.stack([vectors(*corner) for corner in corners])
         sides = np.cross(points, np.roll(points, -1, axis=0))
+        sides *= np.sign(points.sum(axis=0) @ sides[0])  # the corners can go round in either direction
 
         def is_inside(ras, decs):
-            side = vectors(ras, decs) @ sides.T > 0
-            return side.all(axis=1) | ~side.any(axis=1)
+            return (vectors(ras, decs) @ sides.T > 0).all(axis=1)
 
         return table(self._read(path, columns, is_inside), columns)
 

@@ -1,4 +1,4 @@
-"""One library for each format: casacore, pyuvdata, and zarr-python for Measurement Sets of version 4."""
+"""One library for each format: casacore, Astropy, pyuvdata, and zarr-python for Measurement Sets of version 4."""
 
 import re
 
@@ -7,17 +7,17 @@ import zarr
 
 from io_harness import server
 from io_harness.visibilities import contract
-from io_harness.visibilities.readers import casacore, pyuvdata
+from io_harness.visibilities.readers import casacore, pyuvdata, uvfits
 
 ALL = ("vis", "flags", "weights", "uvw")
 UNIX = 40_587 * 86_400  # seconds from the Modified Julian Day 0 to 1970
 
 
 class Reader(contract.Reader):
-    libraries = ("python-casacore", "pyuvdata", "zarr", "numpy")
+    libraries = ("python-casacore", "pyuvdata", "astropy", "zarr", "numpy")
 
     def __init__(self):
-        self._readers = {".ms": casacore.Reader(), ".uvh5": pyuvdata.Reader(), ".uvfits": pyuvdata.Reader()}
+        self._readers = {".ms": casacore.Reader(), ".uvh5": pyuvdata.Reader(), ".uvfits": uvfits.Reader()}
 
     def _reader(self, path):
         return self._readers[path[path.rindex(".") :]]

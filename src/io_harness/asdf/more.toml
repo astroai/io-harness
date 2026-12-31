@@ -557,3 +557,547 @@ address = "https://zenodo.org/api/records/23728706/files/nbody.asdf/content"
 size = 271058778
 sha256 = "c8fc9774488a5cf5c18d7011de6c2ba313e73c1b397500e9bd5bb921879974c9"
 tests = "stars of a stream, by Astropy"
+
+[[file]]
+name = "Webb-c1d-NIRISS-L3"
+path = "more/jw02736-o003_s00566_niriss_f200w-gr150c_c1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/L3/s/o003/jw02736-o003_s00566_niriss_f200w-gr150c_c1d.fits"
+size = 51840
+sha256 = "aa0edc1922245d91ecea8824c43e5673662f7b43b19c48c60fabcf5502fbb39e"
+tests = "ASDF inside FITS: spectra added up"
+
+[[file]]
+name = "Webb-ami-oi-NIRISS"
+path = "more/jw01093001001_03102_00001_nis_c1002_ami-oi.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/jw01093001001/jw01093001001_03102_00001_nis_c1002_ami-oi.fits"
+size = 319680
+sha256 = "73b04e223a90fa3f18ccdbca27a210d63b831fb2ea83bde7202e800fb594a501"
+tests = "ASDF inside FITS: the interferometer of masks"
+
+[[file]]
+name = "Webb-aminorm-oi-NIRISS-L3"
+path = "more/jw01093-c1006_t001_niriss_f430m-nrm-sub80_aminorm-oi.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/L3/t/c1006/jw01093-c1006_t001_niriss_f430m-nrm-sub80_aminorm-oi.fits"
+size = 771840
+sha256 = "0eaf5c3a37857ca9a03e6ffe3fcc62148e55eaf0c71d1c1a195faa3cd408865f"
+tests = "ASDF inside FITS: the interferometer, calibrated"
+
+[[file]]
+name = "Webb-cal-guider"
+path = "more/jw01366001001_gs-acq2_2022207203001_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366001001/jw01366001001_gs-acq2_2022207203001_cal.fits"
+size = 106560
+sha256 = "8f77f3b4d9973c6cf60313dafa189b1ff10948613cab4a60a534d90d37a928ef"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-MIRI"
+path = "more/jw01328011001_02101_00001_mirimage_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328011001/jw01328011001_02101_00001_mirimage_cal.fits"
+size = 627840
+sha256 = "d86d57c970bcecadfbf0b8469afc19a14cecb0f709d83715e6423920d4315ee3"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-NIRISS-L3"
+path = "more/jw02736-o003_s01047_niriss_f200w-gr150r_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/L3/s/o003/jw02736-o003_s01047_niriss_f200w-gr150r_cal.fits"
+size = 273600
+sha256 = "e65ba4ceb4f14654997dfc7e091f9dcc5eeb353e34d1e3c402459f8048249a3d"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-NIRISS"
+path = "more/jw01366021001_02101_00001-seg001_nis_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366021001/jw01366021001_02101_00001-seg001_nis_cal.fits"
+size = 210240
+sha256 = "2c5d14f9c7cd75d8ecd77cf6b3df8bb9f31b20aad391f6b6a253582129298129"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-NIRSpec-L3"
+path = "more/jw02736-o008_v000000047_nirspec_f290lp-g395m_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/L3/s/o008/jw02736-o008_v000000047_nirspec_f290lp-g395m_cal.fits"
+size = 1572480
+sha256 = "cdb60de368be0310f5c35bd0945203ff4c9d84e6ee17f26400433d358ae14ac6"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-MIRI-slices"
+path = "more/jw01189015001_02101_00001_mirifulong_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189015001/jw01189015001_02101_00001_mirifulong_cal.fits"
+size = 34214400
+sha256 = "e8f33f096adc537be86f872a888781e3002eef1ae740d541250446c59a51c8d2"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-NIRCam"
+path = "more/jw01366002001_02102_00001-seg001_nrcalong_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366002001/jw01366002001_02102_00001-seg001_nrcalong_cal.fits"
+size = 155520
+sha256 = "c60490d6ead740f636e15aa85db90ed4bfb4ff51ee2539735b538f0e083f5a93"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-NIRCam-B"
+path = "more/jw01328027001_02102_00001_nrcb1_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328027001/jw01328027001_02102_00001_nrcb1_cal.fits"
+size = 843840
+sha256 = "6a85228bcf0199b65001486e9ce79df5eed0593b8bd172228eaf76343377dfb2"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-cal-NIRSpec"
+path = "more/jw01189001001_02101_00001_nrs1_cal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189001001/jw01189001001_02101_00001_nrs1_cal.fits"
+size = 190080
+sha256 = "15c0e3f2c9cfb3c73db8ac38b763032e77b96ee3b9bca808574b9a6b77fb5daa"
+tests = "ASDF inside FITS: a calibrated image, with its coordinates"
+
+[[file]]
+name = "Webb-calints-NIRISS"
+path = "more/jw01093008001_03102_00001_nis_calints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/jw01093008001/jw01093008001_03102_00001_nis_calints.fits"
+size = 1650240
+sha256 = "c4c08b94308acb6cef1060b4010ce7faf96e4b4c24b7dd179afac715ff5b0de5"
+tests = "ASDF inside FITS: many images in a row"
+
+[[file]]
+name = "Webb-crf-MIRI"
+path = "more/jw01328011001_02101_00001_mirimage_o011_crf.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328011001/jw01328011001_02101_00001_mirimage_o011_crf.fits"
+size = 648000
+sha256 = "83b20b7c5f52feca380d843fbb8b3a76a7ef9c131ec74d8b0cc7fca10611be1c"
+tests = "ASDF inside FITS: an image with its outliers marked"
+
+[[file]]
+name = "Webb-calints-NIRCam"
+path = "more/jw01189064001_07101_00001_nrca2_calints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189064001/jw01189064001_07101_00001_nrca2_calints.fits"
+size = 3009600
+sha256 = "1f86735d1ddfb10fe69119c3f96633573df85453ca53ce3638d1f67064faec6c"
+tests = "ASDF inside FITS: many images in a row"
+
+[[file]]
+name = "Webb-crf-NIRSpec-L3"
+path = "more/jw02736-o008_v000000042_nirspec_f290lp-g395m_crf.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/L3/s/o008/jw02736-o008_v000000042_nirspec_f290lp-g395m_crf.fits"
+size = 1756800
+sha256 = "7c2f51f2a904f97eb91d500e6c5da1becdb3242e7e166f4504ae2a2de0dadf3e"
+tests = "ASDF inside FITS: an image with its outliers marked"
+
+[[file]]
+name = "Webb-crf-NIRISS"
+path = "more/jw01093008001_03103_00001_nis_o008_crf.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/jw01093008001/jw01093008001_03103_00001_nis_o008_crf.fits"
+size = 311040
+sha256 = "ff410a2a006251f2848c88aa13ac359bcf0f8401b3c5e7dc1576148a52b55e2e"
+tests = "ASDF inside FITS: an image with its outliers marked"
+
+[[file]]
+name = "Webb-crf-NIRCam-B"
+path = "more/jw01328027001_02102_00001_nrcb1_o027_crf.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328027001/jw01328027001_02102_00001_nrcb1_o027_crf.fits"
+size = 861120
+sha256 = "45c55abe3f1198af2c364e073d710083161e76dfa03eb7262598a6a77fb8ca1c"
+tests = "ASDF inside FITS: an image with its outliers marked"
+
+[[file]]
+name = "Webb-i2d-MIRI-L3"
+path = "more/jw01328-o011_t019_miri_f1500w-sub128_i2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/L3/t/o011/jw01328-o011_t019_miri_f1500w-sub128_i2d.fits"
+size = 760320
+sha256 = "f5b7bb7a1d137266da0a94e2b61ed51a9ef9fa7a2740fce063cf79c38f52c316"
+tests = "ASDF inside FITS: an image of several, and the table of them"
+
+[[file]]
+name = "Webb-i2d-MIRI"
+path = "more/jw01328011001_02101_00001_mirimage_i2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328011001/jw01328011001_02101_00001_mirimage_i2d.fits"
+size = 610560
+sha256 = "25eb1635705b39064198c067ace9aaa2b289812cdeac6aad0cdda7da3891afdb"
+tests = "ASDF inside FITS: an image of several, and the table of them"
+
+[[file]]
+name = "Webb-crfints-NIRCam"
+path = "more/jw01189064001_07101_00001_nrcalong_c1009_crfints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189064001/jw01189064001_07101_00001_nrcalong_c1009_crfints.fits"
+size = 3427200
+sha256 = "f0aedbe0380789a445d0b18cf1ab40921cc34491e6e6fe69f9c5ce240fe39044"
+tests = "ASDF inside FITS: many images with outliers marked"
+
+[[file]]
+name = "Webb-i2d-NIRCam-L3"
+path = "more/jw01328-o028_t005_nircam_clear-f335m-sub160p_i2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/L3/t/o028/jw01328-o028_t005_nircam_clear-f335m-sub160p_i2d.fits"
+size = 961920
+sha256 = "bf92d59ecc7fd281a09bbc84955af541dc8284c684dfbd35911d175864a234d2"
+tests = "ASDF inside FITS: an image of several, and the table of them"
+
+[[file]]
+name = "Webb-i2d-NIRISS-L3"
+path = "more/jw01093-o008_t004_niriss_clearp-f480m-sub80_i2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/L3/t/o008/jw01093-o008_t004_niriss_clearp-f480m-sub80_i2d.fits"
+size = 385920
+sha256 = "1e66b28704feea3123f32c59a6641a6a9bb39f59aea82e734a5eba6e705ff2da"
+tests = "ASDF inside FITS: an image of several, and the table of them"
+
+[[file]]
+name = "Webb-i2d-NIRCam-B"
+path = "more/jw01328027001_02102_00001_nrcb1_i2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328027001/jw01328027001_02102_00001_nrcb1_i2d.fits"
+size = 829440
+sha256 = "0a7cb8864b45a8c3ceecff70407676a539dcce52f8d583505c421d74a1bdeb38"
+tests = "ASDF inside FITS: an image of several, and the table of them"
+
+[[file]]
+name = "Webb-msa-NIRSpec"
+path = "more/jw02736007001_01_msa.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/jw02736007001/jw02736007001_01_msa.fits"
+size = 578880
+sha256 = "dc5e4d1facce59fc11e99008d7d7838c7f20c61652dc10040ed9efa276e16341"
+tests = "ASDF inside FITS: the shutters of the spectrograph"
+
+[[file]]
+name = "Webb-psf-ami-oi-NIRISS"
+path = "more/jw01093015001_03103_00001_nis_c1006_psf-ami-oi.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/jw01093015001/jw01093015001_03103_00001_nis_c1006_psf-ami-oi.fits"
+size = 771840
+sha256 = "c55c6c0edf1cf329564e341e4194c4dfd15896dd48655fa4d6f38e56c084e6a1"
+tests = "ASDF inside FITS: the interferometer, of a star alone"
+
+[[file]]
+name = "Webb-psfalign-NIRCam"
+path = "more/jw01189062001_03107_00001_nrcalong_c1009_psfalign.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189062001/jw01189062001_03107_00001_nrcalong_c1009_psfalign.fits"
+size = 6255360
+sha256 = "ca9fd317cf692dff6613607852059b794a43a691145dc01a7292f2726247324a"
+tests = "ASDF inside FITS: images of a star moved into place"
+
+[[file]]
+name = "Webb-ramp-MIRI"
+path = "more/jw01366011001_04102_00001-seg001_mirimage_ramp.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366011001/jw01366011001_04102_00001-seg001_mirimage_ramp.fits"
+size = 1419840
+sha256 = "d5618e356f7425d7284f2d8dbfb4b9ef90d173775486ad2729c537c0cd122cb8"
+tests = "ASDF inside FITS: all reads of the detector"
+
+[[file]]
+name = "Webb-ramp-NIRISS"
+path = "more/jw01366001001_02101_00004-seg001_nis_ramp.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366001001/jw01366001001_02101_00004-seg001_nis_ramp.fits"
+size = 391680
+sha256 = "57a554bd138cbd03f5b8684f8e6cbd2501a290e05f940f86c2557f6f4e57b48d"
+tests = "ASDF inside FITS: all reads of the detector"
+
+[[file]]
+name = "Webb-psfsub-NIRCam"
+path = "more/jw01189062001_03107_00001_nrcalong_c1009_psfsub.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189062001/jw01189062001_03107_00001_nrcalong_c1009_psfsub.fits"
+size = 14904000
+sha256 = "6ca8ae7e7539a8554116032cd6a44a05ebc6a0f70f7fb02bdee7fc64c5d828b8"
+tests = "ASDF inside FITS: a star taken away"
+
+[[file]]
+name = "Webb-ramp-NIRCam"
+path = "more/jw01366002001_02102_00001-seg001_nrcalong_ramp.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366002001/jw01366002001_02102_00001-seg001_nrcalong_ramp.fits"
+size = 192960
+sha256 = "ce30dc7fcb315426e090dbc3e3f66d92d119083466f8108b867fa4134da57093"
+tests = "ASDF inside FITS: all reads of the detector"
+
+[[file]]
+name = "Webb-ramp-NIRSpec"
+path = "more/jw01366003001_02101_00002-seg001_nrs1_ramp.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366003001/jw01366003001_02101_00002-seg001_nrs1_ramp.fits"
+size = 120960
+sha256 = "cdf303954db5c7bd65bc00733cae057490746a445efde775cc1ae6b69997cd32"
+tests = "ASDF inside FITS: all reads of the detector"
+
+[[file]]
+name = "Webb-rate-NIRISS"
+path = "more/jw01366001001_02101_00001-seg001_nis_rate.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366001001/jw01366001001_02101_00001-seg001_nis_rate.fits"
+size = 161280
+sha256 = "516d0c97833cb9b13a4c1acdfcd25ff7b539b2baec3197fa1d149283d593954a"
+tests = "ASDF inside FITS: the flux in a pixel"
+
+[[file]]
+name = "Webb-rate-MIRI"
+path = "more/jw01328011001_02101_00001_mirimage_rate.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328011001/jw01328011001_02101_00001_mirimage_rate.fits"
+size = 440640
+sha256 = "410dba0f269e3e78671ed2f417473e75eff998c93ef31cee5dfd9739b852c7ae"
+tests = "ASDF inside FITS: the flux in a pixel"
+
+[[file]]
+name = "Webb-rate-MIRI-slices"
+path = "more/jw01189015001_02101_00001_mirifulong_rate.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189015001/jw01189015001_02101_00001_mirifulong_rate.fits"
+size = 21214080
+sha256 = "882d8194fdb99c344a50add9801621090567de269e35aa232501f480d600c22a"
+tests = "ASDF inside FITS: the flux in a pixel"
+
+[[file]]
+name = "Webb-rate-NIRCam"
+path = "more/jw01366002001_02102_00001-seg001_nrcalong_rate.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366002001/jw01366002001_02102_00001-seg001_nrcalong_rate.fits"
+size = 106560
+sha256 = "7a1b4a7316ad292af20e477c044366888213911314ff0e83dfcc99167d792b02"
+tests = "ASDF inside FITS: the flux in a pixel"
+
+[[file]]
+name = "Webb-rate-NIRSpec"
+path = "more/jw01366003001_02101_00001-seg001_nrs1_rate.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366003001/jw01366003001_02101_00001-seg001_nrs1_rate.fits"
+size = 106560
+sha256 = "3655f8527fd74e23565da7c2e24f654d66c6b89a3f4f3d550a3d6d951f459cf0"
+tests = "ASDF inside FITS: the flux in a pixel"
+
+[[file]]
+name = "Webb-rate-NIRCam-B"
+path = "more/jw01328027001_02102_00001_nrcb1_rate.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328027001/jw01328027001_02102_00001_nrcb1_rate.fits"
+size = 596160
+sha256 = "c411077ff130a98b4f346e4c2bf6be67ec183e9fe038a4ff3c6609ea81657137"
+tests = "ASDF inside FITS: the flux in a pixel"
+
+[[file]]
+name = "Webb-rateints-MIRI"
+path = "more/jw01366011001_02101_00001-seg001_mirimage_rateints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366011001/jw01366011001_02101_00001-seg001_mirimage_rateints.fits"
+size = 691200
+sha256 = "f91d54e356d7c2a84a46cd746c8d48e4d1e9f1069522ad27228f4a619c594272"
+tests = "ASDF inside FITS: the flux of each integration"
+
+[[file]]
+name = "Webb-rateints-NIRISS"
+path = "more/jw01366001001_02101_00001-seg001_nis_rateints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366001001/jw01366001001_02101_00001-seg001_nis_rateints.fits"
+size = 167040
+sha256 = "04b9e1bb57b0569200d53275cd9892cdff997fa857bdb0809c3e884e88f3f714"
+tests = "ASDF inside FITS: the flux of each integration"
+
+[[file]]
+name = "Webb-rateints-NIRCam"
+path = "more/jw01366002001_02102_00001-seg001_nrcalong_rateints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366002001/jw01366002001_02102_00001-seg001_nrcalong_rateints.fits"
+size = 112320
+sha256 = "8dac3c10c05fdc8a50d203b81a172e24101a16b94250e274d5c4a16f0c80f163"
+tests = "ASDF inside FITS: the flux of each integration"
+
+[[file]]
+name = "Webb-rateints-NIRSpec"
+path = "more/jw01366003001_02101_00001-seg001_nrs1_rateints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366003001/jw01366003001_02101_00001-seg001_nrs1_rateints.fits"
+size = 112320
+sha256 = "4a95aa5ac880ec746a98d9f879f655209d89d65e25355cae71ee9c4f7f53702a"
+tests = "ASDF inside FITS: the flux of each integration"
+
+[[file]]
+name = "Webb-rateints-NIRCam-B"
+path = "more/jw01328028001_02102_00001_nrcb1_rateints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328028001/jw01328028001_02102_00001_nrcb1_rateints.fits"
+size = 2646720
+sha256 = "c4d32dcb11c88dc53498bec983720f86170c1146cca547df67c597047a38e442"
+tests = "ASDF inside FITS: the flux of each integration"
+
+[[file]]
+name = "Webb-s2d-MIRI-L3"
+path = "more/jw01189-o002_t001_miri_p750l_s2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/L3/t/o002/jw01189-o002_t001_miri_p750l_s2d.fits"
+size = 1022400
+sha256 = "59ec471b5a571b0ae8e100691db1f245edb41ea5da96f9281bb4caba992521cb"
+tests = "ASDF inside FITS: spectra put right"
+
+[[file]]
+name = "Webb-s2d-MIRI"
+path = "more/jw01189002001_03102_00001_mirimage_s2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189002001/jw01189002001_03102_00001_mirimage_s2d.fits"
+size = 722880
+sha256 = "c1bf89c3494cac6fe38ad1894567131fe8d21e3df40fbca4be390ed5f729a278"
+tests = "ASDF inside FITS: spectra put right"
+
+[[file]]
+name = "Webb-s2d-NIRSpec"
+path = "more/jw01189003001_05101_00001_nrs1_s2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189003001/jw01189003001_05101_00001_nrs1_s2d.fits"
+size = 768960
+sha256 = "699a05280390a164e5fd3309b246e6089ad380cb292af6440ab90328b8c8cf5f"
+tests = "ASDF inside FITS: spectra put right"
+
+[[file]]
+name = "Webb-s2d-NIRSpec-L3"
+path = "more/jw02736-o007_v000000042_nirspec_f290lp-g395m_s2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/L3/s/o007/jw02736-o007_v000000042_nirspec_f290lp-g395m_s2d.fits"
+size = 708480
+sha256 = "89ef200befbef85583ddacf827338a5c3552308e1017aa5a423d292ffd14e391"
+tests = "ASDF inside FITS: spectra put right"
+
+[[file]]
+name = "Webb-segm-MIRI-L3"
+path = "more/jw01328-o011_t019_miri_f1500w-sub128_segm.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/L3/t/o011/jw01328-o011_t019_miri_f1500w-sub128_segm.fits"
+size = 187200
+sha256 = "86d1d63d01ac101d7957b20e2d5330ac097e1f0f1171bafa037770d1fb0c8b59"
+tests = "ASDF inside FITS: which pixel is of which source"
+
+[[file]]
+name = "Webb-s3d-MIRI-L3"
+path = "more/jw01328-o020_t023_miri_ch4-short_s3d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/L3/t/o020/jw01328-o020_t023_miri_ch4-short_s3d.fits"
+size = 8602560
+sha256 = "e99858071d23b0c30cabdd90fc79c4917a415ea8310a83c5d902c11059bf379c"
+tests = "ASDF inside FITS: a cube of spectra"
+
+[[file]]
+name = "Webb-segm-NIRCam-L3"
+path = "more/jw01328-o027_t010_nircam_clear-f335m-sub160p_segm.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/L3/t/o027/jw01328-o027_t010_nircam_clear-f335m-sub160p_segm.fits"
+size = 213120
+sha256 = "19ba9a5b8de1c739594b350d8a61670d18e25007842288cf2fba9fc51b30e980"
+tests = "ASDF inside FITS: which pixel is of which source"
+
+[[file]]
+name = "Webb-stream-guider"
+path = "more/jw01366001001_gs-acq2_2022207203001_stream.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366001001/jw01366001001_gs-acq2_2022207203001_stream.fits"
+size = 34560
+sha256 = "9e2147a0094a39942af5a7d9c7b765de7540a320089a03e386c6096fed2afb9e"
+tests = "ASDF inside FITS: the guide star"
+
+[[file]]
+name = "Webb-segm-NIRISS-L3"
+path = "more/jw01093-o008_t004_niriss_clearp-f480m-sub80_segm.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/L3/t/o008/jw01093-o008_t004_niriss_clearp-f480m-sub80_segm.fits"
+size = 129600
+sha256 = "c87cc203c4dd4a68577fc0271bc82eaeeb4050597be7534ae0798e4e3e167f27"
+tests = "ASDF inside FITS: which pixel is of which source"
+
+[[file]]
+name = "Webb-uncal-guider"
+path = "more/jw01366001001_gs-acq2_2022207203001_uncal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366001001/jw01366001001_gs-acq2_2022207203001_uncal.fits"
+size = 48960
+sha256 = "c3576917dc915eac4236d9964981407c0e8920f8e398f89ea545ae1c1512af6d"
+tests = "ASDF inside FITS: as it came from the telescope"
+
+[[file]]
+name = "Webb-uncal-MIRI"
+path = "more/jw01366011001_04102_00001-seg001_mirimage_uncal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366011001/jw01366011001_04102_00001-seg001_mirimage_uncal.fits"
+size = 506880
+sha256 = "f93bde005d456fe61287149159d5622cb6c9df3cc689d8117ad2d522676a93f6"
+tests = "ASDF inside FITS: as it came from the telescope"
+
+[[file]]
+name = "Webb-s3d-NIRSpec"
+path = "more/jw01189004001_03104_00001_nrs1_s3d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189004001/jw01189004001_03104_00001_nrs1_s3d.fits"
+size = 42206400
+sha256 = "6162e495713a34d3c5fa03032500a42f92ee14c9dddb96339a3e817ce786da57"
+tests = "ASDF inside FITS: a cube of spectra"
+
+[[file]]
+name = "Webb-uncal-NIRISS"
+path = "more/jw01093002001_02101_00004_nis_uncal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01093/jw01093002001/jw01093002001_02101_00004_nis_uncal.fits"
+size = 77760
+sha256 = "3df9135a61b27c883f1c84fe92cde7e41606d00cb2f277081fdaeb91f44386f5"
+tests = "ASDF inside FITS: as it came from the telescope"
+
+[[file]]
+name = "Webb-uncal-NIRCam"
+path = "more/jw01366002001_02102_00001-seg001_nrcalong_uncal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366002001/jw01366002001_02102_00001-seg001_nrcalong_uncal.fits"
+size = 100800
+sha256 = "0c4b480a20192f3385af0e9d2db8602ad57c470f67f6d892d196318f609dd722"
+tests = "ASDF inside FITS: as it came from the telescope"
+
+[[file]]
+name = "Webb-uncal-NIRSpec"
+path = "more/jw01366003001_02101_00002-seg001_nrs1_uncal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366003001/jw01366003001_02101_00002-seg001_nrs1_uncal.fits"
+size = 60480
+sha256 = "5e7ef4343e1668f28c25961aac93bb28b139a8ea9ca2b6ad286e3b988a538536"
+tests = "ASDF inside FITS: as it came from the telescope"
+
+[[file]]
+name = "Webb-uncal-NIRCam-B"
+path = "more/jw01328028001_02102_00001_nrcb1_uncal.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328028001/jw01328028001_02102_00001_nrcb1_uncal.fits"
+size = 2615040
+sha256 = "e500cfb52b46e8d7eb29e8d66b8f9af8dbade8755f99e725e2901c96d8a1cab6"
+tests = "ASDF inside FITS: as it came from the telescope"
+
+[[file]]
+name = "Webb-x1d-MIRI-L3"
+path = "more/jw01189-o002_t001_miri_p750l_x1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/L3/t/o002/jw01189-o002_t001_miri_p750l_x1d.fits"
+size = 198720
+sha256 = "4c78ae72e18cf072b32d9b97b47f0127aad38fe0b87b610c8c66ed964d7503ad"
+tests = "ASDF inside FITS: a spectrum"
+
+[[file]]
+name = "Webb-x1d-MIRI-slices"
+path = "more/jw01328010001_02101_00001_mirifulong_x1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01328/jw01328010001/jw01328010001_02101_00001_mirifulong_x1d.fits"
+size = 564480
+sha256 = "f9baa5cae62d980f5ee4074f9cefe501e663c154fb72277bd96271d3f6880452"
+tests = "ASDF inside FITS: a spectrum"
+
+[[file]]
+name = "Webb-x1d-NIRISS-L3"
+path = "more/jw02736-o003_s01047_niriss_f200w-gr150r_x1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/L3/s/o003/jw02736-o003_s01047_niriss_f200w-gr150r_x1d.fits"
+size = 118080
+sha256 = "1cb7b69d289f93a9600a7c55152dc8f797f5916f9861980bc92c6484937f0291"
+tests = "ASDF inside FITS: a spectrum"
+
+[[file]]
+name = "Webb-x1d-MIRI"
+path = "more/jw01189002001_03102_00001_mirimage_x1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189002001/jw01189002001_03102_00001_mirimage_x1d.fits"
+size = 178560
+sha256 = "bc39fceca8b5398bc7c34b8f67ebb871de3a908d955503d2ea72cdb7c8d5309c"
+tests = "ASDF inside FITS: a spectrum"
+
+[[file]]
+name = "Webb-x1d-NIRSpec-L3"
+path = "more/jw01189-o003_t001-s000000001_nirspec_clear-prism-s200a1-subs200a1_x1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/L3/t/o003/jw01189-o003_t001-s000000001_nirspec_clear-prism-s200a1-subs200a1_x1d.fits"
+size = 198720
+sha256 = "820626c0151deff4c12f7e323278a1ef8a972ea0429836442611f2165fdb8f3b"
+tests = "ASDF inside FITS: a spectrum"
+
+[[file]]
+name = "Webb-x1d-NIRSpec"
+path = "more/jw01189003001_05101_00001_nrs1_x1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01189/jw01189003001/jw01189003001_05101_00001_nrs1_x1d.fits"
+size = 227520
+sha256 = "1d7400a52108c1ee30a8f951eb7272fe0e06f41a1b21d2c8f241e33f9fe818fb"
+tests = "ASDF inside FITS: a spectrum"
+
+[[file]]
+name = "Webb-x1d-NIRISS"
+path = "more/jw01324007001_05101_00001_nis_x1d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01324/jw01324007001/jw01324007001_05101_00001_nis_x1d.fits"
+size = 4026240
+sha256 = "87dd4efd38e0f4b4475f6095fdef235e70c8c3051267bcc74b46767be387ebfc"
+tests = "ASDF inside FITS: a spectrum"
+
+[[file]]
+name = "Webb-x1dints-MIRI"
+path = "more/jw01366011001_04103_00001-seg005_mirimage_x1dints.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw01366/jw01366011001/jw01366011001_04103_00001-seg005_mirimage_x1dints.fits"
+size = 16859520
+sha256 = "8a6d6971788f2b372f577abe73fc0fe33c869f1f9b5e13b28b25139b4f4f6243"
+tests = "ASDF inside FITS: spectra of each integration"
+
+[[file]]
+name = "Webb-s2d-NIRSpec-many"
+path = "more/jw02736008001_03103_00001_nrs1_s2d.fits"
+address = "https://stpubdata.s3.us-east-1.amazonaws.com/jwst/public/jw02736/jw02736008001/jw02736008001_03103_00001_nrs1_s2d.fits"
+size = 32532480
+sha256 = "7e6f597dba717ec58d870430ebaa2a63ba294094c5b7c0d9bf260975cb178cd7"
+tests = "ASDF inside FITS: spectra of many shutters, 466 HDUs"

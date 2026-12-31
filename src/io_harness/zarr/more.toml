@@ -249,3 +249,242 @@ size = 5047756
 sha256 = "3ad1a7700c60be16d95a4c13fb5824a2b9ccb576fb88d71436e52304291c536e"
 parts = [".zattrs", ".zgroup", "Ed/.zarray", "Ed/.zattrs", "Ed/0.158", "Ed/0.1580", "Ed/0.1581", "Ed_quality_control/.zarray", "Ed_quality_control/.zattrs", "Ed_quality_control/0.1175", "Ed_quality_control/0.1176", "Ed_quality_control/0.1177", "Ed_quality_control/0.1178", "Ed_quality_control/0.1179", "Ed_quality_control/0.118", "Ed_quality_control/0.1180", "Ed_quality_control/0.1181", "Ed_quality_control/0.1182", "Ed_quality_control/0.1183", "Ed_quality_control/0.1184", "Ed_quality_control/0.1185", "Ed_quality_control/0.1186", "Ed_quality_control/0.1187", "Ed_quality_control/0.1188", "Ed_quality_control/0.1189", "Ed_quality_control/0.119", "Ed_quality_control/0.1190", "Ed_quality_control/0.1191", "Ed_quality_control/0.1192", "Ed_quality_control/0.1193", "Ed_quality_control/0.1194", "Ed_quality_control/0.1195", "Ed_quality_control/0.1196", "LATITUDE/.zarray", "LATITUDE/.zattrs", "LATITUDE/0", "LONGITUDE/.zarray", "LONGITUDE/.zattrs", "LONGITUDE/0", "Lu_quality_control/.zarray", "Lu_quality_control/.zattrs", "Lu_quality_control/0.1216", "Lu_quality_control/0.1217", "Lu_quality_control/0.1218", "Lu_quality_control/0.1219", "Lu_quality_control/0.122", "Lu_quality_control/0.1220", "Lu_quality_control/0.1221", "Lu_quality_control/0.1222", "Lu_quality_control/0.1223", "Lu_quality_control/0.1224", "Lu_quality_control/0.1225", "Lu_quality_control/0.1226", "Lu_quality_control/0.1227", "Lu_quality_control/0.1228", "Lu_quality_control/0.1229", "Lu_quality_control/0.123", "Lu_quality_control/0.1230", "Lu_quality_control/0.1231", "Lu_quality_control/0.1232", "Lu_quality_control/0.1233", "Lu_quality_control/0.1234", "Lu_quality_control/0.1235", "Lu_quality_control/0.1236", "Lu_quality_control/0.1237", "TIME/.zarray", "TIME/.zattrs", "TIME/57", "TIME/58", "TIME/59", "TIME/6", "TIME/60", "TIME/61", "TIME/62", "TIME/63", "TIME/64", "TIME/65", "TIME/66", "TIME/67", "TIME/68", "TIME/69", "TIME/7", "TIME/70", "TIME/71", "WAVELENGTH_Lsky/.zarray", "WAVELENGTH_Lsky/.zattrs", "WAVELENGTH_Lsky/0", "WAVELENGTH_Lu/.zarray", "WAVELENGTH_Lu/.zattrs", "WAVELENGTH_Lu/0", "filename/.zarray", "filename/.zattrs", "filename/36", "filename/37", "filename/38", "filename/39", "filename/4", "filename/40", "filename/41", "filename/42", "filename/43", "filename/44", "filename/45", "filename/46", "filename/47", "filename/48", "filename/49", "filename/5", "filename/50", "filename/51", "filename/52", "filename/53", "filename/54", "filename/55", "filename/56", "filename/57", "relaz/.zarray", "relaz/.zattrs", "relaz/1725", "relaz/1726", "relaz/1727", "relaz/1728", "relaz/1729", "relaz/173", "relaz/1730", "relaz/1731", "relaz/1732", "relaz/1733", "relaz/1734", "relaz/1735", "relaz/1736", "relaz/1737", "relaz/1738", "relaz/1739", "relaz/174", "relaz/1740", "relaz/1741", "relaz/1742", "relaz/1743", "relaz/1744", "relaz/1745", "relaz/1746"]
 tests = "IMOS: spectra above the sea"
+
+[[file]]
+name = "Zip-coast"
+path = "more/Zip-coast.zarr.zip"
+address = "https://zenodo.org/api/records/10909655/files/diaz2016_inputs_raw.zarr.zip/content"
+size = 5298789
+sha256 = "da4f639e27cdd40865c21ed0f49fdf1eb035e6a64e4b1ff3dc55f036f956a427"
+tests = "a store in a zip file: inputs of a model of coasts"
+
+[[file]]
+name = "Zip-levels"
+path = "more/Zip-levels.zarr.zip"
+address = "https://zenodo.org/api/records/10909655/files/inputs%2Far5-msl-rel-2005-quantiles.zarr.zip/content"
+size = 11875068
+sha256 = "be8659e370632e74725a66622b5be458db9117b3b081963940e050d768a0940d"
+tests = "a store in a zip file: the level of the sea"
+
+[[file]]
+name = "Zip-economy"
+path = "more/Zip-economy.zarr.zip"
+address = "https://zenodo.org/api/records/10909655/files/ypk_2000_2100.zarr.zip/content"
+size = 8672433
+sha256 = "31f8d8c3be9ad54eb1e3351edf278579129a54186145fad5a44ff7101d823b25"
+tests = "a store in a zip file: people and money by country"
+
+[[file]]
+name = "Phase-cells"
+path = "more/Phase-cells.zarr"
+unpack = true
+address = "https://zenodo.org/api/records/22727474/files/c2bf7d19-4438-4754-a1fe-54a72e1cb2c6.ome.zarr.zip/content"
+size = 35047795
+sha256 = "b600df63cb8ade4eb0001d1ccf9ffe56751c21276e3f2c6c70b619d5b75bc5dd"
+tests = "OME-Zarr 0.4: a microscope of phases"
+
+[[file]]
+name = "Phase-cells-2"
+path = "more/Phase-cells-2.zarr"
+unpack = true
+address = "https://zenodo.org/api/records/22727474/files/17cf9f8a-5356-4f87-869a-b81361f0f9b5.ome.zarr.zip/content"
+size = 104150451
+sha256 = "f0bc6b3bce2bfbc63c0c9c2b33a982f8232d5e4b371f8332bb32cd467e802725"
+tests = "OME-Zarr 0.4: another one"
+
+[[file]]
+name = "Zip-brain"
+path = "more/Zip-brain.zarr.zip"
+address = "https://zenodo.org/api/records/25588129/files/spim-brain-26um.ozx/content"
+size = 122113229
+sha256 = "3ef05679f8de46add718680e937b166b737781226fb1bc41ab2a810c91a6b2ef"
+tests = "OME-Zarr in a zip file with the ending ozx"
+
+[[file]]
+name = "Air"
+path = "more/Air.zarr"
+address = "https://carbonplan-share.s3.us-west-2.amazonaws.com/air_temp_zarr_v2.zarr"
+size = 3088797
+sha256 = "512d92d94e26ba1622c5bfb362e22b0a9c2057b40f483a9a8fd9f3ce24e0ed3c"
+parts = [".zattrs", ".zgroup", "air/.zarray", "air/.zattrs", "air/0.0.1", "air/0.1.0", "air/0.1.1", "air/1.0.0", "air/1.0.1", "air/1.1.0", "lat/.zarray", "lat/.zattrs", "lat/0", "lon/.zarray", "lon/.zattrs", "lon/0", "time/.zarray", "time/.zattrs", "time/0"]
+tests = "the tutorial of xarray in Zarr 2"
+
+[[file]]
+name = "AnnData-kidney"
+path = "more/AnnData-kidney.zarr"
+address = "https://storage.googleapis.com/vitessce-demo-data/kpmp-spatial-atlas-oct-2024/kpmp_spatial_atlas_1m.adata.zarr"
+size = 5556539
+sha256 = "c62b177d6353c7042932c89f9c72c4c45d006d167ac57a6246167d5d087bd2a3"
+parts = [".zattrs", ".zgroup", "X/.zarray", "X/.zattrs", "layers/.zattrs", "layers/.zgroup", "obs/.zattrs", "obs/.zgroup", "obs/Biopsy/.zattrs", "obs/Biopsy/.zgroup", "obs/Object/.zattrs", "obs/Object/.zgroup", "obs/Object/codes/.zarray", "obs/Object/codes/.zattrs", "obs/Object/codes/0", "obs/Object/codes/1", "obs/Object/codes/10", "obs/Object/codes/11", "obs/Object/codes/12", "obs/Object/codes/13", "obs/Object/codes/14", "obs/Object/codes/15", "obs/Object/codes/2", "obs/Object/codes/3", "obs/Object/codes/4", "obs/Object/codes/5", "obs/Object/codes/6", "obs/Object/codes/7", "obs/Object/codes/8", "obs/Object/codes/9", "obs/Region/.zattrs", "obs/Region/.zgroup", "obs/cluster/.zattrs", "obs/cluster/.zgroup", "obs/cluster/categories/.zarray", "obs/cluster/categories/.zattrs", "obs/cluster/categories/0", "obs/cluster/codes/.zarray", "obs/cluster/codes/.zattrs", "obs/cluster/codes/0", "obs/cluster/codes/1", "obs/cluster/codes/2", "obs/cluster/codes/3", "obs/index/.zarray", "obs/index/.zattrs", "obs/index/0", "obs/index/1", "obs/index/10", "obs/index/11", "obs/index/12", "obs/index/13", "obs/index/14", "obs/index/15", "obs/index/2", "obs/index/3", "obs/index/4", "obs/index/5", "obs/index/6", "obs/index/7", "obs/index/8", "obs/index/9", "obsm/.zattrs", "obsm/.zgroup", "obsm/X_spatial/.zarray", "obsm/X_spatial/.zattrs", "obsm/X_spatial/0.0", "obsm/X_spatial/0.1", "obsm/X_spatial/0.2", "obsm/X_spatial/1.0", "obsm/X_spatial/1.1", "obsm/X_spatial/1.2", "obsm/X_spatial/2.0", "obsm/X_spatial/7.2", "obsm/X_umap/.zarray", "obsm/X_umap/.zattrs", "obsm/X_umap/5.0", "obsm/X_umap/5.1", "obsm/X_umap/6.0", "obsp/.zattrs", "obsp/.zgroup", "uns/.zattrs", "uns/.zgroup", "var/.zattrs", "var/.zgroup", "varm/.zattrs", "varm/.zgroup", "varp/.zattrs", "varp/.zgroup"]
+tests = "AnnData: cells of kidneys, with sparse matrices and texts"
+
+[[file]]
+name = "SpatialData-blobs"
+path = "more/SpatialData-blobs.zarr"
+address = "https://storage.googleapis.com/vitessce-demo-data/spatialdata-august-2025/blobs_with_feature_index.sdata.zarr"
+size = 431562
+sha256 = "6cbb6bd67e7daac17a1c4280c0c92718c09ea0e27133c1f29a09e807e77c1ec3"
+parts = [".zattrs", ".zgroup", "images/.zgroup", "images/blobs_image/.zattrs", "images/blobs_image/.zgroup", "images/blobs_multiscale_image/.zattrs", "images/blobs_multiscale_image/.zgroup", "images/blobs_multiscale_image/2/.zarray", "images/blobs_multiscale_image/2/0/0/0", "labels/.zattrs", "labels/.zgroup", "labels/blobs_labels/.zattrs", "labels/blobs_labels/.zgroup", "labels/blobs_labels/0/.zarray", "labels/blobs_labels/0/0/0", "labels/blobs_multiscale_labels/.zattrs", "labels/blobs_multiscale_labels/.zgroup", "labels/blobs_multiscale_labels/0/.zarray", "labels/blobs_multiscale_labels/0/0/0", "labels/blobs_multiscale_labels/0/0/1", "labels/blobs_multiscale_labels/0/1/0", "labels/blobs_multiscale_labels/0/1/1", "labels/blobs_multiscale_labels/1/.zarray", "labels/blobs_multiscale_labels/1/0/0", "labels/blobs_multiscale_labels/2/.zarray", "labels/blobs_multiscale_labels/2/0/0", "points/.zgroup", "points/blobs_points/.zattrs", "points/blobs_points/.zgroup", "shapes/.zgroup", "shapes/blobs_circles/.zattrs", "shapes/blobs_circles/.zgroup", "shapes/blobs_multipolygons/.zattrs", "shapes/blobs_multipolygons/.zgroup", "shapes/blobs_polygons/.zattrs", "shapes/blobs_polygons/.zgroup", "tables/.zgroup", "tables/table/.zattrs", "tables/table/.zgroup", "tables/table/X/.zattrs", "tables/table/X/.zgroup", "tables/table/X/data/.zarray", "tables/table/X/data/0", "tables/table/X/indices/.zarray", "tables/table/X/indices/0", "tables/table/layers/.zattrs", "tables/table/layers/.zgroup", "tables/table/obs/.zattrs", "tables/table/obs/.zgroup", "tables/table/obs/instance_id/.zarray", "tables/table/obs/instance_id/.zattrs", "tables/table/obs/instance_id/0", "tables/table/obs/region/.zattrs", "tables/table/obs/region/.zgroup", "tables/table/obs/region/codes/.zarray", "tables/table/obs/region/codes/.zattrs", "tables/table/obs/region/codes/0", "tables/table/obsm/.zattrs", "tables/table/obsm/.zgroup", "tables/table/obsp/.zattrs", "tables/table/obsp/.zgroup", "tables/table/raw/.zarray", "tables/table/raw/.zattrs", "tables/table/raw/0", "tables/table/uns/.zattrs", "tables/table/uns/.zgroup", "tables/table/uns/spatialdata_attrs/.zattrs", "tables/table/uns/spatialdata_attrs/.zgroup", "tables/table/uns/spatialdata_attrs/instance_key/.zarray", "tables/table/uns/spatialdata_attrs/instance_key/.zattrs", "tables/table/uns/spatialdata_attrs/instance_key/0", "tables/table/uns/spatialdata_attrs/region/.zarray", "tables/table/uns/spatialdata_attrs/region/.zattrs", "tables/table/uns/spatialdata_attrs/region/0", "tables/table/uns/spatialdata_attrs/region_key/.zarray", "tables/table/uns/spatialdata_attrs/region_key/.zattrs", "tables/table/uns/spatialdata_attrs/region_key/0", "tables/table/var/.zattrs", "tables/table/var/.zgroup", "tables/table/varm/.zattrs", "tables/table/varm/.zgroup", "tables/table/varp/.zattrs", "tables/table/varp/.zgroup", "tables/table_points/.zattrs", "tables/table_points/.zgroup", "tables/table_points/layers/.zattrs", "tables/table_points/layers/.zgroup", "tables/table_points/obs/.zattrs", "tables/table_points/obs/.zgroup", "tables/table_points/obs/_index/.zarray", "tables/table_points/obs/_index/.zattrs", "tables/table_points/obsm/.zattrs", "tables/table_points/obsm/.zgroup", "tables/table_points/obsp/.zattrs", "tables/table_points/obsp/.zgroup", "tables/table_points/raw/.zarray", "tables/table_points/raw/.zattrs", "tables/table_points/raw/0", "tables/table_points/uns/.zattrs", "tables/table_points/uns/.zgroup", "tables/table_points/var/.zattrs", "tables/table_points/var/.zgroup", "tables/table_points/varm/.zattrs", "tables/table_points/varm/.zgroup", "tables/table_points/varp/.zattrs", "tables/table_points/varp/.zgroup"]
+tests = "SpatialData: images, labels and tables of a made-up tissue"
+
+[[file]]
+name = "Polar"
+path = "more/Polar.zarr"
+address = "https://carbonplan-share.s3.us-west-2.amazonaws.com/zarr-layer-examples/polar-subset.zarr"
+size = 5881
+sha256 = "0c5de999fd715ec5322f51eb868d0ccd095469e398cb39c319eadf33efdc4dc0"
+parts = [".zattrs", ".zgroup", "velocity/.zarray", "velocity/.zattrs", "x/.zarray", "x/.zattrs", "x/0", "y/.zarray", "y/.zattrs", "y/0"]
+tests = "a map of a pole"
+
+[[file]]
+name = "Layer-v3"
+path = "more/Layer-v3.zarr"
+address = "https://carbonplan-share.s3.us-west-2.amazonaws.com/zarr-layer-examples/single_level_zarr_v3.zarr"
+size = 4113604
+sha256 = "20357393d75f984f9395c6fe081330fb73bf8a4d0fa9c733f567e104219c60db"
+parts = ["IMERG_PRECTOT/c/0/0", "IMERG_PRECTOT/c/0/1", "IMERG_PRECTOT/c/0/2", "IMERG_PRECTOT/c/0/3", "IMERG_PRECTOT/c/0/4", "IMERG_PRECTOT/c/0/5", "IMERG_PRECTOT/c/1/0", "IMERG_PRECTOT/c/1/1", "IMERG_PRECTOT/c/1/2", "IMERG_PRECTOT/c/1/3", "IMERG_PRECTOT/c/1/4", "IMERG_PRECTOT/c/1/5", "IMERG_PRECTOT/c/2/0", "IMERG_PRECTOT/c/2/1", "IMERG_PRECTOT/c/2/2", "IMERG_PRECTOT/c/2/3", "IMERG_PRECTOT/c/2/4", "IMERG_PRECTOT/c/2/5", "IMERG_PRECTOT/c/3/0", "IMERG_PRECTOT/c/3/1", "IMERG_PRECTOT/c/3/2", "IMERG_PRECTOT/c/5/3", "IMERG_PRECTOT/c/5/4", "IMERG_PRECTOT/c/5/5", "IMERG_PRECTOT/zarr.json", "lat/c/0", "lat/zarr.json", "lon/c/0", "lon/zarr.json", "zarr.json"]
+tests = "Zarr 3 for maps in a browser"
+
+[[file]]
+name = "Visium-Xenium"
+path = "more/Visium-Xenium.zarr"
+address = "https://storage.googleapis.com/vitessce-demo-data/spatialdata-october-2024/visium_associated_xenium_io_aligned.zarr"
+size = 10316196
+sha256 = "9f4b383ca2b661fdb1062b99feb8519e3ad7bb856a9661f2a7675c1662e553b5"
+parts = [".zgroup", "images/.zgroup", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/.zattrs", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/.zgroup", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/.zarray", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/61", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/62", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/63", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/64", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/65", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/66", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/67", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/68", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/69", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/7", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/70", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/71", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/72", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/0/0/11/73", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/.zarray", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/16", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/17", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/18", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/19", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/2", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/20", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/21", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/22", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/23", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/24", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/25", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/26", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/27", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/28", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/1/0/2/29", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/.zarray", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/12", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/13", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/14", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/15", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/16", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/17", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/18", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/19", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/2", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/3", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/4", "images/CytAssist_FFPE_Human_Breast_Cancer_full_image/2/0/5/5", "images/CytAssist_FFPE_Human_Breast_Cancer_hires_image/.zattrs", "images/CytAssist_FFPE_Human_Breast_Cancer_hires_image/.zgroup", "images/CytAssist_FFPE_Human_Breast_Cancer_lowres_image/.zattrs", "images/CytAssist_FFPE_Human_Breast_Cancer_lowres_image/.zgroup", "images/CytAssist_FFPE_Human_Breast_Cancer_lowres_image/0/.zarray", "images/CytAssist_FFPE_Human_Breast_Cancer_lowres_image/0/0/0/0", "shapes/.zgroup", "shapes/CytAssist_FFPE_Human_Breast_Cancer/.zattrs", "shapes/CytAssist_FFPE_Human_Breast_Cancer/.zgroup", "tables/.zgroup", "tables/table/.zattrs", "tables/table/.zgroup", "tables/table/X/.zattrs", "tables/table/X/.zgroup", "tables/table/X/data/.zarray", "tables/table/X/data/103", "tables/table/X/data/104", "tables/table/X/data/105", "tables/table/X/data/106", "tables/table/X/data/107", "tables/table/X/data/108", "tables/table/X/data/109", "tables/table/X/indices/.zarray", "tables/table/X/indices/2", "tables/table/X/indices/20", "tables/table/X/indices/21", "tables/table/X/indices/22", "tables/table/X/indices/23", "tables/table/X/indices/24", "tables/table/X/indices/25", "tables/table/X/indices/26", "tables/table/layers/.zattrs", "tables/table/layers/.zgroup", "tables/table/obs/.zattrs", "tables/table/obs/.zgroup", "tables/table/obs/_index/.zarray", "tables/table/obs/_index/.zattrs", "tables/table/obs/_index/0", "tables/table/obs/array_row/.zarray", "tables/table/obs/array_row/.zattrs", "tables/table/obs/array_row/0", "tables/table/obs/clone/.zattrs", "tables/table/obs/clone/.zgroup", "tables/table/obs/region/.zattrs", "tables/table/obs/region/.zgroup", "tables/table/obs/region/codes/.zarray", "tables/table/obs/region/codes/.zattrs", "tables/table/obs/region/codes/0", "tables/table/obsm/.zattrs", "tables/table/obsm/.zgroup", "tables/table/obsm/spatial/.zarray", "tables/table/obsm/spatial/.zattrs", "tables/table/obsm/spatial/0/0", "tables/table/obsp/.zattrs", "tables/table/obsp/.zgroup", "tables/table/uns/.zattrs", "tables/table/uns/.zgroup", "tables/table/uns/spatial/.zattrs", "tables/table/uns/spatial/.zgroup", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/.zattrs", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/.zgroup", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/.zattrs", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/.zgroup", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/chemistry_description/.zarray", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/chemistry_description/.zattrs", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/chemistry_description/0", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/software_version/.zarray", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/software_version/.zattrs", "tables/table/uns/spatial/CytAssist_FFPE_Human_Breast_Cancer/metadata/software_version/0", "tables/table/uns/spatialdata_attrs/.zattrs", "tables/table/uns/spatialdata_attrs/.zgroup", "tables/table/uns/spatialdata_attrs/instance_key/.zarray", "tables/table/uns/spatialdata_attrs/instance_key/.zattrs", "tables/table/uns/spatialdata_attrs/instance_key/0", "tables/table/uns/spatialdata_attrs/region/.zarray", "tables/table/uns/spatialdata_attrs/region/.zattrs", "tables/table/uns/spatialdata_attrs/region/0", "tables/table/uns/spatialdata_attrs/region_key/.zarray", "tables/table/uns/spatialdata_attrs/region_key/.zattrs", "tables/table/uns/spatialdata_attrs/region_key/0", "tables/table/var/.zattrs", "tables/table/var/.zgroup", "tables/table/var/_index/.zarray", "tables/table/var/_index/.zattrs", "tables/table/var/_index/0", "tables/table/var/feature_types/.zarray", "tables/table/var/feature_types/.zattrs", "tables/table/var/feature_types/0", "tables/table/var/genome/.zarray", "tables/table/var/genome/.zattrs", "tables/table/var/genome/0", "tables/table/varm/.zattrs", "tables/table/varm/.zgroup", "tables/table/varp/.zattrs", "tables/table/varp/.zgroup"]
+tests = "SpatialData of two instruments"
+
+[[file]]
+name = "IDR-0026"
+path = "more/IDR-0026.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.5/idr0026/3.66.9-6.141020_15-41-29.00.ome.zarr"
+size = 3517
+sha256 = "62eb04bfda660d677594f2ef04f7bc8587f2326d0d02ad25eaf1086786f779c3"
+parts = ["0/0/zarr.json", "0/1/zarr.json", "0/zarr.json", "zarr.json"]
+tests = "OME-Zarr 0.5 of moving cells"
+
+[[file]]
+name = "SpatialData-liver"
+path = "more/SpatialData-liver.zarr"
+address = "https://storage.googleapis.com/vitessce-demo-data/spatialdata-august-2025/mouse_liver.spatialdata.zarr"
+size = 10111186
+sha256 = "7de3facb95bc20cc922bae48bf26476e4efbad127427f985665b1c9c35d7f154"
+parts = [".zattrs", ".zgroup", "images/.zgroup", "images/raw_image/.zattrs", "images/raw_image/.zgroup", "images/raw_image/0/.zarray", "images/raw_image/0/0/24/9", "images/raw_image/0/0/25/0", "images/raw_image/0/0/25/1", "images/raw_image/0/0/25/10", "images/raw_image/0/0/25/11", "images/raw_image/0/0/25/12", "images/raw_image/0/0/25/13", "images/raw_image/0/0/25/14", "images/raw_image/0/0/25/15", "images/raw_image/0/0/25/16", "images/raw_image/0/0/25/17", "images/raw_image/0/0/25/18", "images/raw_image/0/0/25/19", "images/raw_image/0/0/25/2", "images/raw_image/0/0/25/20", "images/raw_image/0/0/25/21", "images/raw_image/0/0/25/22", "images/raw_image/0/0/25/23", "images/raw_image/0/0/25/24", "images/raw_image/0/0/25/25", "images/raw_image/0/0/25/3", "images/raw_image/0/0/25/4", "images/raw_image/0/0/25/5", "images/raw_image/0/0/25/6", "images/raw_image/1/.zarray", "images/raw_image/1/0/1/6", "images/raw_image/1/0/2/0", "images/raw_image/1/0/2/1", "images/raw_image/1/0/2/2", "images/raw_image/1/0/2/3", "images/raw_image/1/0/2/4", "images/raw_image/1/0/2/5", "images/raw_image/1/0/2/6", "images/raw_image/1/0/3/0", "images/raw_image/1/0/3/1", "images/raw_image/1/0/3/2", "images/raw_image/1/0/3/3", "images/raw_image/1/0/3/4", "images/raw_image/1/0/3/5", "images/raw_image/1/0/3/6", "images/raw_image/1/0/4/0", "images/raw_image/1/0/4/1", "images/raw_image/1/0/4/2", "images/raw_image/1/0/4/3", "images/raw_image/1/0/4/4", "images/raw_image/1/0/4/5", "images/raw_image/1/0/4/6", "images/raw_image2/.zattrs", "images/raw_image2/.zgroup", "images/raw_image2/0/.zarray", "images/raw_image2/0/0/6/10", "images/raw_image2/0/0/6/11", "images/raw_image2/0/0/6/12", "images/raw_image2/0/0/6/13", "images/raw_image2/0/0/6/14", "images/raw_image2/0/0/6/15", "images/raw_image2/0/0/6/16", "images/raw_image2/0/0/6/17", "images/raw_image2/0/0/6/18", "images/raw_image2/0/0/6/19", "images/raw_image2/0/0/6/2", "images/raw_image2/0/0/6/20", "images/raw_image2/0/0/6/21", "images/raw_image2/0/0/6/22", "images/raw_image2/0/0/6/23", "images/raw_image2/0/0/6/24", "images/raw_image2/0/0/6/25", "images/raw_image2/0/0/6/3", "images/raw_image2/0/0/6/4", "images/raw_image2/0/0/6/5", "images/raw_image2/0/0/6/6", "images/raw_image2/0/0/6/7", "images/raw_image2/0/0/6/8", "images/raw_image2/0/0/6/9", "images/raw_image2/1/.zarray", "images/raw_image2/1/0/2/7", "images/raw_image2/1/0/2/8", "images/raw_image2/1/0/2/9", "images/raw_image2/1/0/3/0", "images/raw_image2/1/0/3/1", "images/raw_image2/1/0/3/10", "images/raw_image2/1/0/3/11", "images/raw_image2/1/0/3/12", "images/raw_image2/1/0/3/2", "images/raw_image2/1/0/3/3", "images/raw_image2/1/0/3/4", "images/raw_image2/1/0/3/5", "images/raw_image2/1/0/3/6", "images/raw_image2/1/0/3/7", "images/raw_image2/1/0/3/8", "images/raw_image2/1/0/3/9", "images/raw_image2/1/0/4/0", "images/raw_image2/1/0/4/1", "images/raw_image2/1/0/4/10", "images/raw_image2/1/0/4/11", "images/raw_image2/1/0/4/12", "images/raw_image2/1/0/4/2", "images/raw_image2/1/0/4/3", "images/raw_image2/2/.zarray", "images/raw_image2/2/0/2/4", "images/raw_image2/2/0/2/5", "images/raw_image2/2/0/2/6", "images/raw_image2/2/0/3/0", "images/raw_image2/2/0/3/1", "images/raw_image2/2/0/3/2", "images/raw_image2/2/0/3/3", "images/raw_image2/2/0/3/4", "images/raw_image2/2/0/3/5", "images/raw_image2/2/0/3/6", "images/raw_image2/2/0/4/0", "images/raw_image2/2/0/4/1", "images/raw_image2/2/0/4/2", "images/raw_image2/2/0/4/3", "images/raw_image2/2/0/4/4", "images/raw_image2/2/0/4/5", "images/raw_image2/2/0/4/6", "images/raw_image2/2/0/5/0", "images/raw_image2/2/0/5/1", "images/raw_image2/2/0/5/2", "images/raw_image2/2/0/5/3", "images/raw_image2/2/0/5/4", "labels/.zattrs", "labels/.zgroup", "labels/segmentation_mask/.zattrs", "labels/segmentation_mask/.zgroup", "labels/segmentation_mask/0/.zarray", "labels/segmentation_mask/0/1/2", "labels/segmentation_mask/0/1/3", "labels/segmentation_mask/0/2/0", "labels/segmentation_mask/0/2/1", "points/.zgroup", "points/transcripts/.zattrs", "points/transcripts/.zgroup", "shapes/.zgroup", "shapes/nucleus_boundaries/.zattrs", "shapes/nucleus_boundaries/.zgroup", "tables/.zgroup", "tables/table/.zattrs", "tables/table/.zgroup", "tables/table/X/.zattrs", "tables/table/X/.zgroup", "tables/table/X/data/.zarray", "tables/table/X/data/0", "tables/table/X/indices/.zarray", "tables/table/X/indices/0", "tables/table/layers/.zattrs", "tables/table/layers/.zgroup", "tables/table/obs/.zattrs", "tables/table/obs/.zgroup", "tables/table/obs/annotation/.zattrs", "tables/table/obs/annotation/.zgroup", "tables/table/obs/annotation/codes/.zarray", "tables/table/obs/annotation/codes/.zattrs", "tables/table/obs/annotation/codes/0", "tables/table/obs/fov_labels/.zattrs", "tables/table/obs/fov_labels/.zgroup", "tables/table/obsm/.zattrs", "tables/table/obsm/.zgroup", "tables/table/obsm/spatial/.zarray", "tables/table/obsm/spatial/.zattrs", "tables/table/obsm/spatial/0/0", "tables/table/obsp/.zattrs", "tables/table/obsp/.zgroup", "tables/table/uns/.zattrs", "tables/table/uns/.zgroup", "tables/table/uns/annotation_colors/.zarray", "tables/table/uns/annotation_colors/.zattrs", "tables/table/uns/annotation_colors/0", "tables/table/uns/spatialdata_attrs/.zattrs", "tables/table/uns/spatialdata_attrs/.zgroup", "tables/table/uns/spatialdata_attrs/instance_key/.zarray", "tables/table/uns/spatialdata_attrs/instance_key/.zattrs", "tables/table/uns/spatialdata_attrs/instance_key/0", "tables/table/uns/spatialdata_attrs/region/.zarray", "tables/table/uns/spatialdata_attrs/region/.zattrs", "tables/table/uns/spatialdata_attrs/region/0", "tables/table/uns/spatialdata_attrs/region_key/.zarray", "tables/table/uns/spatialdata_attrs/region_key/.zattrs", "tables/table/uns/spatialdata_attrs/region_key/0", "tables/table/var/.zattrs", "tables/table/var/.zgroup", "tables/table/var/_index/.zarray", "tables/table/var/_index/.zattrs", "tables/table/var/_index/0", "tables/table/varm/.zattrs", "tables/table/varm/.zgroup", "tables/table/varp/.zattrs", "tables/table/varp/.zgroup"]
+tests = "SpatialData: the liver of a mouse"
+
+[[file]]
+name = "IDR-0083"
+path = "more/IDR-0083.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.5/idr0083/9822152.zarr"
+size = 6575769
+sha256 = "576635dd68326d775e5f70b4459995fd9b679bcae6c6a9d79cb00259e5be09d6"
+parts = ["0/c/0/0/0/10/35", "0/c/0/0/0/9/35", "0/zarr.json", "1/c/0/0/0/11/17", "1/zarr.json", "10/c/0/0/0/0/0", "10/zarr.json", "4/c/0/0/0/1/2", "4/zarr.json", "7/c/0/0/0/0/0", "7/zarr.json", "zarr.json"]
+tests = "OME-Zarr 0.5 of tissue"
+
+[[file]]
+name = "IDR-v1"
+path = "more/IDR-v1.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.1/9836846.zarr"
+size = 10228790
+sha256 = "3993d6447ea25fdf546a788b3ad607d29a4d8904d586d643d1d9b683db605f51"
+parts = [".zattrs", ".zgroup", "0/.zarray", "0/0.3.0.0.1", "0/0.3.0.1.0", "0/0.3.0.1.1", "1/.zarray", "1/0.1.0.0.0", "1/0.2.0.0.0", "1/0.3.0.0.0", "2/.zarray", "2/0.0.0.0.0", "2/0.1.0.0.0", "2/0.2.0.0.0", "2/0.3.0.0.0", "3/.zarray", "3/0.0.0.0.0", "3/0.1.0.0.0", "3/0.2.0.0.0", "3/0.3.0.0.0"]
+tests = "OME-Zarr 0.1, chunks with points in their names"
+
+[[file]]
+name = "IDR-0095"
+path = "more/IDR-0095.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.3/idr0095B/11511420.zarr"
+size = 1462284
+sha256 = "8d01a38f3797a1f285118c4c6dbe32738d919566f9079bacf1502e725fcc12c0"
+parts = [".zattrs", ".zgroup", "2/.zarray", "2/0/0/0", "2/1/0/0", "2/2/0/0", "3/.zarray", "3/0/0/0", "3/1/0/0", "3/2/0/0", "4/.zarray", "4/0/0/0", "4/1/0/0", "4/2/0/0", "5/.zarray", "5/0/0/0", "5/1/0/0", "5/2/0/0", "labels/.zattrs", "labels/.zgroup", "labels/0/.zattrs", "labels/0/.zgroup", "labels/0/0/.zarray", "labels/0/0/0/0/0", "labels/0/0/0/0/1", "labels/0/0/0/0/2", "labels/0/0/0/0/3", "labels/0/0/0/1/0", "labels/0/0/0/1/1", "labels/0/0/0/1/2", "labels/0/0/0/3/3", "labels/0/0/0/4/0", "labels/0/0/0/4/1", "labels/0/0/0/4/2", "labels/0/0/0/4/3", "labels/0/0/0/5/0", "labels/0/0/0/5/1", "labels/0/0/0/5/2", "labels/0/0/0/5/3", "labels/0/0/0/6/0", "labels/0/0/0/6/1", "labels/0/0/0/6/2", "labels/0/0/0/6/3", "labels/0/0/0/7/0", "labels/0/0/0/7/1", "labels/0/0/0/7/2", "labels/0/0/0/7/3", "labels/0/6/.zarray", "labels/0/6/0/0/0"]
+tests = "OME-Zarr 0.3 of yeast"
+
+[[file]]
+name = "IDR-v3"
+path = "more/IDR-v3.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.3/9836842.zarr"
+size = 10582523
+sha256 = "1f114e489719a70ddc599d1740a56a07f051e83e7550e464cdacd5ce5a65175e"
+parts = [".zattrs", ".zgroup", "0/.zarray", "0/2/0/0", "1/.zarray", "1/0/0/0", "1/1/0/0", "1/2/0/0", "1/3/0/0", "2/.zarray", "2/0/0/0", "2/1/0/0", "2/2/0/0", "2/3/0/0", "3/.zarray", "3/0/0/0", "3/1/0/0", "3/2/0/0", "3/3/0/0", "5/.zarray", "5/0/0/0", "5/1/0/0", "5/2/0/0", "5/3/0/0"]
+tests = "OME-Zarr 0.3"
+
+[[file]]
+name = "CESM2"
+path = "more/CESM2.zarr"
+address = "https://cmip6-pds.s3.amazonaws.com/CMIP6/CMIP/NCAR/CESM2/historical/r1i1p1f1/Amon/tas/gn/v20190308"
+size = 16274
+sha256 = "9a5e0c496a1dac5ffc78241dca8afb7ae00ac8276cad6f8857f715b8d0c2b8ba"
+parts = [".zattrs", ".zgroup", "lat_bnds/.zarray", "lat_bnds/.zattrs", "lat_bnds/0.0", "lon/.zarray", "lon/.zattrs", "lon/0", "lon_bnds/.zarray", "lon_bnds/.zattrs", "lon_bnds/0.0", "time/.zarray", "time/.zattrs", "time/0", "time_bnds/.zarray", "time_bnds/.zattrs", "time_bnds/0.0"]
+tests = "CMIP6: a model of the climate"
+
+[[file]]
+name = "HRES"
+path = "more/HRES.zarr"
+address = "https://storage.googleapis.com/weatherbench2/datasets/hres/2016-2022-0012-64x32_equiangular_conservative.zarr"
+size = 5466622
+sha256 = "5eb5dd4709e6bff8b3e7dd76736603f395f7e21f5007fd482f48dc3b61f2ae56"
+parts = [".zattrs", ".zgroup", "10m_u_component_of_wind/.zarray", "10m_u_component_of_wind/.zattrs", "10m_u_component_of_wind/100.5.0.0", "10m_u_component_of_wind/100.6.0.0", "10m_u_component_of_wind/100.7.0.0", "10m_u_component_of_wind/100.8.0.0", "10m_u_component_of_wind/100.9.0.0", "10m_u_component_of_wind/1000.0.0.0", "10m_u_component_of_wind/1000.1.0.0", "10m_u_component_of_wind/1000.10.0.0", "10m_u_component_of_wind/1000.11.0.0", "10m_u_component_of_wind/1000.12.0.0", "10m_u_component_of_wind/1000.13.0.0", "10m_u_component_of_wind/1000.14.0.0", "10m_u_component_of_wind/1000.15.0.0", "10m_u_component_of_wind/1000.16.0.0", "10m_u_component_of_wind/1000.17.0.0", "10m_u_component_of_wind/1000.18.0.0", "10m_u_component_of_wind/1000.19.0.0", "10m_u_component_of_wind/1000.2.0.0", "10m_u_component_of_wind/1000.20.0.0", "10m_u_component_of_wind/1000.21.0.0", "10m_u_component_of_wind/1000.22.0.0", "10m_u_component_of_wind/1000.23.0.0", "10m_u_component_of_wind/1000.24.0.0", "10m_u_component_of_wind/1000.25.0.0", "latitude/.zarray", "latitude/.zattrs", "latitude/0", "level/.zarray", "level/.zattrs", "level/0", "longitude/.zarray", "longitude/.zattrs", "longitude/0", "prediction_timedelta/.zarray", "prediction_timedelta/.zattrs", "prediction_timedelta/0", "surface_pressure/.zarray", "surface_pressure/.zattrs", "surface_pressure/1010.16.0.0", "surface_pressure/1010.17.0.0", "surface_pressure/1010.18.0.0", "surface_pressure/1010.19.0.0", "surface_pressure/1010.2.0.0", "surface_pressure/1010.20.0.0", "surface_pressure/1010.21.0.0", "surface_pressure/1010.22.0.0", "surface_pressure/1010.23.0.0", "surface_pressure/1010.24.0.0", "surface_pressure/1010.25.0.0", "surface_pressure/1010.26.0.0", "surface_pressure/1010.27.0.0", "surface_pressure/1010.28.0.0", "surface_pressure/1010.29.0.0", "surface_pressure/1010.3.0.0", "surface_pressure/1010.30.0.0", "surface_pressure/1010.31.0.0", "surface_pressure/1010.32.0.0", "surface_pressure/1010.33.0.0", "surface_pressure/1010.34.0.0", "surface_pressure/1010.35.0.0", "surface_pressure/1010.36.0.0", "surface_pressure/1010.37.0.0", "temperature/.zarray", "temperature/.zattrs", "temperature/1009.24.0.0.0", "temperature/1009.25.0.0.0", "temperature/1009.26.0.0.0", "temperature/1009.27.0.0.0", "temperature/1009.28.0.0.0", "temperature/1009.29.0.0.0", "temperature/1009.3.0.0.0", "temperature/1009.30.0.0.0", "temperature/1009.31.0.0.0", "temperature/1009.32.0.0.0", "temperature/1009.33.0.0.0", "total_precipitation_24hr/.zarray", "total_precipitation_24hr/.zattrs", "total_precipitation_24hr/1004.20.0.0", "total_precipitation_24hr/1004.21.0.0", "total_precipitation_24hr/1004.22.0.0", "total_precipitation_24hr/1004.23.0.0", "total_precipitation_24hr/1004.24.0.0", "total_precipitation_24hr/1004.25.0.0", "total_precipitation_24hr/1004.26.0.0", "total_precipitation_24hr/1004.27.0.0", "total_precipitation_24hr/1004.28.0.0", "total_precipitation_24hr/1004.29.0.0", "total_precipitation_24hr/1004.3.0.0", "total_precipitation_24hr/1004.30.0.0", "total_precipitation_24hr/1004.31.0.0", "total_precipitation_24hr/1004.32.0.0", "total_precipitation_24hr/1004.33.0.0", "total_precipitation_24hr/1004.34.0.0", "total_precipitation_24hr/1004.35.0.0", "total_precipitation_24hr/1004.36.0.0", "total_precipitation_24hr/1004.37.0.0", "total_precipitation_24hr/1004.38.0.0", "total_precipitation_24hr/1004.39.0.0", "total_precipitation_24hr/1004.4.0.0", "total_precipitation_24hr/1004.40.0.0", "total_precipitation_24hr/1004.5.0.0"]
+tests = "forecasts of the ECMWF"
+
+[[file]]
+name = "IDR-plate"
+path = "more/IDR-plate.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.1/plates/5966.zarr"
+size = 185024
+sha256 = "f90a8412992a466001ced65bb5cedd0dd7490d8ee946134811b2d38ed2a1dcce"
+parts = [".zattrs", ".zgroup", "H/.zgroup", "H/12/.zattrs", "H/12/.zgroup", "H/12/0/.zattrs", "H/12/0/.zgroup", "H/12/1/.zattrs", "H/12/1/.zgroup", "H/12/2/.zattrs", "H/12/2/.zgroup", "H/12/3/.zattrs", "H/12/3/.zgroup", "H/12/4/.zattrs", "H/12/4/.zgroup", "H/12/5/.zattrs", "H/12/5/.zgroup", "H/12/5/3/.zarray", "H/12/5/3/0.0.0.0.0", "H/12/5/3/0.1.0.0.0", "H/12/5/3/0.2.0.0.0", "H/12/5/3/0.3.0.0.0", "H/12/5/3/0.4.0.0.0", "H/12/6/.zattrs", "H/12/6/.zgroup", "H/12/7/.zattrs", "H/12/7/.zgroup", "H/12/8/.zattrs", "H/12/8/.zgroup", "H/17/.zattrs", "H/17/.zgroup", "H/17/5/.zattrs", "H/17/5/.zgroup"]
+tests = "a plate of a screen"
+
+[[file]]
+name = "Rivers-3"
+path = "more/Rivers-3.zarr"
+address = "https://noaa-nwm-retrospective-3-0-pds.s3.amazonaws.com/CONUS/zarr/chrtout.zarr"
+size = 14370981
+sha256 = "3e48b992c8efaaf506a3c6b631d98dfc2116ce91aee41be2df73233a9a2a9992"
+parts = [".zattrs", ".zgroup", "crs/.zarray", "crs/.zattrs", "crs/0", "elevation/.zarray", "elevation/.zattrs", "gage_id/.zarray", "gage_id/.zattrs", "gage_id/0", "order/.zarray", "order/.zattrs", "order/0", "qBtmVertRunoff/.zarray", "qBtmVertRunoff/.zattrs", "qBtmVertRunoff/10.44", "qBucket/.zarray", "qBucket/.zattrs", "qBucket/100.40", "qBucket/100.44", "q_lateral/.zarray", "q_lateral/.zattrs", "q_lateral/10.42", "q_lateral/10.43", "q_lateral/10.44", "q_lateral/10.45", "q_lateral/10.46", "streamflow/.zarray", "streamflow/.zattrs", "streamflow/101.56", "time/.zarray", "time/.zattrs", "time/296", "time/297", "time/298", "time/299", "time/3", "time/30", "time/300", "time/301", "time/302", "time/303", "time/304", "time/305", "time/306", "time/307", "time/308", "time/309", "time/31", "time/310", "time/311", "time/312", "time/313", "time/314", "time/315", "time/316"]
+tests = "National Water Model 3: rivers"
+
+[[file]]
+name = "Phyto"
+path = "more/Phyto.zarr"
+address = "https://nasa-power.s3.us-west-2.amazonaws.com/syn1deg/temporal/power_syn1deg_monthly_temporal_lst.zarr"
+size = 1653128
+sha256 = "3948a131ef7bcfb506ba26f01b1e922a9b6e74fa5501be9e17ba9723005bf4fa"
+parts = [".zattrs", ".zgroup", "CLRSKY_SFC_PAR_DIFF_10/.zarray", "CLRSKY_SFC_PAR_DIFF_10/.zattrs", "CLRSKY_SFC_PAR_DIFF_10/0.0.0", "CLRSKY_SFC_PAR_DIFF_10/0.0.1", "CLRSKY_SFC_PAR_DIFF_10/0.0.2"]
+tests = "NASA POWER: radiation by months"
+
+[[file]]
+name = "Lakes-3"
+path = "more/Lakes-3.zarr"
+address = "https://noaa-nwm-retrospective-3-0-pds.s3.amazonaws.com/CONUS/zarr/lakeout.zarr"
+size = 19144607
+sha256 = "83245b80615e549558778964a29095e4c148e36bb486f21fd307dbb81f84d509"
+parts = [".zattrs", ".zgroup", "crs/.zarray", "crs/.zattrs", "crs/0", "inflow/.zarray", "inflow/.zattrs", "inflow/25.11", "inflow/25.2", "inflow/25.3", "latitude/.zarray", "latitude/.zattrs", "latitude/0", "longitude/.zarray", "longitude/.zattrs", "longitude/0", "outflow/.zarray", "outflow/.zattrs", "outflow/4.10", "outflow/4.11", "outflow/4.2", "outflow/4.3", "outflow/4.4", "time/.zarray", "time/.zattrs", "time/0", "time/31", "time/32", "time/33", "time/34", "time/35", "time/36", "time/37", "time/38", "time/39", "time/4", "time/40", "time/41", "time/42", "time/43", "time/44", "time/45", "time/46", "time/47", "time/5", "time/6", "time/7", "time/8", "time/9", "water_sfc_elev/.zarray", "water_sfc_elev/.zattrs", "water_sfc_elev/16.3"]
+tests = "National Water Model 3: lakes"
+
+[[file]]
+name = "Rain-3"
+path = "more/Rain-3.zarr"
+address = "https://noaa-nwm-retrospective-3-0-pds.s3.amazonaws.com/CONUS/zarr/forcing/precip.zarr"
+size = 5920868
+sha256 = "2c6938c87288515f424161023132ef0e2794074e7d47f733c2b035918fffb0b2"
+parts = [".zattrs", ".zgroup", "RAINRATE/.zarray", "RAINRATE/.zattrs", "RAINRATE/1.1.12", "RAINRATE/1.1.13", "RAINRATE/1.1.2", "crs/.zarray", "crs/.zattrs", "crs/0", "time/.zarray", "time/.zattrs", "time/221", "time/222", "time/223", "time/224", "time/225", "time/226", "time/227", "time/228", "time/229", "time/23", "time/230", "time/231", "time/232", "time/233", "time/234", "time/235", "time/236", "time/237", "time/238", "time/239", "time/24", "time/240", "time/241", "time/242", "x/.zarray", "x/.zattrs", "x/0", "y/.zarray", "y/.zattrs", "y/0"]
+tests = "National Water Model 3: rain"
+
+[[file]]
+name = "IDR-0066"
+path = "more/IDR-0066.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.5/idr0066/ExpA_VIP_ASLM_on.zarr"
+size = 23215075
+sha256 = "1df69a2178309aba7ef27623589cb88d490f24317ce7f06224f9e5e775cd43e2"
+parts = ["1/c/191/0/0", "1/zarr.json", "2/c/61/0/0", "2/c/62/0/0", "2/zarr.json", "3/c/16/0/0", "3/c/160/0/0", "3/c/161/0/0", "3/c/162/0/0", "3/c/163/0/0", "3/c/164/0/0", "3/c/165/0/0", "3/c/166/0/0", "3/c/167/0/0", "3/c/168/0/0", "3/c/169/0/0", "3/c/17/0/0", "3/zarr.json", "4/c/156/0/0", "4/c/157/0/0", "4/c/158/0/0", "4/c/159/0/0", "4/c/16/0/0", "4/c/160/0/0", "4/c/161/0/0", "4/c/162/0/0", "4/c/163/0/0", "4/c/164/0/0", "4/c/165/0/0", "4/c/166/0/0", "4/c/167/0/0", "4/c/168/0/0", "4/c/169/0/0", "4/c/17/0/0", "4/c/170/0/0", "4/c/171/0/0", "4/c/172/0/0", "4/c/173/0/0", "4/c/174/0/0", "4/c/175/0/0", "4/c/176/0/0", "4/c/177/0/0", "4/zarr.json", "5/c/163/0/0", "5/c/164/0/0", "5/c/165/0/0", "5/c/166/0/0", "5/c/167/0/0", "5/c/168/0/0", "5/c/169/0/0", "5/c/17/0/0", "5/c/170/0/0", "5/c/171/0/0", "5/c/172/0/0", "5/c/173/0/0", "5/c/174/0/0", "5/c/175/0/0", "5/c/176/0/0", "5/c/177/0/0", "5/c/178/0/0", "5/c/179/0/0", "5/c/18/0/0", "5/c/180/0/0", "5/c/181/0/0", "5/c/182/0/0", "5/c/183/0/0", "5/c/184/0/0", "5/zarr.json", "zarr.json"]
+tests = "OME-Zarr 0.5 with shards"
+
+[[file]]
+name = "IDR-v1-masks"
+path = "more/IDR-v1-masks.zarr"
+address = "https://livingobjects.ebi.ac.uk/idr/zarr/v0.1/6001237.zarr"
+size = 7189880
+sha256 = "d0dae283c6f5d1fcf2a24e96260204a377eb3914b05747edcee6cb23f85e1bae"
+parts = [".zattrs", ".zgroup", "0/.zarray", "0/0.2.18.0.0", "0/0.2.19.0.0", "2/.zarray", "2/0.0.10.0.0", "2/0.0.11.0.0", "2/0.0.12.0.0", "2/0.0.13.0.0", "2/0.0.14.0.0", "2/0.0.15.0.0", "2/0.0.16.0.0", "2/0.0.17.0.0", "2/0.0.18.0.0", "2/0.0.19.0.0", "2/0.0.2.0.0", "2/0.0.20.0.0", "2/0.0.21.0.0", "2/0.0.22.0.0", "2/0.0.23.0.0", "2/0.0.24.0.0", "2/0.0.25.0.0", "2/0.0.26.0.0", "2/0.0.27.0.0", "2/0.0.28.0.0", "2/0.0.29.0.0", "2/0.0.3.0.0", "2/0.0.30.0.0", "2/0.0.31.0.0", "4/.zarray", "4/0.0.0.0.0", "4/0.0.1.0.0", "4/0.0.10.0.0", "4/0.0.11.0.0", "4/0.0.12.0.0", "4/0.0.13.0.0", "4/0.0.14.0.0", "4/0.3.29.0.0", "4/0.3.3.0.0", "4/0.3.30.0.0", "4/0.3.31.0.0", "4/0.3.32.0.0", "4/0.3.33.0.0", "4/0.3.34.0.0", "4/0.3.35.0.0", "4/0.3.36.0.0", "4/0.3.37.0.0", "4/0.3.38.0.0", "4/0.3.4.0.0", "4/0.3.5.0.0", "4/0.3.6.0.0", "4/0.3.7.0.0", "4/0.3.8.0.0", "4/0.3.9.0.0", "labels/.zattrs", "labels/.zgroup", "labels/masks/.zattrs", "labels/masks/.zgroup", "labels/masks/0/.zarray", "labels/masks/0/0.0.3.1.2", "labels/masks/0/0.0.3.1.3", "labels/masks/0/0.0.3.2.0", "labels/masks/0/0.0.3.2.1", "labels/masks/0/0.0.3.2.2", "labels/masks/0/0.0.3.2.3", "labels/masks/0/0.0.3.3.0", "labels/masks/0/0.0.3.3.1", "labels/masks/0/0.0.3.3.2", "labels/masks/0/0.0.3.3.3", "labels/masks/0/0.0.3.4.0", "labels/masks/0/0.0.3.4.1", "labels/masks/0/0.0.3.4.2", "labels/masks/0/0.0.3.4.3", "labels/masks/0/0.0.3.5.0", "labels/masks/0/0.0.3.5.1", "labels/masks/0/0.0.3.5.2", "labels/masks/0/0.0.3.5.3", "labels/masks/0/0.0.3.6.0", "labels/masks/0/0.0.3.6.1", "labels/masks/0/0.0.3.6.2", "labels/masks/0/0.0.3.6.3", "labels/masks/0/0.0.3.7.0", "labels/masks/0/0.0.3.7.1", "labels/masks/4/.zarray", "labels/masks/4/0.0.0.0.0", "labels/masks/4/0.0.0.1.0", "labels/masks/4/0.0.1.0.0", "labels/masks/4/0.0.1.1.0", "masks/.zattrs", "masks/.zgroup", "masks/0/.zarray", "masks/0/.zattrs", "masks/0/0.0.18.0.0", "masks/0/0.0.19.0.0", "masks/0/0.0.20.0.0", "masks/0/0.0.21.0.0", "masks/0/0.0.22.0.0", "masks/0/0.0.23.0.0", "masks/0/0.0.24.0.0", "masks/0/0.0.25.0.0", "masks/0/0.0.26.0.0", "masks/0/0.0.27.0.0", "masks/0/0.0.28.0.0", "masks/0/0.0.29.0.0", "masks/0/0.0.30.0.0", "masks/0/0.0.31.0.0", "masks/0/0.0.32.0.0", "masks/0/0.0.33.0.0", "masks/0/0.0.34.0.0", "masks/0/0.0.35.0.0", "masks/0/0.0.36.0.0", "masks/0/0.0.4.0.0", "masks/0/0.0.5.0.0", "masks/0/0.0.6.0.0", "masks/0/0.0.7.0.0", "masks/0/0.0.8.0.0"]
+tests = "OME-Zarr 0.1 with masks"

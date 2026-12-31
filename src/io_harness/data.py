@@ -66,6 +66,7 @@ class File:
     large: bool = False
     make: str | None = None
     of: tuple = ()
+    listed: str = "data.toml"  # where it and those that it is made of are
 
     @property
     def local(self):
@@ -86,11 +87,12 @@ def folder():
 def files(family, names=None, listed="data.toml"):
     """The files of a family with these names, or all of them. `listed` is "more.toml" for those of sweep.py."""
     entries = tomllib.loads((families.folder(family) / listed).read_text()).get("file", [])
-    lists = {"of", "parts"}
-    known = {
-        entry["name"]: File(family, **{key: tuple(value) if key in lists else value for key, value in entry.items()})
-        for entry in entries
-    }
+
+    def one(entry):
+        entry = {key: tuple(value) if key in ("of", "parts") else value for key, value in entry.items()}
+        return File(family, listed=listed, **entry)
+
+    known = {entry["name"]: one(entry) for entry in entries}
     if unknown := sorted(set(names or ()) - set(known)):
         raise KeyError(f"not among the files of {family}: {', '.join(unknown)}")
     return [known[name] for name in (known if names is None else names)]
@@ -157,7 +159,7 @@ def fetch(file):
             return
         part = file.local.with_name(file.local.name + ".part")
         if file.make:
-            for source in files(file.family, file.of):
+            for source in files(file.family, file.of, file.listed):
                 fetch(source)
             _make(file, part)
         else:
@@ -182,7 +184,7 @@ def _make(file, part):
         shutil.rmtree(part)
     part.unlink(missing_ok=True)
     python = environments.for_making(file.family)
-    sources = [str(source.local) for source in files(file.family, file.of)]
+    sources = [str(source.local) for source in files(file.family, file.of, file.listed)]
     run = "import sys; from io_harness import family; name, make, *paths = sys.argv[1:]; "
     run += "getattr(family.module(name, 'make'), make)(*paths)"
     command = [python, "-P", "-c", run, file.family, file.make, str(part), *sources]

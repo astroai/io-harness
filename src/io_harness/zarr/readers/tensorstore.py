@@ -2,6 +2,7 @@
 
 import json
 import os
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -33,10 +34,14 @@ class Reader(contract.Reader):
         return ts.Context({"cache_pool": {"total_bytes_limit": keep}, "data_copy_concurrency": limits})
 
     def open(self, path, name, keep):
-        version = "zarr3" if Path(path, name, "zarr.json").exists() else "zarr"
+        is_zip = str(path).endswith(".zip")
+        folder = zipfile.Path(path) / name if is_zip else Path(path, name)
+        version = "zarr3" if (folder / "zarr.json").exists() else "zarr"
+        if version == "zarr" and not (folder / ".zarray").exists():
+            raise FileNotFoundError(str(folder))
         place = {"driver": "file", "path": f"{path}/{name}/"}
-        if version == "zarr" and not Path(path, name, ".zarray").exists():
-            raise FileNotFoundError(place["path"])
+        if is_zip:
+            place = {"driver": "zip", "base": {"driver": "file", "path": str(path)}, "path": f"{name}/"}
         return self._opened(version, place, keep)
 
     def _opened(self, version, place, keep=0):

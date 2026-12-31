@@ -16,6 +16,8 @@ class Reader(contract.Reader):
     # Maps of the file make parts of arrays without compression fast. What the tags mean is not asked for, and packages
     # for it are missing, of which the library would warn.
     def _opened(self, path, is_mapped=False):
+        if isinstance(path, str) and path.endswith(".fits"):
+            raise NotImplementedError("ASDF inside FITS")
         return asdf.open(path, memmap=is_mapped, ignore_unrecognized_tag=True, ignore_missing_extensions=True)
 
     def _at(self, file, name):
@@ -32,11 +34,14 @@ class Reader(contract.Reader):
                 for name, one in self._all(file).items()
             }
 
-    def tree(self, path):
+    def _yaml(self, path):
         return asdf.util.load_yaml(path, tagged=True)
 
+    def tree(self, path):
+        return self._yaml(path)
+
     def tags(self, path):
-        found = trees.everything(asdf.util.load_yaml(path, tagged=True))
+        found = trees.everything(self._yaml(path))
         return {name: one._tag for name, one in sorted(found, key=lambda pair: pair[0]) if getattr(one, "_tag", None)}
 
     def values(self, path, names):
@@ -129,7 +134,7 @@ def _is_array(thing):
 
 
 def _named(dtype):
-    return "records" if dtype.names else "text" if dtype.kind in "SU" else str(dtype.newbyteorder("="))
+    return "records" if dtype.kind == "V" else "text" if dtype.kind in "SU" else str(dtype.newbyteorder("="))
 
 
 def _plain(found):
@@ -138,7 +143,7 @@ def _plain(found):
 
 def _any(array):
     kind = array.dtype
-    return _columns(array[...]) if kind.names else _texts(array[...]) if kind.kind in "SU" else _plain(array)
+    return _columns(array[...]) if kind.kind == "V" else _texts(array[...]) if kind.kind in "SU" else _plain(array)
 
 
 def _texts(found):

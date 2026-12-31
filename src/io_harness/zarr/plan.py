@@ -9,16 +9,15 @@ from pathlib import Path
 import zarr
 
 from io_harness import plans
-from io_harness.zarr.readers.zarr import _named
+from io_harness.zarr.readers.zarr import _named, store_of
 
 
 def questions(path, chance):
     zarr.config.set({"array.rectilinear_chunks": True})
     yield {"title": "all arrays", "ask": "about"}
     yield {"title": "all attributes", "ask": "attributes"}
-    found = [
-        (name, one) for name, one in zarr.open_group(path, mode="r").members(max_depth=None) if hasattr(one, "shape")
-    ]
+    members = zarr.open_group(store_of(path), mode="r").members(max_depth=None)
+    found = [(name, one) for name, one in members if hasattr(one, "shape")]
     for name, array in plans.of_each_kind(chance, sorted(found, key=lambda one: one[0]), _kind):
         yield from _about(Path(path) / name, name, array, chance)
 
