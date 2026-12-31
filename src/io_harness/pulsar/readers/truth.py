@@ -11,7 +11,7 @@ from astropy.io import fits
 
 from io_harness import server
 from io_harness.arrays import native
-from io_harness.pulsar import contract, sigproc
+from io_harness.pulsar import contract, sigproc, voltages
 
 NUMBERS = {8: "u1", 16: "<u2", 32: "<f4"}
 KINDS = {"L": "S1", "A": "S1", "B": "u1", "I": ">i2", "J": ">i4", "K": ">i8", "E": ">f4", "D": ">f8"}
@@ -22,6 +22,8 @@ class Reader(contract.Reader):
     libraries = ("astropy", "numpy")
 
     def about(self, path):
+        if one := plain(path):
+            return one.about()
         if sigproc.is_one(path):
             header, start = sigproc.header(path)
             across = header["nchans"] * header.get("nifs", 1) * header["nbits"] // 8
@@ -42,6 +44,8 @@ class Reader(contract.Reader):
         }
 
     def samples(self, path):
+        if one := plain(path):
+            return native(one.window(0, one.shape[0]))
         if sigproc.is_one(path):
             return self.window(path, 0, None)
         table = Table(path)
@@ -49,6 +53,8 @@ class Reader(contract.Reader):
         return native(found.reshape(-1, *found.shape[2:]) if table.is_search else found)
 
     def window(self, path, start, n):
+        if one := plain(path):
+            return native(one.window(start, n))
         if not sigproc.is_one(path):
             table = Table(path)
             return native(table.window(start, n, table.numbers))
@@ -66,6 +72,8 @@ class Reader(contract.Reader):
         return native(found.reshape(-1, *shape))
 
     def scaled(self, path, start, n, weighted):
+        if one := plain(path):
+            return one.scaled(start, n)
         if sigproc.is_one(path):
             return self.window(path, start, n).astype("f4")
         table = Table(path)
@@ -110,6 +118,33 @@ class Reader(contract.Reader):
     def write(self, path, numbers, bits, about):
         sigproc.write(path, numbers, bits, about)
         return path
+
+
+# ---- files whose numbers only have to be found ----
+
+
+def plain(path):
+    """Voltages, or a filterbank in HDF5, or None for the other formats."""
+    if voltages.kind(path):
+        return voltages.open_(path)
+    with open(path, "rb") as file:
+        return Filterbank(path) if file.read(4) == b"\x89HDF" else None
+
+
+class Filterbank(voltages.Voltages):
+    """What Breakthrough Listen writes in HDF5: the header of SIGPROC as attributes of the dataset `data`."""
+
+    def __init__(self, path):
+        import h5py
+        import hdf5plugin  # noqa: F401
+
+        self.numbers = h5py.File(path)["data"]
+        said = self.numbers.attrs
+        self.shape, self.bits, self.step = list(self.numbers.shape), int(said["nbits"]), float(said["tsamp"])
+        self.frequencies = said["fch1"] + said["foff"] * np.arange(self.shape[2])
+
+    def window(self, start, n):
+        return self.numbers[start : start + n]
 
 
 # ---- PSRFITS ----

@@ -1,0 +1,536 @@
+[[file]]
+name = "Wideband-correlator"
+path = "more/Wideband-correlator.dzT"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55592103"
+size = 570240
+sha256 = "721afccca0ab75768d7a0708327dd71b7286f7546f38c374bf03300da4a3b775"
+tests = "PPTA: the wide-band correlator of Parkes, 2004"
+
+[[file]]
+name = "PDFB1-calibrator"
+path = "more/PDFB1-calibrator.dzT"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55604436"
+size = 1105920
+sha256 = "eb6647ae113250fe1dacd5f80bcba8ac98130fe7f4bce31d1ccf3da845c3c6aa"
+tests = "PPTA: a calibrator with the first digital filterbank"
+
+[[file]]
+name = "CPSR2-n"
+path = "more/CPSR2-n.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55544534"
+size = 2171520
+sha256 = "e4129ea25b9741d9b977211f87acb2ac61b40adcd3bdb9cf3c52cbe445c48210"
+tests = "PPTA: CPSR2, folded pulses by PSRCHIVE"
+
+[[file]]
+name = "PDFB1"
+path = "more/PDFB1.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55553841"
+size = 607680
+sha256 = "b014d2d3395e7720dcf6422a838a77ae4d1f6b94bed750135a5336f80a84f10a"
+tests = "PPTA: the first digital filterbank"
+
+[[file]]
+name = "Wideband-profile"
+path = "more/Wideband-profile.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55561508"
+size = 596160
+sha256 = "5fd52ca13a734077f3fc5d8e6d50a70fb688bdde7c45c5e395e175be3cb40eab"
+tests = "the same instrument, calibrated"
+
+[[file]]
+name = "CPSR2-m"
+path = "more/CPSR2-m.dzT"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55601894"
+size = 1085760
+sha256 = "ea95508cc46e548bc4db82cc38cc8c577e7a02ed8c5e0a705f6aa058cd2670bd"
+tests = "PPTA: CPSR2 of Parkes, a calibrator"
+
+[[file]]
+name = "PDFB2"
+path = "more/PDFB2.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55547295"
+size = 2191680
+sha256 = "cc82d4dfcfc0a81a7403f6c9dfa0db26bd1918b1c04621cc41385964232b3458"
+tests = "PPTA: the second digital filterbank"
+
+[[file]]
+name = "PDFB2-calibrator"
+path = "more/PDFB2-calibrator.dzT"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55593706"
+size = 8478720
+sha256 = "746f8c00c56812f4120244dd31a8b913e25733a5244be338abf041e7b0e9af4a"
+tests = "PPTA: a calibrator with it"
+
+[[file]]
+name = "PDFB3"
+path = "more/PDFB3.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55556130"
+size = 624960
+sha256 = "1fb3bd07fcbbfd4de321dbdf86b98fe62f809169f6317948f99b2ca3f121d10a"
+tests = "PPTA: the third digital filterbank"
+
+[[file]]
+name = "CASPSR"
+path = "more/CASPSR.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55546128"
+size = 2160000
+sha256 = "8bcb36802f9f221290a5c1742c4c0b086fcaeea9768af5874efa7c3531bd941d"
+tests = "PPTA: CASPSR"
+
+[[file]]
+name = "PDFB4"
+path = "more/PDFB4.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55555024"
+size = 2188800
+sha256 = "7522b85a2d40cc160a8b1572638d2a69260fece6db721b24a89b971383a36472"
+tests = "PPTA: the fourth digital filterbank"
+
+[[file]]
+name = "PPTA-template"
+path = "more/PPTA-template.std"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55588052"
+size = 60480
+sha256 = "a081352c49bbd6476a6f4802ca57a8727b9e961c857d009cc6d2c5c142b2f874"
+tests = "PPTA: the standard profile of a pulsar"
+
+[[file]]
+name = "PDFB3-calibrator"
+path = "more/PDFB3-calibrator.dzT"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55596603"
+size = 2162880
+sha256 = "6b04367cce0c3a74ba481874f453d1856d02387605e9c966b35ac058ad8bada1"
+tests = "PPTA: a calibrator with it"
+
+[[file]]
+name = "CASPSR-calibrator"
+path = "more/CASPSR-calibrator.dzT"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55598994"
+size = 2134080
+sha256 = "b59cfd2df17021e99b2cd8da5332b76f34539a08ad8fe0fc8772db3069c98500"
+tests = "PPTA: a calibrator with it"
+
+[[file]]
+name = "PDFB4-calibrator"
+path = "more/PDFB4-calibrator.dzT"
+address = "https://data.csiro.au/dap/ws/v2/collections/41824/data/55596707"
+size = 8478720
+sha256 = "70e933eacab96bc394e11ee5a4d60a6be65ccb73896f8a9ced083102a88d3e4e"
+tests = "PPTA: a calibrator with it"
+
+[[file]]
+name = "CPSR2-average"
+path = "more/CPSR2-average.dzTif4"
+address = "https://data.csiro.au/dap/ws/v2/collections/59450/data/65530323"
+size = 72000
+sha256 = "638f501e07accd942012c72f9919f5f4733d4e0a0916670891c21196fc519cdf"
+tests = "PPTA: Stokes I in 4 channels"
+
+[[file]]
+name = "PDFB1-average"
+path = "more/PDFB1-average.dzTpf4"
+address = "https://data.csiro.au/dap/ws/v2/collections/59450/data/65596729"
+size = 63360
+sha256 = "30a51d084ba82b0cb104fdf9a29919d78999998b0f2b9397a9c4afb1e65a24c3"
+tests = "PPTA: 4 polarizations in 4 channels"
+
+[[file]]
+name = "Wideband-zapped"
+path = "more/Wideband-zapped.zap"
+address = "https://data.csiro.au/dap/ws/v2/collections/59450/data/65549124"
+size = 201600
+sha256 = "8a326fdbf2c4f4f609e55cf2413697d6586452ab8c48263c29f615734f442056"
+tests = "PPTA: with channels of weight 0"
+
+[[file]]
+name = "UWL-band"
+path = "more/UWL-band.Tpf4"
+address = "https://data.csiro.au/dap/ws/v2/collections/59450/data/65513476"
+size = 74880
+sha256 = "5600dfb17cee3531c5c5d8a9bcf5f27c0353a424a87ffa4119dfc1367c70a495"
+tests = "PPTA: one band of it"
+
+[[file]]
+name = "PDFB1-zapped"
+path = "more/PDFB1-zapped.zap"
+address = "https://data.csiro.au/dap/ws/v2/collections/59450/data/65539457"
+size = 601920
+sha256 = "6464376fcd795375158a4d981f28bcb59877f875ea1bdde733c9e0d8eaaf3c70"
+tests = "PPTA: with channels of weight 0"
+
+[[file]]
+name = "Parkes-1bit-short"
+path = "more/Parkes-1bit-short.sf"
+address = "https://data.csiro.au/dap/ws/v2/collections/78701/data/103888286"
+size = 944640
+sha256 = "ca146e45b0c836a0f3c3b559153c3ec93c0f1d3c981099f0b9635bb6fdf4475e"
+tests = "Parkes in 2007: a search with the analogue filterbank, a short file"
+
+[[file]]
+name = "UWL-416"
+path = "more/UWL-416.f416"
+address = "https://data.csiro.au/dap/ws/v2/collections/59450/data/65526180"
+size = 20623680
+sha256 = "9f15751beb89267beb63d482ab3480ba6eb6b844158cf456528d187ab05e1090"
+tests = "PPTA: the ultra-wideband receiver, 416 channels"
+
+[[file]]
+name = "UWL-calibrator"
+path = "more/UWL-calibrator.cf"
+address = "https://data.csiro.au/dap/ws/v2/collections/79835/data/107628300"
+size = 27463680
+sha256 = "c8e0f6dec9d76ead91800ead6a2ea9831fdf9edb69507b6546f5e16abad60d40"
+tests = "Parkes in December 2026: a raw calibrator of the ultra-wideband receiver"
+
+[[file]]
+name = "UWL-times"
+path = "more/UWL-times.T"
+address = "https://data.csiro.au/dap/ws/v2/collections/59450/data/65513423"
+size = 27475200
+sha256 = "a631c5c518c51a7a73e2277f16c6946eb5c270c2c580a634d50a53084d49ea5a"
+tests = "PPTA: the ultra-wideband receiver, one subintegration"
+
+[[file]]
+name = "Parkes-2012"
+path = "more/Parkes-2012.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/78067/data/103807361"
+size = 8602560
+sha256 = "7945e482bd519756ed552a1644f5eada0db992a6865e4ab0b43d9af506bec40d"
+tests = "Parkes in 2012: raw folded pulses"
+
+[[file]]
+name = "Parkes-2012-calibrator"
+path = "more/Parkes-2012-calibrator.cf"
+address = "https://data.csiro.au/dap/ws/v2/collections/78068/data/103807392"
+size = 21098880
+sha256 = "6962e9d9307f55ab0c8561fb0296ca2a67aca73530b94c5638c297100f490627"
+tests = "Parkes in 2012: a raw calibrator"
+
+[[file]]
+name = "UWL-raw"
+path = "more/UWL-raw.rf"
+address = "https://data.csiro.au/dap/ws/v2/collections/79139/data/104360198"
+size = 27472320
+sha256 = "930176b48bba5a677e5419a7a396c12d61a785b42dfbaa7878a86d6af4259fe9"
+tests = "Parkes in November 2026: raw folded pulses"
+
+[[file]]
+name = "B1822"
+path = "more/B1822.fits"
+address = "https://zenodo.org/api/records/18497372/files/B1822-09_650MHz_total.fits/content"
+size = 34560
+sha256 = "6f603ff5b5330239c4528eb8053a0e072a8a666badff595953ed441c98d73a5a"
+tests = "GMRT or Lovell: a profile"
+
+[[file]]
+name = "Vela-S49021"
+path = "more/Vela-S49021.sf"
+address = "https://zenodo.org/api/records/22848961/files/S49021_1.sf/content"
+size = 1710720
+sha256 = "4b5db9e591e6c87855311dcb47abe701e2b39c47267b1cf8de599fa28ee7f25b"
+tests = "Vela with 1 bit"
+
+[[file]]
+name = "Vela-S53006"
+path = "more/Vela-S53006.sf"
+address = "https://zenodo.org/api/records/22848961/files/S53006_1.sf/content"
+size = 377280
+sha256 = "4b95e8aa4d9065fb275dc40e29cc537e17baed07017a5e537cb8f3cc9df75a0f"
+tests = "Vela with 1 bit"
+
+[[file]]
+name = "ASKAP-FRB180128"
+path = "more/ASKAP-FRB180128.fil"
+address = "https://data.csiro.au/dap/ws/v2/collections/36589/data/53014704"
+size = 3844242
+sha256 = "bf02b5b6d22135399c05aa02efbe802b0ef6d85e3a512ca1b9578e701d62b26e"
+tests = "ASKAP: a cutout around a burst"
+
+[[file]]
+name = "ASKAP-FRB180924"
+path = "more/ASKAP-FRB180924.fil"
+address = "https://data.csiro.au/dap/ws/v2/collections/40341/data/54783003"
+size = 26880433
+sha256 = "a619b08cdc72ba306acce1c6be4a1cce4cf63a9b1bdc8dcd35e7525ec4a8bf16"
+tests = "ASKAP: a fast radio burst, SIGPROC"
+
+[[file]]
+name = "ASKAP-FRB180924-beam"
+path = "more/ASKAP-FRB180924-beam.fil"
+address = "https://data.csiro.au/dap/ws/v2/collections/40341/data/54782954"
+size = 26880433
+sha256 = "1c146e74a1776f0edc3b2b622aca2f4b92a23e7b73a51b7fdadfb7063126cacc"
+tests = "ASKAP: another beam"
+
+[[file]]
+name = "MeerKAT-IB"
+path = "more/MeerKAT-IB.ar"
+address = "https://zenodo.org/api/records/12723577/files/IBpulsar.ar/content"
+size = 6393600
+sha256 = "5be95cd3f245f1f8b97338e6099476a4d1465d52f80fab6c5a8b72e822818393"
+tests = "MeerKAT: another program"
+
+[[file]]
+name = "MeerKAT-LMC2"
+path = "more/MeerKAT-LMC2.ar"
+address = "https://zenodo.org/api/records/17448375/files/PSRJ0454-6927.ar/content"
+size = 6393600
+sha256 = "78f0d2a99162516e21706f201c7d6efb7045229245e09fb76c5064ede4256eb8"
+tests = "MeerKAT: a pulsar in the Large Magellanic Cloud"
+
+[[file]]
+name = "MeerKAT-LMC"
+path = "more/MeerKAT-LMC.ar"
+address = "https://zenodo.org/api/records/12723577/files/PSRJ0518-6939.ar/content"
+size = 6393600
+sha256 = "4b52c3daa0dfd8f7648c6822dda22c8aabaece475337d924eaf0f00a9f24723f"
+tests = "MeerKAT: a pulsar in the Large Magellanic Cloud"
+
+[[file]]
+name = "Vela-S50704"
+path = "more/Vela-S50704.sf"
+address = "https://zenodo.org/api/records/22848961/files/S50704_1.sf/content"
+size = 14106240
+sha256 = "554b98e2e6b0cf53a8a8d81641eda6ff366ef48b4db2ff21202cabca69957b50"
+tests = "Vela with 1 bit"
+
+[[file]]
+name = "Vela-S43101"
+path = "more/Vela-S43101.sf"
+address = "https://zenodo.org/api/records/22848961/files/S43101_10.sf/content"
+size = 18999360
+sha256 = "8a75a22392ecdf7d65a4c50439b37364e5f9b8c6d8fced66dc7ad0d6cb1f4efd"
+tests = "Vela with 1 bit"
+
+[[file]]
+name = "FRB20190520B-L"
+path = "more/FRB20190520B-L.ar"
+address = "https://zenodo.org/api/records/7339930/files/frb20190520b_gbt_lband_59109.855793956.ar/content"
+size = 67331520
+sha256 = "df16859c27138a4a6405f4349d17d65275a2b7ed88b931231ab39b69066c72fe"
+tests = "Green Bank: a burst, folded by DSPSR"
+
+[[file]]
+name = "FRB20190520B-C"
+path = "more/FRB20190520B-C.pazi"
+address = "https://zenodo.org/api/records/7339930/files/frb20190520b_gbt_cband_59106.8939062428.calib.pazi/content"
+size = 101249280
+sha256 = "363ae67a8e83d5015e729c58c9280be3dd7e3db00fd7f60a83071bff8092cd27"
+tests = "Green Bank: a burst, calibrated"
+
+[[file]]
+name = "GBT-2019"
+path = "more/GBT-2019.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT19B_999_105/blc53_blp13/guppi_58797_47978_NGC2683_0138.gpuspec.0001.h5"
+size = 17419574
+sha256 = "dd7797db8240a7c908c358c84c8c75ef0c78ad95a788d4bac6b5710a33fba11f"
+tests = "HDF5 of Breakthrough Listen: NGC 2683, fine in time"
+
+[[file]]
+name = "GBT-2016"
+path = "more/GBT-2016.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT16A_999_54/holding/spliced_blc0001020304050607_2bit_guppi_57440_25132_NGC3741_0031.gpuspec.0002.h5"
+size = 28887410
+sha256 = "8b64b79decfd394d60b9c6668410e10a3237626f7d2cded89a7f17a2415edd19"
+tests = "HDF5 of Breakthrough Listen: NGC 3741, 2 bits in the raw file"
+
+[[file]]
+name = "GBT-2017-Oumuamua"
+path = "more/GBT-2017-Oumuamua.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT17B_999_97/holding/blc03_guppi_58117_80147_OUMUAMUA_0032.gpuspec.0002.h5"
+size = 50471544
+sha256 = "db1473398f9cf0a44a453de2acdc51fc308bfc48268f0d6ca7affaeaa2a4129d"
+tests = "HDF5 of Breakthrough Listen: the first visitor from another star"
+
+[[file]]
+name = "GBT-2018"
+path = "more/GBT-2018.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT18B_999_100/blc43/blc43_guppi_58508_22526_HIP35687_0012.gpuspec.0002.h5"
+size = 50624528
+sha256 = "e09ae3ecebf456588153ece27359df070f202853b05aa6ad66cc83ccd9051393"
+tests = "HDF5 of Breakthrough Listen: a nearby star, fine in frequency"
+
+[[file]]
+name = "GBT-2021"
+path = "more/GBT-2021.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT21A_996_52/blc27/blc27_guppi_59418_81743_3C196_0023.rawspec.0002.h5"
+size = 19970550
+sha256 = "1fb3e2c2f6e26ebe0ef461207c6a23d197b962da8af7e9afc954080eed849cd4"
+tests = "HDF5 of Breakthrough Listen: the calibrator 3C 196"
+
+[[file]]
+name = "GBT-2019-TESS"
+path = "more/GBT-2019-TESS.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT19B_999_123/blc56_blp06/blc46_guppi_58833_69402_TIC92677094_0090.gpuspec.0002.h5"
+size = 50224456
+sha256 = "8f93ff4a55b8b8f98fc322b37db5fd91b652e8c3480affc348c5caa85326c622"
+tests = "HDF5 of Breakthrough Listen: a planet of TESS"
+
+[[file]]
+name = "GBT-2018-8bit"
+path = "more/GBT-2018-8bit.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT18B_999_21/holding/spliced_blc0001020304050607_guppi_58370_85829_DIAG_PSR_J1746-2850_0055.gpuspec.8.0001.h5"
+size = 98914541
+sha256 = "df6bf7ae532e5205393a3a4ecc98e5413cd84926692ddee7fb7b39fbd846ec05"
+tests = "HDF5 of Breakthrough Listen: a pulsar near the centre of the Galaxy, with 8 bits"
+
+[[file]]
+name = "GBT-2021-bad"
+path = "more/GBT-2021-bad.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT21B_999_54/blc55_blp15/blc55_guppi_59876_56632_PSR_B0355%2B54_0010.rawspec.0002.h5.badchunk"
+size = 49981551
+sha256 = "abfd810bf2c35382dcc8d11b62d6170eeebe69198743b9293659ca79d9e3e3c6"
+tests = "HDF5 of Breakthrough Listen: B0355+54, a file that its archive calls one with a bad chunk"
+
+[[file]]
+name = "GBT-2020"
+path = "more/GBT-2020.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT20B_999_12/blc44_blp04/blc44_guppi_59097_77038_TIC4897275_0039.rawspec.0002.h5"
+size = 49999400
+sha256 = "d15d46aeaff82d51cbac5d1ea6db2f464d11634b7b1ac11a20f2bb22cbca7801"
+tests = "HDF5 of Breakthrough Listen: a planet of TESS, by another program"
+
+[[file]]
+name = "GBT-2023"
+path = "more/GBT-2023.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT23B_999_08/blc02_blp02/blc02_guppi_60277_06751_3C147_0017.rawspec.0002.h5"
+size = 20668242
+sha256 = "b64d1a9c3552d8c8174f966c06822a2294cde27fba5990aa9dbfa30f4fc9bc7b"
+tests = "HDF5 of Breakthrough Listen: the calibrator 3C 147"
+
+[[file]]
+name = "GBT-2022"
+path = "more/GBT-2022.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT22B_999_14/blc75_blp35/blc75_guppi_59869_32860_HIP6292_0020.rawspec.0002.h5"
+size = 52435224
+sha256 = "b3304b72c245753ca10d5d6890799888038532aa898f5806648fd23c790c95fe"
+tests = "HDF5 of Breakthrough Listen: a nearby star"
+
+[[file]]
+name = "DADA-Effelsberg"
+path = "more/sample.dada"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample.dada"
+tests = "voltages of baseband's samples"
+
+[[file]]
+name = "GBT-2024"
+path = "more/GBT-2024.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT24B_999_14/blc36_blp36/guppi_60625_82354_TIC229490898_0103.rawspec.0001.h5"
+size = 12695934
+sha256 = "9ab7a165b0a748a7fb486e34f23bfec68dfef374d7e2107be4117f05b00225e6"
+tests = "HDF5 of Breakthrough Listen: a planet of TESS, fine in time"
+
+[[file]]
+name = "DADA-MeerKAT"
+path = "more/sample_meerkat.dada"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_meerkat.dada"
+tests = "heaps of MeerKAT"
+
+[[file]]
+name = "GUPPI-Arecibo"
+path = "more/sample_puppi.raw"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_puppi.raw"
+tests = "voltages of PUPPI, with overlaps"
+
+[[file]]
+name = "VDIF-EDV3"
+path = "more/sample.vdif"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample.vdif"
+tests = "8 threads of the VLBA"
+
+[[file]]
+name = "GBT-2025"
+path = "more/GBT-2025.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT25B_999_25/blc25_blp05/guppi_61056_28208_TIC302419660_0094.rawspec.0000.h5"
+size = 23227506
+sha256 = "5ea48abd4571c2ae969ccfd095400e6fde603befa9f533712bb0a50bd5ec76b1"
+tests = "HDF5 of Breakthrough Listen: a planet of TESS, very fine in frequency"
+
+[[file]]
+name = "VDIF-ARO"
+path = "more/sample_arochime.vdif"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_arochime.vdif"
+tests = "the CHIME backend at ARO"
+
+[[file]]
+name = "VDIF-one-bit"
+path = "more/sample_bps1.vdif"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_bps1.vdif"
+tests = "1 bit"
+
+[[file]]
+name = "VDIF-VLBI"
+path = "more/sample_vlbi.vdif"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_vlbi.vdif"
+tests = "another VLBI recording"
+
+[[file]]
+name = "VDIF-MWA"
+path = "more/sample_mwa.vdif"
+address = "https://files.pythonhosted.org/packages/ff/f9/1f05dbb7591386ac3157c5088b90d29e636ebd97a05a6efdea87fd0c468f/baseband-4.3.0.tar.gz"
+size = 2074951
+sha256 = "b9004e1cb9b44539cfb8982db8de3607d868761bae7c5b2fa38bc48c5cfbeffb"
+unpack = true
+inside = "baseband/data/sample_mwa.vdif"
+tests = "voltages of the MWA"
+
+[[file]]
+name = "GBT-2026"
+path = "more/GBT-2026.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT26A_999_08/blc24_blp04/blc24_guppi_61106_38789_PSR_B2021%2B51_0011.rawspec.0002.h5"
+size = 51975840
+sha256 = "17e9de9bd10f7d4ece8b9b56ff1f74ae973cec7c0c4027655de13b85bf997200"
+tests = "HDF5 of Breakthrough Listen: the pulsar B2021+51"
+
+[[file]]
+name = "GBT-2023-time"
+path = "more/GBT-2023-time.h5"
+address = "https://bldata.berkeley.edu/pipeline/AGBT23B_999_08/blc03_blp03/blc03_guppi_60277_05083_MESSIER32_0011.rawspec.0001.h5"
+size = 119754383
+sha256 = "0f2f2a3da057745df0299dd742a0c1bfd93f55ff69c9474b61e6f1c8012baf4d"
+tests = "HDF5 of Breakthrough Listen: Messier 32, fine in time"
+
+[[file]]
+name = "Voyager"
+path = "more/Voyager.fil"
+address = "https://storage.googleapis.com/gbt_fil/voyager_f1032192_t300_v2.fil"
+size = 528482692
+sha256 = "7a7b26480eb06d50822afbac8e69b881c540ee63c8e6089a27ea11afdd5a030a"
+tests = "the signal of Voyager 1, a million channels with 32 bits"
+
+[[file]]
+name = "FRB20240304"
+path = "more/FRB20240304.dada"
+address = "https://zenodo.org/api/records/16990863/files/FRB20240304_cohdisp.dada/content"
+size = 200000000
+whole = 4097314816
+sha256 = "ea0f8ca830e56c36fe9b243e526a2647e8f06d6a9197afe7abd647f9415dfb1f"
+tests = "MeerKAT: the beginning of the voltages of a burst"
