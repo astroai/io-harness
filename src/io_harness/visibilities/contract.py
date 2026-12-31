@@ -2,7 +2,8 @@
 
 An observation has parts, which are numbered from 0. The rows of a part have the same frequencies and polarizations: a
 part of a Measurement Set of version 2 is one DATA_DESC_ID, one of version 4 is one of its members, where every time has
-a row for every baseline, and the other formats have one part. A row is one pair of antennas at one time.
+a row for every baseline, and one of UVFITS is a band (IF). UVH5 has one part. A row is one pair of antennas at one
+time.
 
 The quantities, in the convention of CASA whatever the format does:
 

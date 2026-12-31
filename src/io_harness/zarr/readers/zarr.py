@@ -4,6 +4,7 @@ import numcodecs.blosc
 import numpy as np
 import zarr
 from zarr.codecs import BloscCodec, ZstdCodec
+from zarr.storage import ZipStore
 
 from io_harness.arrays import native
 from io_harness.zarr import contract
@@ -13,6 +14,11 @@ CODECS = {
     "zstd": ZstdCodec(level=3),
     "blosc": BloscCodec(cname="lz4", clevel=5, shuffle="shuffle"),
 }
+
+
+def store_of(path):
+    """What the library opens: it does not know by itself that a file with this ending is a zip file."""
+    return ZipStore(path, mode="r") if str(path).endswith(".zip") else path
 
 
 class Reader(contract.Reader):
@@ -26,16 +32,16 @@ class Reader(contract.Reader):
         numcodecs.blosc.set_nthreads(n)
 
     def about(self, path):
-        found = zarr.open_group(path, mode="r").members(max_depth=None)
+        found = zarr.open_group(store_of(path), mode="r").members(max_depth=None)
         arrays = {name: one for name, one in found if isinstance(one, zarr.Array)}
         return {name: [list(one.shape), _named(one.dtype), _chunk(one)] for name, one in sorted(arrays.items())}
 
     def attributes(self, path):
-        store = zarr.open_group(path, mode="r")
+        store = zarr.open_group(store_of(path), mode="r")
         return {"": dict(store.attrs)} | {name: dict(one.attrs) for name, one in sorted(store.members(max_depth=None))}
 
     def open(self, path, name, keep):
-        return zarr.open_array(path, path=name, mode="r")
+        return zarr.open_array(store_of(path), path=name, mode="r")
 
     def array(self, path, name):
         return _plain(self.open(path, name, 0)[...])
@@ -48,7 +54,7 @@ class Reader(contract.Reader):
         return self.box(self.open(path, name, 0), start, stop)
 
     def together(self, path, names, rows):
-        store = zarr.open_group(path, mode="r")
+        store = zarr.open_group(store_of(path), mode="r")
         return {name: self.rows(store[name], rows) for name in names}
 
     def box(self, array, start, stop, step=None):

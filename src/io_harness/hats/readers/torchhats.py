@@ -66,9 +66,14 @@ class Reader(contract.Reader):
         """Fields that are nested come in one object, and here they are columns of their own."""
         found = {}
         for name, column in table.items():
-            if isinstance(column, th.Ragged):
-                lengths = column.offsets.diff()
-                found |= {f"{name}.{field}": Lists(values, lengths) for field, values in column.values.items()}
+            if hasattr(column, "items"):
+                found |= {f"{name}.{field}": one for field, one in column.items()}
+            elif isinstance(column, th.Ragged):
+                lengths, values = column.offsets.diff(), column.values
+                if hasattr(values, "items"):
+                    found |= {f"{name}.{field}": Lists(one, lengths) for field, one in values.items()}
+                else:
+                    found[name] = Lists(values, lengths)
             else:
                 found[name] = column
         return found

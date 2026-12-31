@@ -26,24 +26,28 @@ class Reader(contract.Reader):
 
     def about(self, path):
         data = self._data(path, read_data=False)
-        part = {
-            "rows": data.Nblts,
-            "frequencies": data.freq_array,
-            "polarizations": [NAMES[number] for number in data.polarization_array.tolist()],
-        }
-        return {"antennas": [name.split("\0")[0].strip() for name in data.telescope.antenna_names], "parts": [part]}
+        names = [NAMES[number] for number in data.polarization_array.tolist()]
+        parts = [
+            {"rows": data.Nblts, "frequencies": data.freq_array[_band(data, i)], "polarizations": names}
+            for i in range(data.Nspws)
+        ]
+        return {"antennas": [name.split("\0")[0].strip() for name in data.telescope.antenna_names], "parts": parts}
 
     def read(self, path, part, quantities):
         data = self._data(path)
+        band = _band(data, part)
         found = {
-            "vis": data.data_array,
-            "flags": data.flag_array,
-            "weights": data.nsample_array,
+            "vis": data.data_array[:, band],
+            "flags": data.flag_array[:, band],
+            "weights": data.nsample_array[:, band],
             "uvw": data.uvw_array,
         }
         return {quantity: found[quantity] for quantity in quantities}
 
     def channels(self, path, part, start, stop):
+        if part:
+            data = self._data(path)
+            return data.data_array[:, _band(data, part)][:, start:stop]
         return self._data(path, freq_chans=np.arange(start, stop)).data_array
 
     def finish(self, ask, answer):
@@ -54,3 +58,8 @@ class Reader(contract.Reader):
             return answer
         turn = {"vis": np.conj, "uvw": np.negative}
         return {quantity: turn.get(quantity, np.asarray)(array) for quantity, array in answer.items()}
+
+
+def _band(data, part):
+    """Where the channels of a band are, as it puts those of all bands into one array."""
+    return slice(None) if data.Nspws == 1 else data.flex_spw_id_array == data.spw_array[part]

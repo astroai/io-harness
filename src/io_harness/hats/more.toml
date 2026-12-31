@@ -1,0 +1,354 @@
+[[file]]
+name = "Movers"
+path = "more/Movers"
+address = "https://data.lsdb.io/hats/gaia_dr4_nss_vim_fl/gaia_dr4_nss_vim_fl"
+size = 964256
+sha256 = "4a3fcd3f10d2da6d0e7f926c3bce54a7f887c189a0e503f0fee151352c4d793c"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: movers by variability"
+
+[[file]]
+name = "Lenses"
+path = "more/Lenses"
+address = "https://data.lsdb.io/hats/gaia_dr4_vari_microlensing/gaia_dr4_vari_microlensing"
+size = 687927
+sha256 = "6198fa670e33799e72df2ec14cc38c7fd41eb55026f89fa66d47687c0d515722"
+parts = ["dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/Norder=1/Dir=0/Npix=3.parquet", "dataset/Norder=1/Dir=0/Npix=32.parquet", "dataset/Norder=1/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: microlensing"
+
+[[file]]
+name = "Transits"
+path = "more/Transits"
+address = "https://data.lsdb.io/hats/gaia_dr4_vari_planetary_transit/gaia_dr4_vari_planetary_transit"
+size = 111826
+sha256 = "d26bafebd7b7ab67e975c72f001c021349843a78d75f5c55babac7fa2ea85f06"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: planets in front of their stars"
+
+[[file]]
+name = "Companions"
+path = "more/Companions"
+address = "https://data.lsdb.io/hats/gaia_dr4_vari_compact_companion/gaia_dr4_vari_compact_companion"
+size = 1498902
+sha256 = "26487e1f7b34d42c32925c4889d3389f068738fe70eb21884c3516da44d47bf6"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: compact companions"
+
+[[file]]
+name = "Spectroscopic"
+path = "more/Spectroscopic"
+address = "https://data.lsdb.io/hats/gaia_dr4_nss_non_linear_spectro/gaia_dr4_nss_non_linear_spectro"
+size = 7180695
+sha256 = "ced706580f10939cf351ccb01de6a6fb52a66219421265177741b78c2c754bf7"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: trends of velocities"
+
+[[file]]
+name = "Young-stars"
+path = "more/Young-stars"
+address = "https://data.lsdb.io/hats/gaia_dr4_vari_yso/gaia_dr4_vari_yso"
+size = 10418588
+sha256 = "5a59b94ee80e6d1c29bb419e67aa668244894a5f54f9f19a4b5dc4ba9d3e6851"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: young stars"
+
+[[file]]
+name = "Multiple-orbits"
+path = "more/Multiple-orbits"
+address = "https://data.lsdb.io/hats/gaia_dr4_nss_multiple_orbits/gaia_dr4_nss_multiple_orbits"
+size = 15960584
+sha256 = "e9bb7869d96e7ff536186e1c1fd613cedda81c30020b5ea2d772f2ea7c733578"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: several orbits, with arrays"
+
+[[file]]
+name = "Flares"
+path = "more/Flares"
+address = "https://data.lsdb.io/hats/gaia_dr4_vari_flaring_star/gaia_dr4_vari_flaring_star"
+size = 40776433
+sha256 = "cdcc5f7294fe7b18446b8624d6442018bd7a9e0679f7662ba17adf50e70e75d8"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: flares"
+
+[[file]]
+name = "RR-Lyrae"
+path = "more/RR-Lyrae"
+address = "https://data.lsdb.io/hats/gaia_dr4_vari_rrlyrae/gaia_dr4_vari_rrlyrae"
+size = 63096714
+sha256 = "bc5e9a750e65fcc31f001cc9c97e068d63ff41e1edf04519c47ca556f42c0efd"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: RR Lyrae stars"
+
+[[file]]
+name = "Roman-injected"
+path = "more/Roman-injected"
+address = "https://data.lsdb.io/hats/roman_rapid_rally_injected_dia_source/roman_rapid_rally_injected_dia_source"
+size = 91800953
+sha256 = "289c392f0d284c571cab0a75949de504819da5dbb0b35342e9052825d81af492"
+parts = ["dataset/Norder=1/Dir=0/Npix=33.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Roman: stars that were put into images"
+
+[[file]]
+name = "Frame"
+path = "more/Frame"
+address = "https://data.lsdb.io/hats/gaia_dr4_gaia_crf4/gaia_dr4_gaia_crf4"
+size = 116166964
+sha256 = "7d25352c9431de3ae3623a2e5e874188caecb4c0351882b476173b19bae82387"
+parts = ["dataset/Norder=0/Dir=0/Npix=0.parquet", "dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=10.parquet", "dataset/Norder=0/Dir=0/Npix=11.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=3.parquet", "dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/Norder=0/Dir=0/Npix=5.parquet", "dataset/Norder=0/Dir=0/Npix=6.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/Norder=0/Dir=0/Npix=9.parquet", "dataset/_common_metadata", "dataset/_metadata", "hats.properties", "partition_info.csv"]
+tests = "Gaia DR4: the quasars of the reference frame"
+
+[[file]]
+name = "eROSITA-pixels"
+path = "more/eROSITA-pixels"
+address = "https://data.lsdb.io/hats/erosita/erass_dr1"
+size = 54712694
+sha256 = "68e797f380b75753af7193757f29d3489776ce77daf2c92e9874e45703163d00"
+parts = ["dataset/Norder=0/Dir=0/Npix=1.parquet", "dataset/Norder=0/Dir=0/Npix=2.parquet", "dataset/Norder=0/Dir=0/Npix=7.parquet", "dataset/Norder=1/Dir=0/Npix=16.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "4 of the 10 pixels of it"
+
+[[file]]
+name = "eROSITA"
+path = "more/eROSITA"
+make = "catalog"
+of = ["eROSITA-pixels"]
+tests = "eROSITA: X-ray sources"
+
+[[file]]
+name = "AGN-pixels"
+path = "more/AGN-pixels"
+address = "https://data.lsdb.io/hats/agndb/agndb_v1p0p1"
+size = 43461072
+sha256 = "4d86172113a685e59e1e31a6454ef186a66791121d1b0b383122ea15dff80e11"
+parts = ["dataset/Norder=1/Dir=0/Npix=6.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "1 of the 18 pixels of it"
+
+[[file]]
+name = "AGN"
+path = "more/AGN"
+make = "catalog"
+of = ["AGN-pixels"]
+tests = "a database of active galaxies"
+
+[[file]]
+name = "Rubin-PPDB-pixels"
+path = "more/Rubin-PPDB-pixels"
+address = "https://data.lsdb.io/hats/rubin_ppdb/dia_object_lc"
+size = 54803344
+sha256 = "f89f584fee77e13047e86c89b612e850ad7db4993b0e3d4894af5956e8c93d26"
+parts = ["dataset/Norder=1/Dir=0/Npix=25.parquet", "dataset/Norder=3/Dir=0/Npix=456.parquet", "dataset/Norder=3/Dir=0/Npix=462.parquet", "dataset/Norder=6/Dir=30000/Npix=34352.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "4 of the 34 pixels of it"
+
+[[file]]
+name = "Rubin-PPDB"
+path = "more/Rubin-PPDB"
+make = "catalog"
+of = ["Rubin-PPDB-pixels"]
+tests = "Rubin: light curves in alerts"
+
+[[file]]
+name = "Rubin-alerts-pixels"
+path = "more/Rubin-alerts-pixels"
+address = "https://data.lsdb.io/hats/rubin_alert_archive/rubin_alert_archive"
+size = 74954641
+sha256 = "edef2941ae2a41b06c0f01955e85f0f234ed8cc82d9a3ec4181315769d35936e"
+parts = ["dataset/Norder=3/Dir=0/Npix=765.parquet", "dataset/Norder=4/Dir=0/Npix=3044.parquet", "dataset/Norder=7/Dir=100000/Npix=109334.parquet", "dataset/Norder=7/Dir=160000/Npix=167935.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "4 of the 227 pixels of it"
+
+[[file]]
+name = "Rubin-alerts"
+path = "more/Rubin-alerts"
+make = "catalog"
+of = ["Rubin-alerts-pixels"]
+tests = "Rubin: the archive of alerts"
+
+[[file]]
+name = "Euclid-pixels"
+path = "more/Euclid-pixels"
+address = "https://data.lsdb.io/hats/euclid_q1/euclid_q1_merFinalCatalog"
+size = 75793601
+sha256 = "daeda6299ce611d2deeed6fabff8253ff54726d8ec09ba236615afca4ee901e1"
+parts = ["dataset/Norder=4/Dir=0/Npix=637.parquet", "dataset/Norder=4/Dir=0/Npix=958.parquet", "dataset/Norder=5/Dir=0/Npix=2558.parquet", "dataset/Norder=5/Dir=0/Npix=3837.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "4 of the 85 pixels of it"
+
+[[file]]
+name = "Euclid"
+path = "more/Euclid"
+make = "catalog"
+of = ["Euclid-pixels"]
+tests = "Euclid Q1, by an old hats-import"
+
+[[file]]
+name = "ALeRCE-pixels"
+path = "more/ALeRCE-pixels"
+address = "https://data.lsdb.io/hats/alerce/alerce"
+size = 66403966
+sha256 = "cc9dafc53ab6e6b9ee3f553143baf06843e26c11d6dd38723da6f2afc365efdf"
+parts = ["dataset/Norder=3/Dir=0/Npix=502.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "1 of the 113 pixels of it"
+
+[[file]]
+name = "ALeRCE"
+path = "more/ALeRCE"
+make = "catalog"
+of = ["ALeRCE-pixels"]
+tests = "ALeRCE: light curves of ZTF"
+
+[[file]]
+name = "DESI-pixels"
+path = "more/DESI-pixels"
+address = "https://data.lsdb.io/hats/desi/desi_dr1_zcat/desi_dr1_zcat"
+size = 78447908
+sha256 = "2b3988de6e0ff1c20b55ca778437532f329686ed8fdac68e1ca7f9ce71b188f0"
+parts = ["dataset/Norder=3/Dir=0/Npix=420.parquet", "dataset/Norder=3/Dir=0/Npix=463.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "2 of the 75 pixels of it"
+
+[[file]]
+name = "DESI"
+path = "more/DESI"
+make = "catalog"
+of = ["DESI-pixels"]
+tests = "DESI: redshifts"
+
+[[file]]
+name = "Distances-pixels"
+path = "more/Distances-pixels"
+address = "https://data.lsdb.io/hats/gaia_edr3_distances/gaia_edr3_distances"
+size = 91771072
+sha256 = "5ea9346b889199ee4db1bd2870c271ce42d1581b69ed9c5e04ec3635283c1d2c"
+parts = ["dataset/Norder=3/Dir=0/Npix=506.parquet", "dataset/Norder=3/Dir=0/Npix=535.parquet", "dataset/Norder=5/Dir=0/Npix=8320.parquet", "dataset/Norder=5/Dir=0/Npix=9946.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "4 of the 3243 pixels of it"
+
+[[file]]
+name = "Distances"
+path = "more/Distances"
+make = "catalog"
+of = ["Distances-pixels"]
+tests = "distances of Gaia EDR3, by hipscat-import"
+
+[[file]]
+name = "ZTF-14-pixels"
+path = "more/ZTF-14-pixels"
+address = "https://data.lsdb.io/hats/ztf_dr14/ztf_object"
+size = 93193138
+sha256 = "af3b4de4ed18642a5bb6e900fd994707037448e738c18de2c3d87d36a4229b28"
+parts = ["dataset/Norder=4/Dir=0/Npix=1263.parquet", "dataset/Norder=5/Dir=0/Npix=3600.parquet", "dataset/Norder=5/Dir=0/Npix=7226.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "3 of the 2352 pixels of it"
+
+[[file]]
+name = "ZTF-14"
+path = "more/ZTF-14"
+make = "catalog"
+of = ["ZTF-14-pixels"]
+tests = "ZTF DR14, by hipscat-import"
+
+[[file]]
+name = "HSC-pixels"
+path = "more/HSC-pixels"
+address = "https://data.lsdb.io/hats/hsc_pdr3/hsc_pdr3-forced-Y_10arcs"
+size = 67335634
+sha256 = "41b3dc7acd67b145f0b5598ec53dc87db78ce6cab2e57e872b1cc2e31ca3bdf7"
+parts = ["dataset/Norder=6/Dir=10000/Npix=17789.parquet", "dataset/Norder=6/Dir=10000/Npix=18780.parquet", "dataset/Norder=6/Dir=10000/Npix=19035.parquet", "dataset/Norder=6/Dir=20000/Npix=21882.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "4 of the 2058 pixels of it"
+
+[[file]]
+name = "HSC"
+path = "more/HSC"
+make = "catalog"
+of = ["HSC-pixels"]
+tests = "a margin of Hyper Suprime-Cam"
+
+[[file]]
+name = "2MASS-pixels"
+path = "more/2MASS-pixels"
+address = "https://data.lsdb.io/hats/two_mass/two_mass"
+size = 58316290
+sha256 = "5c58c537d329d18e2028c1c193cc553f87260b5fd9c23283371c680a870da9de"
+parts = ["dataset/Norder=2/Dir=0/Npix=82.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "1 of the 219 pixels of it"
+
+[[file]]
+name = "2MASS"
+path = "more/2MASS"
+make = "catalog"
+of = ["2MASS-pixels"]
+tests = "2MASS"
+
+[[file]]
+name = "Orbits-pixels"
+path = "more/Orbits-pixels"
+address = "https://data.lsdb.io/hats/gaia_dr4_nss_two_body_orbit/gaia_dr4_nss_two_body_orbit"
+size = 55861877
+sha256 = "7dada35279172f9b509760436492060181b466ecc741c87426ee30044155a252"
+parts = ["dataset/Norder=0/Dir=0/Npix=4.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "1 of the 12 pixels of it"
+
+[[file]]
+name = "Orbits"
+path = "more/Orbits"
+make = "catalog"
+of = ["Orbits-pixels"]
+tests = "Gaia DR4: orbits of two bodies"
+
+[[file]]
+name = "SDSS-spectra-pixels"
+path = "more/SDSS-spectra-pixels"
+address = "https://data.lsdb.io/hats/sdss_dr7_spectra/sdss_dr7_spectra"
+size = 145696353
+sha256 = "b31d55bdb126e066b03e171abc9bf9e598ebc927ee2e6df64fe20e32e0b83562"
+parts = ["dataset/Norder=3/Dir=0/Npix=493.parquet", "dataset/Norder=4/Dir=0/Npix=1111.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "2 of the 231 pixels of it"
+
+[[file]]
+name = "SDSS-spectra"
+path = "more/SDSS-spectra"
+make = "catalog"
+of = ["SDSS-spectra-pixels"]
+tests = "SDSS: spectra in lists"
+
+[[file]]
+name = "MACHO-pixels"
+path = "more/MACHO-pixels"
+address = "https://data.lsdb.io/hats/macho/macho"
+size = 54753948
+sha256 = "8636815931cc60ce62d608bcc63eafa5d4eaf9f6fa0fc7a69934dc98cbeb4852"
+parts = ["dataset/Norder=8/Dir=460000/Npix=460360.parquet", "dataset/Norder=9/Dir=1840000/Npix=1841287.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "2 of the 3711 pixels of it"
+
+[[file]]
+name = "MACHO"
+path = "more/MACHO"
+make = "catalog"
+of = ["MACHO-pixels"]
+tests = "MACHO: light curves"
+
+[[file]]
+name = "SSO-pixels"
+path = "more/SSO-pixels"
+address = "https://data.lsdb.io/hats/gaia_dr4_sso_observation/gaia_dr4_sso_observation"
+size = 55918257
+sha256 = "14e9d0cc3569bd3fe7555f9599744f11bf3959a605db6da6d411912559b6b67b"
+parts = ["dataset/Norder=0/Dir=0/Npix=8.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "1 of the 66 pixels of it"
+
+[[file]]
+name = "SSO"
+path = "more/SSO"
+make = "catalog"
+of = ["SSO-pixels"]
+tests = "Gaia DR4: asteroids"
+
+[[file]]
+name = "TESS-curves-pixels"
+path = "more/TESS-curves-pixels"
+address = "https://data.lsdb.io/hats/tess/tess_lightcurve/tess_lightcurve"
+size = 147130001
+sha256 = "51a7234c7b82de518632ecf7904bd7916034f867a90150b2db1bb751c92bad92"
+parts = ["dataset/Norder=7/Dir=60000/Npix=61040.parquet", "dataset/_common_metadata", "hats.properties", "partition_info.csv"]
+tests = "1 of the 6691 pixels of it"
+
+[[file]]
+name = "TESS-curves"
+path = "more/TESS-curves"
+make = "catalog"
+of = ["TESS-curves-pixels"]
+tests = "TESS: light curves"

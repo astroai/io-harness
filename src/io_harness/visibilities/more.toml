@@ -1,0 +1,241 @@
+
+[[file]]
+name = "LOFAR-raw-HBA"
+path = "more/LOFAR-raw-HBA.ms"
+address = "https://support.astron.nl/software/ci_data/preprocessing/hba_lofarstman.tar.gz"
+size = 4387943
+sha256 = "15ff6e7353a0922839a859b1ef5fd2c08ef4c986eeaf7ce61277bdda35ece2bc"
+unpack = true
+inside = "L2089151_SAP000_SB200_uv.MS"
+tests = "raw file of the correlator (LofarStMan): casacore needs a plugin, and UVW is in no file"
+
+[[file]]
+name = "LOFAR-raw-LBA"
+path = "more/LOFAR-raw-LBA.ms"
+address = "https://support.astron.nl/software/ci_data/preprocessing/lba_lofarstman.tar.gz"
+size = 10604012
+sha256 = "4eb609e5a7a108bea8d30d0ff1bbd66e3bef52a8d3898ab9339592354a92021c"
+unpack = true
+inside = "L2089147_SAP000_SB100_uv.MS"
+tests = "raw file of the correlator (LofarStMan), of the low band"
+
+[[file]]
+name = "LOFAR-3C196"
+path = "more/LOFAR-3C196.ms"
+address = "https://support.astron.nl/software/ci_data/wsclean/LOFAR_3C196.ms.tar.bz2"
+size = 18055172
+sha256 = "f834f4eefb2ceffc09194791744c53ebc5154e947a5437a8ea42d259ccdd5fc3"
+unpack = true
+tests = "621,250 rows of one channel, 70 stations"
+
+[[file]]
+name = "LOFAR-DPPP"
+path = "more/LOFAR-DPPP.ms"
+address = "https://support.astron.nl/software/ci_data/aoflagger/L228163_SB150_SB151_uv.dppp.MS.tar.gz"
+size = 102775246
+sha256 = "1693ae6a56e22b41439246bca30edd1d32119391ac932ade45d0b748ba476e99"
+unpack = true
+inside = "L228163_SB151_uv.dppp.MS"
+tests = "274,500 rows, written by DPPP"
+
+[[file]]
+name = "LOFAR-IDG"
+path = "more/LOFAR-IDG.ms"
+address = "https://support.astron.nl/software/ci_data/IDG/L258627-150-timesteps.tar.bz2"
+size = 22786234
+sha256 = "bda159de89c5d3a90ca312616bbdb23e31d96409fac06960932be14481f3436e"
+unpack = true
+tests = "a column MODEL_DATA beside DATA, 292,950 rows of one channel"
+
+[[file]]
+name = "LOFAR-LINC"
+path = "more/LOFAR-LINC.ms"
+address = "https://support.astron.nl/software/ci_data/linc/test_data.tar.gz"
+size = 13922534
+sha256 = "1b71efbcd8aa7be92f5f4b99ac666abde80dcc73b10038553bccc74c0429be03"
+unpack = true
+inside = "L667520_SB001_uv.MS"
+tests = "compressed with Dysco by the pipeline of LOFAR"
+
+[[file]]
+name = "LOFAR-screens"
+path = "more/LOFAR-screens.ms"
+address = "https://support.astron.nl/software/ci_data/EveryBeam/screentest_ms.tar.gz"
+size = 6894078
+sha256 = "81f6772a9ddb223d604b251ac5d1e0bea6603dd3fdbba8fc6689207c70a2f752"
+unpack = true
+tests = "62 stations, 20 channels"
+
+[[file]]
+name = "AARTFAAC-12"
+path = "more/AARTFAAC-12.ms"
+address = "https://support.astron.nl/software/ci_data/EveryBeam/aartfaac.MS.tgz"
+size = 8445728
+sha256 = "fcdef9fe5c024728fbff8e9391e4745d09fa0d65c34a1bfa11eb466fc4c8501e"
+unpack = true
+tests = "576 antennas, 166,176 baselines at one time"
+
+[[file]]
+name = "AARTFAAC-empty-subtables"
+path = "more/AARTFAAC-empty-subtables.ms"
+address = "https://support.astron.nl/software/ci_data/aartfaac-tools/a12-SB212-1sec-reference.ms.zip"
+size = 35182689
+sha256 = "39455fd3fd51551e79d6ce22e7b99b4963b6e1c2e6b69bfcc4c93036187cf995"
+unpack = true
+tests = "a main table whose subtables are empty folders: a table can be read, an observation cannot"
+
+[[file]]
+name = "MWA-averaged"
+path = "more/MWA-averaged.ms"
+address = "https://support.astron.nl/software/ci_data/wsclean/MWA_BDA_MOCK.ms.tar.bz2"
+size = 94934137
+sha256 = "cc249aa62771d14d163e2a5d90fbb6110c57c13bba07b762acad875a64a15f41"
+unpack = true
+tests = "21 rows, whose tables hold 128 MB"
+
+[[file]]
+name = "MWA-one-time"
+path = "more/MWA-one-time.ms"
+address = "https://support.astron.nl/software/ci_data/EveryBeam/MWA-single-timeslot.tar.bz2"
+size = 1799555
+sha256 = "39cb9f656582c97f403883e1befe50745d8a86c4ce4dfee55d087f437a46e5dc"
+unpack = true
+tests = "128 tiles, 24 channels, one time"
+
+[[file]]
+name = "SKA-Low-averaged"
+path = "more/SKA-Low-averaged.ms"
+address = "https://support.astron.nl/software/ci_data/wsclean/ska-low-sim-averaged.tar.gz"
+size = 7715892
+sha256 = "79f723f2165456d715e3019893f1a6701ef92cf9e106c4ea251c95be567215c5"
+unpack = true
+tests = "127,200 rows of OSKAR, 160 stations"
+
+[[file]]
+name = "SKA-Low-rapthor"
+path = "more/SKA-Low-rapthor.ms"
+address = "https://support.astron.nl/software/ci_data/rapthor/ska-test-data.tgz"
+size = 54969360
+sha256 = "b42d29173b8acc72bef1a37c6dbe76456ecbc7bec3d4b4f37521de2ebf15daf6"
+unpack = true
+tests = "1,152 channels, 40 stations"
+
+[[file]]
+name = "SKA-Mid-one-time"
+path = "more/SKA-Mid-one-time.ms"
+address = "https://support.astron.nl/software/ci_data/EveryBeam/SKA_MID_SIM-1channel-1timestep.tar.bz2"
+size = 3880960
+sha256 = "df45b3de10179bb96d8fbf214e02fc84e083b59de9c363e516766525d3af8836"
+unpack = true
+tests = "one channel at one time, 155 dishes"
+
+[[file]]
+name = "VLA-many-bands"
+path = "more/VLA-many-bands.ms"
+address = "https://support.astron.nl/software/ci_data/wsclean/JVLA-MultiBand-S1_C5-minimal.ms.tar.bz2"
+size = 544640
+sha256 = "7c8d41b5ff59c8736b1223e6b855a96e410f27fb4be05d179c8292fdb78cdc7e"
+unpack = true
+tests = "eight parts with their own spectral windows"
+
+[[file]]
+name = "VLA-small"
+path = "more/VLA-small.ms"
+address = "https://support.astron.nl/software/ci_data/EveryBeam/small-vla-set.tar.bz2"
+size = 12747778
+sha256 = "7dd857e91f310037c8b0f5a255a6ea8925190258206a65ee9dea7bd8ebd484f0"
+unpack = true
+tests = "15,300 rows of 16 channels"
+
+[[file]]
+name = "OVRO-LWA"
+path = "more/OVRO-LWA.ms"
+address = "https://support.astron.nl/software/ci_data/EveryBeam/lwa-ovro.MS.tar.bz2"
+size = 37940
+sha256 = "00fe64e49688fe0ad120849a7b3e1c76850eb446d56c46b5841da43822789dd9"
+unpack = true
+tests = "352 antennas, 4 rows"
+
+[[file]]
+name = "MeerKAT-one-time"
+path = "more/MeerKAT-one-time.ms"
+address = "https://support.astron.nl/software/ci_data/EveryBeam/meerkat_test.tar.gz"
+size = 119334
+sha256 = "22f0dff467f8613eecfa7077d0761be0177ae7fd827e10b8b728613294e6f340"
+unpack = true
+tests = "62 dishes at one time"
+
+[[file]]
+name = "VLBA-three-arrays"
+path = "more/VLBA-three-arrays.uvfits"
+address = "https://astrogeo.org/images/J0555+3948/J0555+3948_S_2000_01_31_mrv_vis.fits"
+size = 748800
+sha256 = "5d444e35052594b773afeb8312cd0992436332e81fbecd46b287b37d0dace10d"
+tests = "three tables AIPS AN: the array is in the hundredths of BASELINE, and antennas have other numbers in each. pyuvdata cannot open it"
+
+[[file]]
+name = "VLBA-four-arrays"
+path = "more/VLBA-four-arrays.uvfits"
+address = "https://astrogeo.org/images/J0927+3902/J0927+3902_S_1999_04_15_nic_vis.fits"
+size = 221760
+sha256 = "235cd7e159e28f49b3328030737d8c33c65f7dd7444155e1ba66d4f2beb63c84"
+tests = "four tables AIPS AN"
+
+[[file]]
+name = "VLBI-3mm"
+path = "more/VLBI-3mm.uvfits"
+address = "https://astrogeo.org/images/J1256-0547/J1256-0547_W_2002_10_24_see_vis.fits"
+size = 60480
+sha256 = "4a72634b68a1d9adb00856bf5f0a91c978455c9d11287d4659730f498ef7a320"
+tests = "13 antennas on two continents, positions from the centre of the Earth"
+
+[[file]]
+name = "VLBA-Stokes"
+path = "more/VLBA-Stokes.uvfits"
+address = "https://astrogeo.org/images/J0854+2006/J0854+2006_L_2005_05_01_pet_vis.fits"
+size = 417600
+sha256 = "a467bc23db0280374499da8b7513f9985db7d54236f0ea53c926d9d07e53f9a9"
+tests = "polarizations are I, Q, U and V"
+
+[[file]]
+name = "VLBA-no-INTTIM"
+path = "more/VLBA-no-INTTIM.uvfits"
+address = "https://astrogeo.org/images/J1642+3948/J1642+3948_C_1996_06_06_gur_vis.fits"
+size = 100800
+sha256 = "66a851e88d7a315200c958a3e151f28c9acf886527ccc4f0c9d535d8064d5149"
+tests = "no integration time"
+
+[[file]]
+name = "ATA-uvfits"
+path = "more/ATA.uvfits"
+address = "https://zenodo.org/api/records/4272018/files/3c286_1665.uvfits/content"
+size = 172641600
+sha256 = "2573abdf72cef0d3fad89b0196322cf2c2923624d6617db14431a29910d0339d"
+tests = "13,998 groups of 256 channels in linear polarizations"
+
+[[file]]
+name = "AAVS2-uvfits"
+path = "more/AAVS2.uvfits"
+address = "https://zenodo.org/api/records/10039078/files/chan_204_20221130T04473900.uvfits/content"
+size = 51217920
+sha256 = "f1372d59371c139acf81ea302e246ec1fa087ec2318a9132009aa487c548ba1d"
+tests = "256 antennas, so BASELINE is counted as MIRIAD does (2048 * a + b + 65536). pyuvdata cannot open it"
+
+[[file]]
+name = "ALMA-GILDAS"
+path = "more/ALMA-GILDAS.uvfits"
+address = "https://zenodo.org/api/records/47642/files/persson_2016.tar.gz/content"
+size = 6254993
+sha256 = "22f39bd4cec3a1669d6fa0de27c41e3f18009f5986e2f034818bcb3124adc8eb"
+unpack = true
+inside = "vla1623_cont.uvfits"
+tests = "no table AIPS AN at all, 222,012 groups of one channel. pyuvdata cannot open it"
+
+[[file]]
+name = "ALMA-simulated"
+path = "more/ALMA-simulated.ms"
+address = "https://zenodo.org/api/records/4460716/files/sim.alma.cycle7.7.ms.tar.gz/content"
+size = 55260945
+sha256 = "286a855bf8017a850a673bce9504e9e0e7f02cb203b32a34f3990b9aef36405c"
+unpack = true
+tests = "made by CASA's simobserve"
