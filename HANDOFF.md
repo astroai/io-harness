@@ -13,7 +13,7 @@ and [AGENTS.md](AGENTS.md) has the rules.
 - **The last race** was on 16 cores of a cluster on 27 December: torchfits 2.0 is 6.2 times as fast as 1.4.1 over 330
   questions, 28 times as fast as fitsio and Astropy, torchhdf5 6 times as fast as h5py, and torchvisibility 7.4 times as fast
   as casacore and 12.4 times as fast as xradio.
-- **The four newest families** ask 696 questions: 211 about Zarr, 196 about ASDF, 199 about recordings of pulsars and 90
+- **The four newest families** ask 695 questions: 211 about Zarr, 195 about ASDF, 199 about recordings of pulsars and 90
   about HATS. `main` of torchzarr, torchpulsar and torchhats of 30 December has no wrong answer. That of torchasdf leaves
   out one of two names for the same array, and the arrays in other files. What each library does not offer yet is in the
   output of `parity`.
