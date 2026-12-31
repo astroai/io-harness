@@ -4,6 +4,12 @@ import torch
 import torchpulsar as tp
 
 from io_harness.pulsar import contract
+from io_harness.question import NotOffered
+
+try:
+    from torchpulsar import ops
+except ImportError:  # the first builds can neither take out the dispersion nor write
+    ops = None
 
 
 class Reader(contract.Reader):
@@ -46,6 +52,24 @@ class Reader(contract.Reader):
     def epoch(self, path, batches, n, scaled):
         file = tp.open(path)
         return [file.crops(starts, (n,), scaled=scaled) for starts in batches]
+
+    def dedispersed(self, path, dm):
+        if not ops:
+            raise NotOffered
+        file = tp.open(path)
+        given = {"constant": 4148.808, "reference": file.frequencies[0]}
+        delays = (ops.delays(dm, file.frequencies, **given) / file.step).round().long()
+        first, behind = max(-delays.min().item(), 0), max(delays.max().item(), 0)
+        without = ops.DMTransform([dm], file.frequencies, file.step, **given)(file.read(scaled=True))
+        return without[first : len(file) - behind, 0, 0]
+
+    def write(self, path, numbers, bits, about):
+        if not ops:
+            raise NotOffered
+        said = {"step": about["tsamp"], "start": about["tstart"], "header": {"source_name": about["source_name"]}}
+        said["frequencies"] = [about["fch1"] + i * about["foff"] for i in range(numbers.shape[1])]
+        tp.write(path, numbers[:, None], bits=bits, **said)
+        return path
 
     def distant(self, url, ask, given):
         place = [url] if ask == "folded" else self.open(url) if ask in contract.OPENED else url
