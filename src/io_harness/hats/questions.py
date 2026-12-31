@@ -7,7 +7,7 @@ FEW = STARS[:4]
 CURVES = ["source_id", "lightcurve.g_obs_time", "lightcurve.g_flux"]
 CEPHEIDS = ["source_id", "ra", "dec", "pf", "type_best_classification", "mode_best_classification"]
 NAMES = ["OID", "Name", "Type", "MagMax", "Period", "SpectralType"]
-MIDDLE, WIDTH = (9.0, -75.3), (5.0, 0.5)  # of the places in Gaia, and how far from there they can be, in degrees
+MIDDLE, WIDTH = (13.5, -75.3), (2.0, 0.4)  # of the places in Gaia, and how far from there they can be, in degrees
 FIELD, SPREAD = (261.914, -23.970), (0.15, 0.15)  # the same for Curves
 WHOLE = [f"{sign}int{bits}" for sign in ("", "u") for bits in (8, 16, 32, 64)]
 
@@ -123,11 +123,13 @@ def corners():
     ):
         given = _file("Corners", ra=ra, dec=dec, radius=radius, columns=["id", "ra", "dec"])
         yield Question(f"Corners: rows {where}", "corners", "cone", given, files=("Corners",), timed=False)
+    given = _file("Gaia", ra=200.0, dec=40.0, radius=0.1, columns=FEW)
+    yield Question("Gaia: stars where the catalog has nothing", "corners", "cone", given, files=("Gaia",), timed=False)
 
 
 def distant():
     ra, dec = MIDDLE
-    small = {"ra": ra + 4, "dec": dec, "radius": 0.1, "columns": FEW}
+    small = {"ra": ra, "dec": dec, "radius": 0.1, "columns": FEW}
     curves = {"ra": FIELD[0], "dec": FIELD[1], "radius": 0.02, "columns": CURVES}
     for way, where in (("near", "a server nearby"), ("far", "a server far away")):
         yield _distant(f"Gaia: stars within 0.1 degrees from {where}", "Gaia", way, "cone", small)

@@ -7,6 +7,9 @@ import torchhats as th
 
 from io_harness.hats import contract
 from io_harness.hats.tables import Lists
+from io_harness.question import NotOffered
+
+IS_NEW = hasattr(th.Catalog, "crossmatch")  # the first builds know no other region than a cone
 
 
 class Reader(contract.Reader):
@@ -34,9 +37,24 @@ class Reader(contract.Reader):
 
     def box(self, path, ra, dec, columns):
         found = th.open(path)
+        if IS_NEW:
+            return found.box(ra, dec).read(columns)
         ras, decs = pc.field(found.properties["hats_col_ra"]), pc.field(found.properties["hats_col_dec"])
         where = (ras >= ra[0]) & (ras <= ra[1]) & (decs >= dec[0]) & (decs <= dec[1])
         return found.read(columns, where=where)
+
+    def polygon(self, path, corners, columns):
+        if not IS_NEW:
+            raise NotOffered
+        return th.open(path).polygon(corners).read(columns)
+
+    def nearest(self, path, other, radius):
+        if not IS_NEW:
+            raise NotOffered
+        one, two = th.open(path), th.open(other)
+        ids = [catalog.properties["hats_cols_sort"].split()[0] for catalog in (one, two)]
+        found = one.crossmatch(two, "other", radius).read([ids[0], f"other.{ids[1]}", "other._dist_arcsec"])
+        return dict(zip(("id", "other", "distance"), found.values(), strict=True))
 
     def epoch(self, path, columns, size, seed, fill):
         return list(th.open(path).batches(size, columns, shuffle=True, seed=seed, fill=fill))

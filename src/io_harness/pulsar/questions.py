@@ -82,7 +82,8 @@ def some():
         said = {"opened": ("open", _file(name)), "files": (name,), "draws": 3} | (FLOATS if scaled else RAW)
         yield Question(title, "some", "windows", given, **said)
         if k == 1:
-            yield Question(f"{title}, cold", "some", "windows", given, cold=True, **said)
+            said |= {"opened": ("open", lambda draw, name=name: {"path": draw.copy(name)}), "cold": True}
+            yield Question(f"{title}, cold", "some", "windows", given, **said)
 
     def closed(draw):
         return {"path": draw.file("GreenBank"), "start": _starts("GreenBank", 256, 1)(draw)[0], "n": 256}
